@@ -30,3 +30,6 @@ Thumbs.db
 
 # Existing qpaper project
 *.qpaper
+
+# Test files
+test_api.py
