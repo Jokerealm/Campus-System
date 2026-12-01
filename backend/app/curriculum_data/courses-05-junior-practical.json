@@ -1,0 +1,508 @@
+[
+  {
+    "id": "junior-computing",
+    "stage": "初中",
+    "subject": "信息科技",
+    "assessment": "课程评价 · 信息意识、计算思维与动手任务",
+    "source_ids": [
+      "junior-cs-13",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-computing-01",
+        "topic": "数据编码",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "给六个班级分配不同的等长二进制编号，至少需要多少位？",
+        "options": [
+          "A. 1 位",
+          "B. 2 位",
+          "C. 3 位",
+          "D. 6 位"
+        ],
+        "answer": "C",
+        "analysis": "2 位最多表示 4 种编号，3 位可表示 8 种。"
+      },
+      {
+        "id": "junior-computing-02",
+        "topic": "算法",
+        "question_type": "算法设计题",
+        "points": 5,
+        "stem": "给定一周七个温度值，写出数出“温度超过 30 ℃ 的天数”的步骤。",
+        "answer": "先把计数置零，逐个读取温度；若大于 30 则将计数加一。读完七个值后输出计数。",
+        "analysis": "初值、遍历、严格大于的条件和最终输出缺一不可。"
+      },
+      {
+        "id": "junior-computing-03",
+        "topic": "信息社会责任",
+        "question_type": "情境题",
+        "points": 4,
+        "stem": "为班级制作公开的运动会成绩图，原表含学生电话和家庭住址。应如何处理？",
+        "answer": "只选展示成绩所需项目，移除电话与住址；公开前核对展示范围和授权，必要时以编号代替姓名。",
+        "analysis": "说明最少必要数据和发布边界。"
+      },
+      {
+        "id": "junior-computing-04",
+        "topic": "数据应用",
+        "question_type": "操作任务",
+        "points": 5,
+        "stem": "在表格中，B2 至 B8 为每日步数。写出计算总数的公式，再说明应如何核查意外空白项。",
+        "answer": "=SUM(B2:B8)。与原记录逐日对照，确认空白是漏录还是确为零，核实后再补。",
+        "analysis": "求和范围应含七天；直接把未记录的日期作零会影响统计解释。"
+      }
+    ]
+  },
+  {
+    "id": "junior-pe",
+    "stage": "初中",
+    "subject": "体育与健康",
+    "assessment": "课程评价 · 运动技能、健康行为与体育品德",
+    "source_ids": [
+      "fj-paper",
+      "junior-cs-14",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-pe-01",
+        "topic": "运动技能",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "篮球行进间传球练习时，为使接球队友保持跑动，通常应把球传到哪里？",
+        "options": [
+          "A. 队友身后很远",
+          "B. 队友的前进方向上合适的位置",
+          "C. 场外空处",
+          "D. 自己脚下"
+        ],
+        "answer": "B",
+        "analysis": "适度提前量有助于接球队员在跑动中完成接球。"
+      },
+      {
+        "id": "junior-pe-02",
+        "topic": "健康行为",
+        "question_type": "情境题",
+        "points": 4,
+        "stem": "长跑活动后，同学们在终点扎堆站住。请为这个班建议一个便于组织的整理活动。",
+        "answer": "示例：按预设路线继续慢走，逐步恢复后分散整理，避免堵住终点和冲撞。",
+        "analysis": "兼顾逐步降低运动强度与活动空间。"
+      },
+      {
+        "id": "junior-pe-03",
+        "topic": "体育品德",
+        "question_type": "简答题",
+        "points": 3,
+        "stem": "小组比赛中，对方承认球最后碰到自己出界。你应怎样回应并继续比赛？",
+        "answer": "尊重对方的诚实表现，按规则和裁判判罚恢复比赛。",
+        "analysis": "把公平竞争落实到可观察的语言和行动。"
+      },
+      {
+        "id": "junior-pe-04",
+        "topic": "运动技能",
+        "question_type": "实践任务",
+        "points": 6,
+        "stem": "在教师安排的安全场地，两人一组完成胸前传接球；记录 10 次尝试中的成功次数，并提出一项改进。",
+        "answer": "记录实际成功次数；可从双手接球缓冲、传球方向和力度中选一项改进。",
+        "analysis": "看动作控制 3 分，准确记录 1 分，改进建议与表现匹配 2 分。"
+      }
+    ]
+  },
+  {
+    "id": "junior-music",
+    "stage": "初中",
+    "subject": "音乐",
+    "assessment": "艺术课程评价 · 聆听、表现与创造",
+    "source_ids": [
+      "junior-cs-15",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-music-01",
+        "topic": "节奏与节拍",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "在四分音符为一拍的 3/4 拍中，哪组音符恰好占满一个小节？",
+        "options": [
+          "A. 两个四分音符",
+          "B. 四个四分音符",
+          "C. 一个二分音符和一个四分音符",
+          "D. 两个二分音符"
+        ],
+        "answer": "C",
+        "analysis": "二分音符占两拍，另加一拍，共三拍。"
+      },
+      {
+        "id": "junior-music-02",
+        "topic": "音乐表现",
+        "question_type": "实践任务",
+        "points": 6,
+        "stem": "为四句短诗设计一段八拍节奏，拍击两遍。用强弱或停顿突出一句中的关键词。",
+        "answer": "可先以均匀四拍起句，到关键词加重力度或留出休止；第二遍保持同样的节拍与设计。",
+        "analysis": "节拍稳定 2 分，可重复 2 分，表现手段与关键词关联 2 分。"
+      },
+      {
+        "id": "junior-music-03",
+        "topic": "音乐鉴赏",
+        "question_type": "简答题",
+        "points": 3,
+        "stem": "同一旋律分别用低音提琴和短笛演奏，速度相同。可从哪两方面比较听觉效果？",
+        "answer": "可比较音区的高低、音色的厚重与明亮，并结合具体听感说明。",
+        "analysis": "区分音区、音色和速度；不把乐器名称当作听感本身。"
+      },
+      {
+        "id": "junior-music-04",
+        "topic": "旋律创编",
+        "question_type": "创编题",
+        "points": 5,
+        "stem": "用简谱数字 1、2、3、5 写两个 2/4 拍小节，每音一拍，在第二小节结束时回到 1。",
+        "answer": "示例：1 3 ｜ 2 1。其他满足拍数与结束音条件的旋律均可。",
+        "analysis": "每小节两拍、音在指定范围、结束音正确，并能按谱演唱。"
+      }
+    ]
+  },
+  {
+    "id": "junior-art",
+    "stage": "初中",
+    "subject": "美术",
+    "assessment": "艺术课程评价 · 造型、设计与鉴赏",
+    "source_ids": [
+      "junior-cs-15",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-art-01",
+        "topic": "视觉语言",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "画同样高的路边树，近树通常较大，远树较小，主要表现了什么？",
+        "options": [
+          "A. 对称",
+          "B. 空间深度",
+          "C. 互补色",
+          "D. 纹样重复"
+        ],
+        "answer": "B",
+        "analysis": "近大远小是平面绘画表达空间距离的一种方法。"
+      },
+      {
+        "id": "junior-art-02",
+        "topic": "设计应用",
+        "question_type": "设计题",
+        "points": 6,
+        "stem": "给图书角设计一个 5 cm 宽的“归还处”标识，用黑白两色，说明你怎样保证缩小后仍易辨认。",
+        "answer": "示例：用粗线画一本书和指向书架的箭头，保留足够空白，在实际尺寸试读后调整。",
+        "analysis": "符号与含义、对比清晰度、小尺寸检验各 2 分。"
+      },
+      {
+        "id": "junior-art-03",
+        "topic": "欣赏评述",
+        "question_type": "简答题",
+        "points": 4,
+        "stem": "某幅校园速写把人物画在前景，背景建筑仅以淡线勾出。说明这种处理如何引导视线。",
+        "answer": "前景人物轮廓或线条相对突出，背景较淡使主次分明，视线先落在人物上。",
+        "analysis": "从形式特征到视觉效果建立联系。"
+      },
+      {
+        "id": "junior-art-04",
+        "topic": "造型表现",
+        "question_type": "实践任务",
+        "points": 5,
+        "stem": "用三个明度层次画一个受单侧光照的球体，并在画旁标出光源方向。",
+        "answer": "画出亮部、过渡层和暗部；标出的光源应与受光区域一致，地面可画相应投影。",
+        "analysis": "按亮暗关系、形体感与光向一致性评价。"
+      }
+    ]
+  },
+  {
+    "id": "junior-dance",
+    "stage": "初中",
+    "subject": "舞蹈",
+    "assessment": "艺术专项评价 · 感知、动作表达与编创",
+    "source_ids": [
+      "junior-cs-15",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-dance-01",
+        "topic": "动作要素",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "同一动作从两拍完成改为四拍完成，主要改变了哪个要素？",
+        "options": [
+          "A. 时间",
+          "B. 队形人数",
+          "C. 服装色彩",
+          "D. 场地大小"
+        ],
+        "answer": "A",
+        "analysis": "动作展开的时长发生了变化。"
+      },
+      {
+        "id": "junior-dance-02",
+        "topic": "舞蹈编创",
+        "question_type": "创编题",
+        "points": 6,
+        "stem": "以“种子发芽”为主题设计一个八拍动作短句，用文字或简图标明起止姿态及高低变化。",
+        "answer": "示例：前两拍低位蜷身，三四拍抬头，五六拍缓慢起身，七八拍双臂向斜上展开。",
+        "analysis": "节拍安排、空间层次和主题呼应各 2 分。"
+      },
+      {
+        "id": "junior-dance-03",
+        "topic": "合作表现",
+        "question_type": "实践任务",
+        "points": 5,
+        "stem": "两人将同一四拍动作错开两拍开始，完成一轮后交换领舞。记录一次排练中保持同步节拍的方法。",
+        "answer": "示例：共同听均匀拍点，领舞者第一拍启动，另一人第三拍进入；交换后仍保持同一速度。",
+        "analysis": "评价对拍点、入场时机与合作调整的把握。"
+      },
+      {
+        "id": "junior-dance-04",
+        "topic": "欣赏评述",
+        "question_type": "简答题",
+        "points": 3,
+        "stem": "舞者反复做“伸手又收回”的动作，从弱到强。给出一种合理的情感解读并说明依据。",
+        "answer": "可理解为从犹豫到迫切；反复伸收呈现迟疑，力度增强表达情绪累积。",
+        "analysis": "解读可以不同，但需扣住动作及其变化。"
+      }
+    ]
+  },
+  {
+    "id": "junior-drama",
+    "stage": "初中",
+    "subject": "戏剧",
+    "assessment": "艺术专项评价 · 戏剧与戏曲表现",
+    "source_ids": [
+      "junior-cs-15",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-drama-01",
+        "topic": "舞台语言",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "在几乎没有布景的戏曲舞台上，演员用划桨动作表现乘船，这主要体现什么？",
+        "options": [
+          "A. 纪录摄影",
+          "B. 舞台写意与虚拟表演",
+          "C. 真实水面运动",
+          "D. 幕后剪辑"
+        ],
+        "answer": "B",
+        "analysis": "以提炼的程式或动作表现未实际搭建的环境。"
+      },
+      {
+        "id": "junior-drama-02",
+        "topic": "情境创作",
+        "question_type": "创编题",
+        "points": 6,
+        "stem": "写一段四句对话，场景是“两人都急着归还同一本借书”，要让观众听出人物目标和冲突。",
+        "answer": "示例：甲“让我先还，名册上是我借的。”乙“等等，书页里还夹着我的草稿！”甲“钟快响了。”乙“给我三秒，我只翻那一页。”",
+        "analysis": "两人目标明确 2 分，冲突成立 2 分，台词能表演 2 分。"
+      },
+      {
+        "id": "junior-drama-03",
+        "topic": "舞台表演",
+        "question_type": "实践任务",
+        "points": 5,
+        "stem": "同一句台词“你来了”分别以“久别重逢”和“意外遇见”的情境表演。记录改变的一种声音手段和一种肢体手段。",
+        "answer": "可调整语速、停顿或重音，并配合前倾、后退或目光变化，让两种情境可区分。",
+        "analysis": "比较两次表演是否通过具体手段传达不同意图。"
+      },
+      {
+        "id": "junior-drama-04",
+        "topic": "欣赏评述",
+        "question_type": "简答题",
+        "points": 3,
+        "stem": "舞台上两个角色本来并排坐着，其中一人突然搬开椅子。说明这一调度可能传达什么关系变化。",
+        "answer": "可体现疏离、戒备或争执；座位距离拉大把心理距离变成可见动作。",
+        "analysis": "结论可开放，须给出从动作到意义的解释。"
+      }
+    ]
+  },
+  {
+    "id": "junior-film",
+    "stage": "初中",
+    "subject": "影视",
+    "assessment": "艺术专项评价 · 影视与数字媒体表达",
+    "source_ids": [
+      "junior-cs-15",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-film-01",
+        "topic": "镜头语言",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "为了突出人物手中发抖的旧车票，哪种拍摄最直接？",
+        "options": [
+          "A. 拍摄车站全景",
+          "B. 远景拍人群",
+          "C. 对车票和手拍特写",
+          "D. 只拍天空"
+        ],
+        "answer": "C",
+        "analysis": "特写可集中呈现局部细节及动作。"
+      },
+      {
+        "id": "junior-film-02",
+        "topic": "分镜设计",
+        "question_type": "设计题",
+        "points": 6,
+        "stem": "为“失物回到主人手中”设计三个连续镜头，逐个说明画面主体和景别。",
+        "answer": "示例：远景见走廊上掉落的围巾；中景见同学弯腰拾起；特写见两双手交还围巾。",
+        "analysis": "镜头信息完整、次序因果清楚、景别服务内容各 2 分。"
+      },
+      {
+        "id": "junior-film-03",
+        "topic": "声音与画面",
+        "question_type": "简答题",
+        "points": 4,
+        "stem": "空教室画面上只听见走廊由远及近的脚步声。即使看不到人物，观众为何会预期有人推门？",
+        "answer": "画外声提供空间之外的行动线索，音量或清晰度的变化提示人物正在接近。",
+        "analysis": "将声音变化与空间距离、叙事预期对应。"
+      },
+      {
+        "id": "junior-film-04",
+        "topic": "媒体创作",
+        "question_type": "实践任务",
+        "points": 5,
+        "stem": "制作一张 4∶3 的校园短片片头草图，写出片名并标注旁白进入的时机。",
+        "answer": "可在空镜首秒出现片名，第二秒加入介绍场景的旁白，留足可阅读时间。",
+        "analysis": "片名清晰、画面构图可辨、声画配合合理。"
+      }
+    ]
+  },
+  {
+    "id": "junior-labor",
+    "stage": "初中",
+    "subject": "劳动",
+    "assessment": "课程评价 · 劳动过程、技能与成果",
+    "source_ids": [
+      "labor",
+      "junior-cs-16",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-labor-01",
+        "topic": "生活劳动",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "给班级图书角修补破损书页，哪项做法最利于检验修补质量？",
+        "options": [
+          "A. 包得越厚越好",
+          "B. 只看封面颜色",
+          "C. 粘好后马上叠重物不检查",
+          "D. 检查文字可读和翻页顺畅"
+        ],
+        "answer": "D",
+        "analysis": "评价应针对修补目的，即书页牢固并可继续使用。"
+      },
+      {
+        "id": "junior-labor-02",
+        "topic": "服务性劳动",
+        "question_type": "任务设计",
+        "points": 5,
+        "stem": "为一周图书整理值日设计交接单，列出三个需要记录的项目并解释原因。",
+        "answer": "可记录已归架数量、待核对书目和破损情况，便于下一组延续未完成工作。",
+        "analysis": "项目要能反映完成情况和后续行动，其他合理设计也可。"
+      },
+      {
+        "id": "junior-labor-03",
+        "topic": "生产劳动",
+        "question_type": "实践任务",
+        "points": 6,
+        "stem": "在班级盆栽养护中连续三次记录浇水前的土壤湿润情况和处理。写出一次根据记录调整做法的例子。",
+        "answer": "示例：第二次检查发现表土仍湿，延后浇水并再观察。提交日期、观察和实际行动记录。",
+        "analysis": "根据实际观察决定行动，评价记录真实性和改进依据。"
+      },
+      {
+        "id": "junior-labor-04",
+        "topic": "劳动反思",
+        "question_type": "简答题",
+        "points": 3,
+        "stem": "整理活动后，工具常找不到。除了提醒大家细心，可怎样改进工具归还流程？",
+        "answer": "给每件工具设标记和固定位置，归还时按清单核对，下一组接手前确认。",
+        "analysis": "提出可重复执行的流程并说明怎样检查结果。"
+      }
+    ]
+  },
+  {
+    "id": "junior-project",
+    "stage": "初中",
+    "subject": "综合实践活动",
+    "assessment": "课程评价 · 调查、设计与社会服务",
+    "source_ids": [
+      "practice",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-project-01",
+        "topic": "调查方法",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "想了解全校学生早餐习惯，哪种选样更能覆盖不同群体？",
+        "options": [
+          "A. 只询问同桌",
+          "B. 只访问食堂门口第一人",
+          "C. 按年级从各班抽取学生",
+          "D. 只询问篮球队"
+        ],
+        "answer": "C",
+        "analysis": "覆盖多个年级与班级可以减轻方便取样的偏差。"
+      },
+      {
+        "id": "junior-project-02",
+        "topic": "校园调查",
+        "question_type": "方案设计",
+        "points": 6,
+        "stem": "拟调查“校园哪处最需要设置饮水点”。写出两个观察指标和一个征求使用者意见的问题。",
+        "answer": "可记录各处课间经过人数、到最近饮水点步行时间；问“你在哪个时段最需要在此接水？”",
+        "analysis": "指标要可观察，提问要能帮助比较候选点。"
+      },
+      {
+        "id": "junior-project-03",
+        "topic": "社会服务",
+        "question_type": "实践任务",
+        "points": 5,
+        "stem": "为社区借书角做一次志愿服务，拟一张记录卡，既能反映工作量也能反映服务质量。",
+        "answer": "示例：记录整理书册数、用时、借阅者找书是否顺利及意见；不必记录姓名电话。",
+        "analysis": "数量和质量维度应同时出现，字段可实际使用。"
+      },
+      {
+        "id": "junior-project-04",
+        "topic": "研究反思",
+        "question_type": "简答题",
+        "points": 3,
+        "stem": "小组只在下雨的一天统计车棚使用率，便判断“每天都很拥挤”。下一步如何复核？",
+        "answer": "在不同天气和不同时段重复计数，统一“拥挤”的判定标准再比较。",
+        "analysis": "扩大观察范围并保持口径一致。"
+      }
+    ]
+  }
+]

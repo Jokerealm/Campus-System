@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from html import unescape
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -13,6 +14,7 @@ from campus_p2.contracts.p2 import (
     PracticeRecommendationGroup,
     QuestionRecommendation,
 )
+from campus_p2.p2_teacher.curriculum_practice import curriculum_groups
 
 
 def attach_practice_recommendations(
@@ -24,10 +26,19 @@ def attach_practice_recommendations(
     auth_token: str = "",
     timeout_seconds: float = 5,
 ) -> P2ExamAnalysis:
-    """Attach P3 practice recommendations while keeping P2 usable offline."""
+    """Use the local course bank for non-math subjects and the existing P3 math bank for math."""
 
     if not analysis.p3_search_requests:
         return analysis.model_copy(update={"practice_recommendations": []})
+
+    if analysis.subject not in {"math", "数学"}:
+        from backend.app.curriculum_data import load_catalog
+
+        groups = curriculum_groups(analysis, load_catalog())
+        return analysis.model_copy(update={
+            "practice_recommendations": groups,
+            "teaching_report": _append_recommendations_to_report(analysis, groups),
+        })
 
     knowledge_points, question_items = _load_fixture_catalog(fixture_root)
     groups: list[PracticeRecommendationGroup] = []
@@ -121,6 +132,16 @@ def create_practice_pack(
     knowledge_point_ids, question_ids = _collect_pack_assets(analysis.practice_recommendations)
     pack_title = title or f"{analysis.class_name} 薄弱知识点强化训练"
     target_ref = target_ref_id or analysis.class_name or analysis.exam_id
+
+    if any(group.source == "curriculum" for group in analysis.practice_recommendations):
+        return PracticePackResult(
+            practice_pack_id=f"pack_local_{uuid4().hex[:10]}", status="draft-local",
+            title=pack_title, target=target, target_ref_id=target_ref,
+            knowledge_point_ids=knowledge_point_ids, question_ids=question_ids,
+            source="curriculum", needs_p3_sync=True,
+            message="课标练习已保存到本次考试，可在讲评报告中查看题目与参考答案。" if question_ids
+                    else "该考点暂无匹配的课标练习，已保存本地草稿。",
+        )
 
     if not knowledge_point_ids or not question_ids:
         return PracticePackResult(
@@ -478,7 +499,8 @@ def _append_recommendations_to_report(
     analysis: P2ExamAnalysis,
     groups: list[PracticeRecommendationGroup],
 ):
-    lines = [analysis.teaching_report.markdown.rstrip(), "", "## 推荐练习题"]
+    previous = analysis.teaching_report.markdown.split("\n## 推荐练习题", 1)[0].rstrip()
+    lines = [previous, "", "## 推荐练习题"]
     if not groups:
         lines.append("- 暂无可推荐练习题。")
     for group in groups:
@@ -488,11 +510,15 @@ def _append_recommendations_to_report(
         lines.append(f"- {group.knowledge_point_name}：推荐 {len(group.items)} 道。")
         for item in group.items[:3]:
             lines.append(f"  - {item.bank_question_id}：{_strip_html(item.content_html)}")
+            if item.source == "curriculum":
+                lines.extend([f"    - 参考答案：{_strip_html(item.answer_html)}",
+                              f"    - 解析：{_strip_html(item.analysis_html)}",
+                              f"    - {item.recommend_reason}"])
     return analysis.teaching_report.model_copy(update={"markdown": "\n".join(lines)})
 
 
 def _strip_html(value: str) -> str:
-    return (
+    return unescape(
         value.replace("<p>", "")
         .replace("</p>", "")
         .replace("<br>", " ")

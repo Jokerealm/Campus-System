@@ -1,0 +1,242 @@
+[
+  {
+    "id": "junior",
+    "title": "教育部 · 义务教育课程方案和各学科课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/t20220420_619921.html"
+  },
+  {
+    "id": "senior",
+    "title": "教育部 · 普通高中课程方案和各学科课程标准（2017 年版 2020 年修订原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202006/t20200603_462199.html"
+  },
+  {
+    "id": "revision",
+    "title": "福建省教育厅 · 教辅编写依据及两学段 2025 年日常修订版说明",
+    "url": "https://jyt.fj.gov.cn/xxgk/gggs/202603/t20260313_7109906.htm"
+  },
+  {
+    "id": "sh",
+    "title": "上海市教委 · 初中学业水平考试实施办法（上海考评示例）",
+    "url": "https://www.shanghai.gov.cn/202316bmgfxwj/20230829/986c99823c694ad1bac84fb0241b09ab.html"
+  },
+  {
+    "id": "hunan",
+    "title": "湖南省教育考试院 · 六科选择性考试试卷结构（2025 年修订，湖南卷）",
+    "url": "https://jyt.hunan.gov.cn/jyt/sjyt/hnsjyksy/web/ksyzcfg/202512/t20251203_33861445.html"
+  },
+  {
+    "id": "practice",
+    "title": "教育部 · 中小学综合实践活动课程指导纲要",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/201710/t20171017_316616.html"
+  },
+  {
+    "id": "labor",
+    "title": "教育部 · 大中小学劳动教育指导纲要（试行）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/jcj_kcjcgh/202007/t20200715_472808.html"
+  },
+  {
+    "id": "engineering",
+    "title": "深圳市龙华区教育局 · 普通高中技术与工程课标日常修订版专题解读活动",
+    "url": "https://www.szlhq.gov.cn/lhjyj/gkmlpt/content/12/12760/post_12760283.html"
+  },
+  {
+    "id": "paper-en",
+    "title": "教育部教育考试院 · 2024 年高考英语适应性试卷与解读",
+    "url": "https://www.neea.edu.cn/html1/report/2401/499-1.htm"
+  },
+  {
+    "id": "paper-ja",
+    "title": "教育部教育考试院 · 2024 年高考日语适应性试卷与解读",
+    "url": "https://www.neea.edu.cn/html1/report/2401/531-1.htm"
+  },
+  {
+    "id": "paper-ru",
+    "title": "教育部教育考试院 · 2024 年高考俄语适应性试卷与解读",
+    "url": "https://www.neea.edu.cn/html1/report/2401/549-1.htm"
+  },
+  {
+    "id": "paper-de",
+    "title": "教育部教育考试院 · 2024 年高考德语适应性试卷与解读",
+    "url": "https://www.neea.edu.cn/html1/report/2401/567-1.htm"
+  },
+  {
+    "id": "paper-fr",
+    "title": "教育部教育考试院 · 2024 年高考法语适应性试卷与解读",
+    "url": "https://www.neea.edu.cn/html1/report/2401/585-1.htm"
+  },
+  {
+    "id": "paper-es",
+    "title": "教育部教育考试院 · 2024 年高考西班牙语适应性试卷与解读",
+    "url": "https://www.neea.edu.cn/html1/report/2401/601-1.htm"
+  },
+  {
+    "id": "senior-plan",
+    "title": "教育部 · 普通高中课程方案日常修订版（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%EF%BC%881%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E8%AF%BE%E7%A8%8B%E6%96%B9%E6%A1%88%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89%EF%BC%89.pdf"
+  },
+  {
+    "id": "junior-plan",
+    "title": "教育部 · 义务教育课程方案日常修订版（2025 年修订，学校公开原文）",
+    "url": "https://fxzx.qpedu.cn/jhzx/kcjs/kcbz/511668.htm"
+  },
+  {
+    "id": "gaokao-review",
+    "title": "教育部教育考试院 · 2026 年高考全国卷命题评析",
+    "url": "https://www.moe.gov.cn/jyb_xwfb/xw_zt/moe_357/2026/2026_zt08/mtbd/202606/t20260610_1440059.html"
+  },
+  {
+    "id": "fj-paper",
+    "title": "福建省教育考试院 · 2022 年初中学业水平考试试题及参考答案（8 科）",
+    "url": "https://jyj.fuzhou.gov.cn/zwgk/cswz/fzygzz/zlxz/202206/P020220627476637861255.pdf"
+  },
+  {
+    "id": "junior-cs-1",
+    "title": "教育部 · 义务教育道德与法治课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582343475848.pdf"
+  },
+  {
+    "id": "junior-cs-2",
+    "title": "教育部 · 义务教育语文课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582344386456.pdf"
+  },
+  {
+    "id": "junior-cs-3",
+    "title": "教育部 · 义务教育历史课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582345700037.pdf"
+  },
+  {
+    "id": "junior-cs-4",
+    "title": "教育部 · 义务教育数学课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220510531636118932.pdf"
+  },
+  {
+    "id": "junior-cs-5",
+    "title": "教育部 · 义务教育英语课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582349487953.pdf"
+  },
+  {
+    "id": "junior-cs-6",
+    "title": "教育部 · 义务教育日语课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020230605524874315398.pdf"
+  },
+  {
+    "id": "junior-cs-7",
+    "title": "教育部 · 义务教育俄语课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582353002089.pdf"
+  },
+  {
+    "id": "junior-cs-8",
+    "title": "教育部 · 义务教育地理课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582354066450.pdf"
+  },
+  {
+    "id": "junior-cs-9",
+    "title": "教育部 · 义务教育科学课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582355009892.pdf"
+  },
+  {
+    "id": "junior-cs-10",
+    "title": "教育部 · 义务教育物理课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582357585169.pdf"
+  },
+  {
+    "id": "junior-cs-11",
+    "title": "教育部 · 义务教育化学课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020230605524875861384.pdf"
+  },
+  {
+    "id": "junior-cs-12",
+    "title": "教育部 · 义务教育生物学课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582359998122.pdf"
+  },
+  {
+    "id": "junior-cs-13",
+    "title": "教育部 · 义务教育信息科技课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582361024968.pdf"
+  },
+  {
+    "id": "junior-cs-14",
+    "title": "教育部 · 义务教育体育与健康课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582362336303.pdf"
+  },
+  {
+    "id": "junior-cs-15",
+    "title": "教育部 · 义务教育艺术课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582364678888.pdf"
+  },
+  {
+    "id": "junior-cs-16",
+    "title": "教育部 · 义务教育劳动课程标准（2022 年版原文）",
+    "url": "https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582367012450.pdf"
+  },
+  {
+    "id": "senior-cs-1",
+    "title": "教育部 · 普通高中语文课程标准（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%EF%BC%882%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E8%AF%AD%E6%96%87%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf"
+  },
+  {
+    "id": "senior-cs-2",
+    "title": "教育部 · 普通高中数学课程标准（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%EF%BC%883%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%95%B0%E5%AD%A6%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf"
+  },
+  {
+    "id": "senior-cs-3",
+    "title": "教育部 · 普通高中英语课程标准（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%EF%BC%884%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E8%8B%B1%E8%AF%AD%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf"
+  },
+  {
+    "id": "senior-cs-4",
+    "title": "教育部 · 普通高中思想政治课程标准（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E6%80%9D%E6%83%B3%E6%94%BF%E6%B2%BB%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf"
+  },
+  {
+    "id": "senior-cs-5",
+    "title": "教育部 · 普通高中历史课程标准（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%EF%BC%886%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E5%8E%86%E5%8F%B2%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf"
+  },
+  {
+    "id": "senior-cs-6",
+    "title": "教育部 · 普通高中地理课程标准（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%EF%BC%887%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E5%9C%B0%E7%90%86%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf"
+  },
+  {
+    "id": "senior-cs-7",
+    "title": "教育部 · 普通高中物理课程标准（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%EF%BC%888%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E7%89%A9%E7%90%86%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf"
+  },
+  {
+    "id": "senior-cs-8",
+    "title": "教育部 · 普通高中化学课程标准（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%EF%BC%889%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E5%8C%96%E5%AD%A6%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf"
+  },
+  {
+    "id": "senior-cs-9",
+    "title": "教育部 · 普通高中生物学课程标准（2025 年修订，学校公开原文）",
+    "url": "https://www.scmlzx.cn/upload/uploadfile/2025/1110/%EF%BC%8810%EF%BC%89%E6%99%AE%E9%80%9A%E9%AB%98%E4%B8%AD%E7%94%9F%E7%89%A9%E5%AD%A6%E8%AF%BE%E7%A8%8B%E6%A0%87%E5%87%86%E6%97%A5%E5%B8%B8%E4%BF%AE%E8%AE%A2%E7%89%88%EF%BC%882017%E5%B9%B4%E7%89%882025%E5%B9%B4%E4%BF%AE%E8%AE%A2%EF%BC%89.pdf"
+  },
+  {
+    "id": "sh-junior-chinese",
+    "title": "上海市教育考试院 · 2025 年中考语文试卷评析",
+    "url": "https://www.shmeea.edu.cn/page/03500/20250615/19510.html"
+  },
+  {
+    "id": "sh-integrated",
+    "title": "上海市教育考试院 · 2025 年中考理化与跨学科案例评析",
+    "url": "https://www.shmeea.edu.cn/page/03500/20250615/19511.html"
+  },
+  {
+    "id": "sh-senior-chinese",
+    "title": "上海市教育考试院 · 2025 年高考语文试卷评析",
+    "url": "https://www.shmeea.edu.cn/page/02200/20250608/19460.html"
+  },
+  {
+    "id": "fj-2026",
+    "title": "福州市教育局 · 2026 福建中考试题与参考答案（语数外等科）",
+    "url": "https://jyj.fuzhou.gov.cn/zwgk/cswz/fzygzz/tzgg/202606/t20260623_5337122.htm"
+  },
+  {
+    "id": "fj-2026-geobio",
+    "title": "福州市教育局 · 2026 福建中考地理、生物试题与参考答案",
+    "url": "https://jyj.fuzhou.gov.cn/zwgk/cswz/fzygzz/tzgg/202606/t20260623_5337400.htm"
+  }
+]

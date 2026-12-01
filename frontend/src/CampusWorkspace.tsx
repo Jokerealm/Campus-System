@@ -7,8 +7,7 @@ import { CampusAtmosphere } from "./CampusAtmosphere";
 import { appUrl, scienceUrl, tutorUrl, type WorkspaceMode } from "./campus-routes";
 import "./workspace.css";
 
-const params = new URLSearchParams(window.location.search);
-export const API_BASE = params.get("apiBase") || import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+export { API_BASE } from "./campus-routes";
 export type { WorkspaceMode } from "./campus-routes";
 export { appUrl, scienceUrl } from "./campus-routes";
 
@@ -69,7 +68,7 @@ export function CampusShell({ mode, appearance, identity, children }: {
   </div>;
 }
 
-type ResourceCounts = { paper_count: number; question_count: number; knowledge_point_count: number };
+type ResourceCounts = { curriculum_question_count?: number; paper_count: number; question_count: number; knowledge_point_count: number };
 export function CampusHome({loadReadiness}: {loadReadiness: () => Promise<{facts: ResourceCounts}>}) {
   const [counts, setCounts] = useState<ResourceCounts | null>(null);
   useEffect(() => {
@@ -77,10 +76,11 @@ export function CampusHome({loadReadiness}: {loadReadiness: () => Promise<{facts
     loadReadiness().then(data => { if (active) setCounts(data.facts); }).catch(() => {});
     return () => { active = false; };
   }, [loadReadiness]);
-  const metrics = [["历史试卷", counts?.paper_count], ["题库资源", counts?.question_count], ["知识点", counts?.knowledge_point_count]] as const;
+  const metrics = [["历史试卷", counts?.paper_count], ["题库资源", counts && counts.question_count + (counts.curriculum_question_count || 0)], ["知识点", counts?.knowledge_point_count]] as const;
   const shortcuts = [
     { label: "学期考试汇总", Icon: FileChartColumnIncreasing, url: appUrl("school") },
     { label: "AI 教学工具", Icon: ClipboardPenLine, url: appUrl("teacher", "#teacher-tools") },
+    { label: "题库组卷", Icon: BookOpen, url: appUrl("teacher", "#paper-composer") },
     { label: "拍照收录错题", Icon: Camera, url: appUrl("student", "#notebook") },
     { label: "班级考试分析", Icon: ChartNoAxesCombined, url: appUrl("teacher", "#workspace") },
     { label: "孩子的学习诊断", Icon: CheckCheck, url: appUrl("parent") },

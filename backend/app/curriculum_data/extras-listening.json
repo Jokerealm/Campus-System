@@ -1,0 +1,182 @@
+[
+  {
+    "id": "junior-english-listening-01",
+    "course_id": "junior-english",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "Listen to the school announcement. Where should the art club meet today?",
+    "options": [
+      "A. In the art room.",
+      "B. In the library.",
+      "C. In the classroom."
+    ],
+    "answer": "B",
+    "analysis": "通知要求把书包留在教室，集合地点是图书馆。",
+    "listening": {
+      "lang": "en-GB",
+      "script": "Good afternoon. The art room is closed today. Please leave your bags in your classroom and meet the art club in the library at four. Bring a pencil.",
+      "audio": "/listening/junior-english-01.mp3"
+    }
+  },
+  {
+    "id": "junior-japanese-listening-01",
+    "course_id": "junior-japanese",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "放送を聞いてください。生徒は何を持って行きますか。",
+    "options": [
+      "A. 花",
+      "B. 紙",
+      "C. 色鉛筆"
+    ],
+    "answer": "C",
+    "analysis": "老师带画纸，学生需要自带彩色铅笔。",
+    "listening": {
+      "lang": "ja-JP",
+      "script": "明日は、学校の庭で花の絵を描きます。紙は先生が持って行きます。みなさんは、色鉛筆を持ってきてください。",
+      "audio": "/listening/junior-japanese-01.mp3"
+    }
+  },
+  {
+    "id": "junior-russian-listening-01",
+    "course_id": "junior-russian",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "Послушайте сообщение. В какое время начнётся урок музыки?",
+    "options": [
+      "A. В девять часов.",
+      "B. В десять часов.",
+      "C. В одиннадцать часов."
+    ],
+    "answer": "B",
+    "analysis": "не в девять, а в десять 表示上课时间由九点调整为十点。",
+    "listening": {
+      "lang": "ru-RU",
+      "script": "Доброе утро! Сегодня урок музыки начнётся не в девять часов, а в десять. Кабинет тот же. Пожалуйста, не забудьте тетради.",
+      "audio": "/listening/junior-russian-01.mp3"
+    }
+  },
+  {
+    "id": "senior-english-listening-01",
+    "course_id": "senior-english",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "Listen to the organiser's message. Why should volunteers use the side door?",
+    "options": [
+      "A. To leave space for a delivery.",
+      "B. To collect tickets from visitors.",
+      "C. To avoid arriving before ten."
+    ],
+    "answer": "A",
+    "analysis": "正门要留给送桌子的车，布置会场的志愿者因此走侧门。",
+    "listening": {
+      "lang": "en-GB",
+      "script": "The book fair opens to the public at ten. If you're helping to set up, please arrive at nine and use the side door. We need to keep the main entrance clear for the van that's bringing the tables.",
+      "audio": "/listening/senior-english-01.mp3"
+    }
+  },
+  {
+    "id": "senior-japanese-listening-01",
+    "course_id": "senior-japanese",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "案内を聞いてください。明日の見学に参加する人は、なぜ早く集まるのですか。",
+    "options": [
+      "A. バスが早く出発するから。",
+      "B. 工場まで歩くから。",
+      "C. 安全についての説明を聞くから。"
+    ],
+    "answer": "C",
+    "analysis": "车仍按原时刻出发，提前集合是为了参加出发前的安全说明。",
+    "listening": {
+      "lang": "ja-JP",
+      "script": "明日の工場見学ですが、バスの出発時刻は変わりません。ただ、出発前に安全についての説明があります。いつもより十五分早く、正門に集まってください。",
+      "audio": "/listening/senior-japanese-01.mp3"
+    }
+  },
+  {
+    "id": "senior-russian-listening-01",
+    "course_id": "senior-russian",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "Послушайте объявление. Что нужно сделать участникам перед экскурсией?",
+    "options": [
+      "A. Подойти к гиду у главного входа.",
+      "B. Изменить время отправления автобуса.",
+      "C. Купить билет на экскурсию."
+    ],
+    "answer": "A",
+    "analysis": "导游出发前核对名单，参加者须提前十分钟在正门找导游。",
+    "listening": {
+      "lang": "ru-RU",
+      "script": "Друзья, завтра автобус отходит от школы в восемь утра, как обычно. Но сначала гид проверит список участников. Пожалуйста, подойдите к нему у главного входа за десять минут до отправления.",
+      "audio": "/listening/senior-russian-01.mp3"
+    }
+  },
+  {
+    "id": "senior-french-listening-01",
+    "course_id": "senior-french",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "Écoutez le message. Pourquoi la première partie de la visite aura-t-elle lieu dans la cour ?",
+    "options": [
+      "A. La visite commence plus tôt que prévu.",
+      "B. La salle des cartes ne sera pas encore libre.",
+      "C. Les cartes sont exposées dans la cour."
+    ],
+    "answer": "B",
+    "analysis": "地图室届时还有人使用，所以参观先在院内进行；开始时间照旧。",
+    "listening": {
+      "lang": "fr-FR",
+      "script": "Bonjour à tous. La visite commence à quatorze heures, comme prévu. La salle des cartes sera encore occupée. Nous commencerons donc dans la cour, puis nous entrerons dès que la salle sera libre.",
+      "audio": "/listening/senior-french-01.mp3"
+    }
+  },
+  {
+    "id": "senior-german-listening-01",
+    "course_id": "senior-german",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "Hören Sie die Nachricht. Was sollen die Teilnehmenden zur Probe mitbringen?",
+    "options": [
+      "A. Eigene Stühle.",
+      "B. Die Kostüme.",
+      "C. Ihre Hefte mit den Notizen."
+    ],
+    "answer": "C",
+    "analysis": "周五只排练台词，大家要带写有笔记的本子。服装不需要，椅子已在场地内。",
+    "listening": {
+      "lang": "de-DE",
+      "script": "Für die Theaterprobe am Freitag brauchen wir diesmal keine Kostüme. Wir üben nur den Text. Bitte bringt eure Hefte mit den Notizen mit. Die Stühle stehen schon im Raum.",
+      "audio": "/listening/senior-german-01.mp3"
+    }
+  },
+  {
+    "id": "senior-spanish-listening-01",
+    "course_id": "senior-spanish",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "Escucha el aviso. ¿Dónde deben entregar el permiso los participantes?",
+    "options": [
+      "A. En la oficina.",
+      "B. En el laboratorio.",
+      "C. En la entrada del parque."
+    ],
+    "answer": "B",
+    "analysis": "通知要求将签好的许可交给实验室里的科学老师，特别说明不要留在办公室。",
+    "listening": {
+      "lang": "es-ES",
+      "script": "Atención, la salida al parque sigue prevista para el martes. Si ya tenéis el permiso firmado, no lo dejéis en la oficina. Entregádselo a la profesora de ciencias en el laboratorio antes del lunes.",
+      "audio": "/listening/senior-spanish-01.mp3"
+    }
+  }
+]

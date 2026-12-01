@@ -1,0 +1,282 @@
+[
+  {
+    "id": "senior-japanese",
+    "stage": "高中",
+    "subject": "日语",
+    "assessment": "高考外语练习 · 语篇理解、语言运用与写作",
+    "source_ids": [
+      "paper-ja",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-japanese-01",
+        "topic": "阅读理解",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "「庭の花に水をやる当番を決めたが、雨の日にも水をやる人がいた。そこで、土を見てから決めることにした。」新しい方法を選んだ理由は何ですか。",
+        "options": [
+          "A. 仕事を増やすため",
+          "B. 花を売るため",
+          "C. 当番をなくすため",
+          "D. 天気や土の状態に合わせるため"
+        ],
+        "answer": "D",
+        "analysis": "雨天仍浇水说明固定做法不能适应实际情况，新方法要先看土壤。"
+      },
+      {
+        "id": "senior-japanese-02",
+        "topic": "语法填空",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "用「読む」的适当形式补全句子：「昨日、友達に勧められた本を最後まで（　）。」句末用礼貌体。",
+        "answer": "読みました",
+        "analysis": "「昨日」提示过去时，读完的动作以礼貌体过去式表达。"
+      },
+      {
+        "id": "senior-japanese-03",
+        "topic": "应用文写作",
+        "question_type": "写作题",
+        "points": 8,
+        "stem": "用日语给交流生写一则短消息，说明原定户外活动为何改期，并提出新的时间。",
+        "answer": "示例：明日は大雨になりそうなので、公園での交流会を延期します。来週の土曜日の午後二時はいかがですか。ご都合を教えてください。",
+        "analysis": "说明天气和改期各 2 分，提出新时间 2 分，表达得体 2 分。"
+      },
+      {
+        "id": "senior-japanese-04",
+        "topic": "语篇概括",
+        "question_type": "阅读理解",
+        "points": 4,
+        "stem": "「会議では最初に一人ずつ紙に意見を書くようにした。すると、いつも発言しない生徒からも提案が出た。」请用中文概括新做法带来的变化。",
+        "answer": "先让每人写下意见，使平时很少开口的学生也提出了建议。",
+        "analysis": "需答出方式和参与者变化，不能只说提案变多。"
+      }
+    ]
+  },
+  {
+    "id": "senior-russian",
+    "stage": "高中",
+    "subject": "俄语",
+    "assessment": "高考外语练习 · 语篇理解、语言运用与写作",
+    "source_ids": [
+      "paper-ru",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-russian-01",
+        "topic": "阅读理解",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "«Школьный музей раньше закрывался в четыре. По просьбе родителей по пятницам он теперь работает до шести.» Почему изменили расписание?",
+        "options": [
+          "A. Попросили родители.",
+          "B. Не хватало картин.",
+          "C. Прошёл ремонт.",
+          "D. Начались каникулы."
+        ],
+        "answer": "A",
+        "analysis": "По просьбе родителей 直接说明延长开放时间的原因。"
+      },
+      {
+        "id": "senior-russian-02",
+        "topic": "语言运用",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "把括号里的词变为正确形式：После экскурсии мы долго говорили о новом (музей).",
+        "answer": "музее",
+        "analysis": "о 表示谈论对象，后接前置格。"
+      },
+      {
+        "id": "senior-russian-03",
+        "topic": "应用文写作",
+        "question_type": "写作题",
+        "points": 8,
+        "stem": "用俄语给交流伙伴发一则邀请，说明活动地点和赴约时间，并询问对方能否参加。",
+        "answer": "示例：Привет, Ольга! В субботу в три часа мы встречаемся у входа в музей. Хочешь пойти с нами на выставку? Напиши, пожалуйста, сможешь ли ты прийти.",
+        "analysis": "交代邀请事项、时间、地点及询问意愿各 2 分。"
+      },
+      {
+        "id": "senior-russian-04",
+        "topic": "信息提取",
+        "question_type": "阅读理解",
+        "points": 4,
+        "stem": "«Поездка состоится даже в дождь. Если будет плохая погода, вместо прогулки по парку группа посетит выставку.» 下雨时行程有哪些变化和不变？",
+        "answer": "出行依然进行，原定公园散步改为参观展览。",
+        "analysis": "even if 的语意由 даже в дождь 表达；вместо 表示替代。"
+      }
+    ]
+  },
+  {
+    "id": "senior-french",
+    "stage": "高中",
+    "subject": "法语",
+    "assessment": "高考外语练习 · 阅读、语言运用与写作",
+    "source_ids": [
+      "paper-fr",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-french-01",
+        "topic": "阅读理解",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "« Le musée est gratuit le premier dimanche de chaque mois. Les autres jours, les élèves paient deux euros. » Quand une élève peut-elle entrer gratuitement ?",
+        "options": [
+          "A. Tous les samedis",
+          "B. Le premier dimanche du mois",
+          "C. Chaque lundi",
+          "D. Tous les après-midis"
+        ],
+        "answer": "B",
+        "analysis": "gratuit 的时间条件是 le premier dimanche de chaque mois，不能省略 premier。"
+      },
+      {
+        "id": "senior-french-02",
+        "topic": "语言运用",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "Complétez au passé composé : « Hier, Léa et Nina ____ (arriver) à huit heures. »",
+        "answer": "sont arrivées",
+        "analysis": "arriver 通常以 être 构成复合过去时；过去分词与两个阴性主语配合。"
+      },
+      {
+        "id": "senior-french-03",
+        "topic": "应用文写作",
+        "question_type": "写作题",
+        "points": 8,
+        "stem": "用法语给伙伴留言，说明你因公交车晚点会迟到十分钟，并约定等候地点。",
+        "answer": "示例：Salut Paul, mon bus a du retard. J’arriverai dix minutes plus tard que prévu. Peux-tu m’attendre devant la bibliothèque ? Merci et à tout à l’heure !",
+        "analysis": "原因、时长与地点明确各 2 分；通信语体与表达 2 分。"
+      },
+      {
+        "id": "senior-french-04",
+        "topic": "语篇理解",
+        "question_type": "阅读理解",
+        "points": 4,
+        "stem": "« Le jardin était ouvert à tous, mais peu d’enfants y venaient. Depuis que l’école y organise un atelier le mercredi, on y voit davantage de familles. » 哪个变化与家庭到访增多相联系？",
+        "answer": "学校开始于星期三在花园举办活动。",
+        "analysis": "比较 depuis que 之前和之后，准确指出组织者及活动。"
+      }
+    ]
+  },
+  {
+    "id": "senior-german",
+    "stage": "高中",
+    "subject": "德语",
+    "assessment": "高考外语练习 · 阅读、语言运用与写作",
+    "source_ids": [
+      "paper-de",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-german-01",
+        "topic": "阅读理解",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "„Die Fahrradtour beginnt um zehn Uhr am Bahnhof. Wer ein Rad ausleihen möchte, soll schon um halb zehn dort sein.“ Wann müssen Teilnehmer mit Leihrad spätestens da sein?",
+        "options": [
+          "A. 9:00 Uhr",
+          "B. 10:30 Uhr",
+          "C. 9:30 Uhr",
+          "D. 10:00 Uhr"
+        ],
+        "answer": "C",
+        "analysis": "halb zehn 表示九点半，指需要租车的参加者到达时间。"
+      },
+      {
+        "id": "senior-german-02",
+        "topic": "语言运用",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "Ergänzen Sie das Verb im Perfekt: „Gestern ____ wir mit dem Zug nach Berlin gefahren.“",
+        "answer": "sind",
+        "analysis": "表示位置移动的 fahren 用 sein 构成完成时，wir 对应 sind。"
+      },
+      {
+        "id": "senior-german-03",
+        "topic": "应用文写作",
+        "question_type": "写作题",
+        "points": 8,
+        "stem": "用德语写一封短消息，向同伴说明你不能参加周五的读书会，提出替代时间并询问是否方便。",
+        "answer": "示例：Hallo Anna, am Freitag kann ich leider nicht zum Lesekreis kommen. Ich muss meiner Schwester helfen. Hast du am Montag nach der Schule Zeit? Viele Grüße, Lin",
+        "analysis": "拒约说明、新时间、询问意愿和表达得体各 2 分。"
+      },
+      {
+        "id": "senior-german-04",
+        "topic": "语篇理解",
+        "question_type": "阅读理解",
+        "points": 4,
+        "stem": "„Früher kaufte Tom für jede Wanderung eine Wasserflasche. Jetzt füllt er vor dem Start seine eigene Flasche zu Hause.“ 用中文解释此变化可能如何减少废弃物。",
+        "answer": "改用自带可重复装水的瓶子，减少每次徒步购买一次性瓶装水形成的包装废弃物。",
+        "analysis": "要从前后习惯推断后果，而非只翻译第一句话。"
+      }
+    ]
+  },
+  {
+    "id": "senior-spanish",
+    "stage": "高中",
+    "subject": "西班牙语",
+    "assessment": "高考外语练习 · 阅读、语言运用与写作",
+    "source_ids": [
+      "paper-es",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-spanish-01",
+        "topic": "阅读理解",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "«El taller será en el patio. Si llueve, nos reuniremos en el aula de música a la misma hora.» ¿Qué cambia si llueve?",
+        "options": [
+          "A. El día",
+          "B. La hora",
+          "C. El precio",
+          "D. El lugar"
+        ],
+        "answer": "D",
+        "analysis": "a la misma hora 说明时间不变，从院子改到音乐教室。"
+      },
+      {
+        "id": "senior-spanish-02",
+        "topic": "语言运用",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "Completa en pretérito indefinido: «Ayer mis compañeros ____ (visitar) el museo por primera vez».",
+        "answer": "visitaron",
+        "analysis": "ayer 提示已结束的时间，主语为第三人称复数。"
+      },
+      {
+        "id": "senior-spanish-03",
+        "topic": "应用文写作",
+        "question_type": "写作题",
+        "points": 8,
+        "stem": "用西班牙语写一则招募志愿者的班级通知，写出活动内容、集合地点和时间。",
+        "answer": "示例：Buscamos voluntarios para ordenar los libros de la biblioteca. Nos reuniremos el sábado a las diez delante de la entrada principal. Si quieres participar, escribe tu nombre en la lista.",
+        "analysis": "活动、地点和时间各 2 分；表达清楚、语体合适 2 分。"
+      },
+      {
+        "id": "senior-spanish-04",
+        "topic": "语篇概括",
+        "question_type": "阅读理解",
+        "points": 4,
+        "stem": "«Antes los alumnos tiraban los cuadernos usados. Ahora guardan las hojas en blanco para hacer libretas pequeñas.» 概括做法的变化及其目的。",
+        "answer": "从扔掉旧本子改为取出空白页做小本子，有助于充分利用纸张、减少浪费。",
+        "analysis": "从具体行为推断资源利用上的意义。"
+      }
+    ]
+  }
+]

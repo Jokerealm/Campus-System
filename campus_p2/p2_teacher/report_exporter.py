@@ -75,6 +75,9 @@ def analysis_to_markdown(analysis: P2ExamAnalysis) -> str:
             reason = _strip_html(item.recommend_reason)
             suffix = f" 推荐理由：{reason}" if reason else ""
             lines.append(f"  - 练习 {index}：{_strip_html(item.content_html)}{suffix}")
+            if item.source == "curriculum":
+                lines.append(f"    - 参考答案：{_strip_html(item.answer_html)}")
+                lines.append(f"    - 解析：{_strip_html(item.analysis_html)}")
 
     if analysis.warnings:
         lines.extend(["", "## 数据提示", ""])
@@ -131,7 +134,7 @@ def _setup_document(document: Document) -> None:
 def _add_title(document: Document, analysis: P2ExamAnalysis) -> None:
     title = document.add_paragraph()
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = title.add_run(analysis.teaching_report.title or "数学考试讲评报告")
+    run = title.add_run(analysis.teaching_report.title or "考试讲评报告")
     run.bold = True
     run.font.size = Pt(20)
     run.font.color.rgb = RGBColor(18, 24, 38)
@@ -223,6 +226,9 @@ def _add_practice_recommendations(document: Document, analysis: P2ExamAnalysis) 
             reason = _strip_html(item.recommend_reason)
             if reason:
                 document.add_paragraph(f"推荐理由：{reason}")
+            if item.source == "curriculum":
+                document.add_paragraph(f"参考答案：{_strip_html(item.answer_html)}")
+                document.add_paragraph(f"解析：{_strip_html(item.analysis_html)}")
 
 
 def _add_warnings(document: Document, analysis: P2ExamAnalysis) -> None:

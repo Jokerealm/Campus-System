@@ -16,7 +16,15 @@ from PIL import Image, ImageDraw, ImageFont
 
 PAPERS = Path(__file__).resolve().parents[2] / "campus_p1/web_app/backend/papers"
 ASSET_PREFIX = "/api/assets/campus_p1/web_app/backend/papers/"
-KINDS = {"选择题", "多选题", "填空题", "解答题", "证明题", "判断题", "其他"}
+from app.curriculum_data import load_catalog
+from campus_p2.p2_teacher.curriculum_practice import stage_for_grade
+from campus_p3.backend.core.subjects import SUBJECT_NAMES
+
+
+@lru_cache(maxsize=1)
+def _course_types():
+    return {kind for c in load_catalog()["courses"] for kind in c["question_types"]}
+
 
 
 def kind_of(value: str, stem: str = "") -> str:
@@ -31,6 +39,8 @@ def kind_of(value: str, stem: str = "") -> str:
     ):
         if re.search(pattern, value):
             return "证明题" if label == "解答题" and re.search("求证|证明[：:]", stem) else label
+    if value in _course_types():
+        return value
     if re.search(r"(?:^|\s)A[.．、：:].*?(?:^|\s)B[.．、：:]", stem, re.S):
         return "选择题"
     if re.search("求证|证明[：:]", stem):
@@ -255,6 +265,23 @@ def matched_bank(topic, kind, original, seen, seed, require_diagram):
         and compact(item["stem"]) not in compact(original)
         and item["stem"] not in seen
     ]
+    return random.Random(seed).choice(candidates) if candidates else None
+
+
+def matched_course(ctx, topic, kind, seen, seed):
+    catalog = load_catalog()
+    stage = stage_for_grade(ctx["grade"])
+    courses = {c["id"] for c in catalog["courses"] if c["subject"] == SUBJECT_NAMES.get(ctx["subject"])
+               and c["stage"] == stage}
+    candidates = []
+    for q in catalog["questions"]:
+        if q.get("listening") or q["course_id"] not in courses or q["topic"] != topic or kind_of(q["question_type"]) != kind:
+            continue
+        stem = "\n".join([q["stem"], *q["options"]])
+        if q["stem"] in ctx["stem"] or ctx["stem"] in stem or stem in seen:
+            continue
+        candidates.append({"stem": stem, "answer": q["answer"], "solution": q["analysis"],
+                           "diagram": None, "source": stage + "课标原创练习"})
     return random.Random(seed).choice(candidates) if candidates else None
 
 

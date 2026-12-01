@@ -14,8 +14,8 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-SUBJECT_NAMES = {"math": "数学", "physics": "物理", "chemistry": "化学", "chinese": "语文",
-                 "english": "英语", "biology": "生物", "other": "其他"}
+from campus_p3.backend.core.subjects import SUBJECT_NAMES
+
 DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
@@ -30,7 +30,7 @@ def plain_html(value) -> str:
     return clean(unescape(re.sub(r"<[^>]+>", "", html)))
 
 
-def _setup(document):
+def setup_print_document(document, footer_label):
     section = document.sections[0]
     section.page_width, section.page_height = Cm(21), Cm(29.7)
     section.left_margin = section.right_margin = Cm(2.25)
@@ -50,7 +50,7 @@ def _setup(document):
             border.getparent().remove(border)
     footer = section.footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    footer.add_run("错题本    ").font.size = Pt(9)
+    footer.add_run(footer_label + "    ").font.size = Pt(9)
     field = OxmlElement("w:fldSimple")
     field.set(qn("w:instr"), "PAGE")
     footer._p.append(field)
@@ -122,7 +122,7 @@ def _coach_sections(document, coach, variant_image, printed_answer, printed_solu
 
 def write_notebook(student_id, entries, read_photo, read_coach, variant_image):
     document = Document()
-    _setup(document)
+    setup_print_document(document, "错题本")
     document.core_properties.title = "个人错题本"
     document.add_paragraph("个人错题本", style="Title")
     document.add_paragraph(f"学生 {clean(student_id)}    共 {len(entries)} 题    导出日期 {datetime.now().date().isoformat()}")

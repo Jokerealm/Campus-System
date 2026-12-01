@@ -1,3 +1,5 @@
+import type { CourseProfile } from "./LearningCoach";
+import { subjectNames as subjects, subjectsFor } from "./subjects";
 import React from "react";
 import { Download, ImagePlus } from "lucide-react";
 import { NotebookCoach } from "./NotebookCoach";
@@ -15,6 +17,7 @@ type Detail = {
 };
 type Props = {
   studentId: string;
+  courses?: CourseProfile[];
   defaultGrade?: string;
   apiBase: string;
   headers: (id: string) => Headers;
@@ -22,7 +25,6 @@ type Props = {
   onFiled: () => void;
 };
 
-const subjects: Record<string, string> = {math: "数学", physics: "物理", chemistry: "化学", chinese: "语文", english: "英语", biology: "生物", other: "其他"};
 const statuses: Record<string, string> = {
   recognizing: "识别中", uploaded: "已上传", recognition_failed: "原图已归档", recognized: "已收录",
   confirmed: "已归档", learning: "复习中", mastered: "已掌握",
@@ -38,7 +40,7 @@ function stemText(detail: Detail) {
   return new DOMParser().parseFromString(html, "text/html").body.textContent?.trim() || q.stem_text || "";
 }
 
-export function WrongNotebook({ studentId, defaultGrade, apiBase, headers, request, onFiled }: Props) {
+export function WrongNotebook({ studentId, courses, defaultGrade, apiBase, headers, request, onFiled }: Props) {
   const [rows, setRows] = React.useState<Entry[]>([]);
   const [total, setTotal] = React.useState(0);
   const [offset, setOffset] = React.useState(0);
@@ -48,6 +50,7 @@ export function WrongNotebook({ studentId, defaultGrade, apiBase, headers, reque
   const [revision, reload] = React.useReducer((i) => i + 1, 0);
   const [selected, select] = React.useState("");
   const [detail, setDetail] = React.useState<Detail | null>(null);
+  const editCourse = detail && courses?.find(c => c.subject === subjects[detail.subject] && c.stage === (Number(detail.grade) >= 10 ? "高中" : "初中"));
   const solved = detail?.question.needs_review ? detail.question.solved_classification : undefined;
   const showClassification = React.useCallback((id: string, name: string, kind: string) => {
     setDetail(current => {
@@ -251,8 +254,8 @@ export function WrongNotebook({ studentId, defaultGrade, apiBase, headers, reque
             onChange={e => { setFile(e.target.files?.[0] || null); setMessage(""); }} />
         </label>
         <div className="notebook-fields"><label>学科<select value={subject} disabled={busy} onChange={e => setSubject(e.target.value)}>
-          {Object.entries(subjects).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-          <label>年级<select value={grade} disabled={busy} onChange={e => setGrade(e.target.value)}>
+          {subjectsFor(Number(grade) > 9 ? "高中" : "初中").map(s => <option key={s.code} value={s.code}>{s.name}</option>)}</select></label>
+          <label>年级<select value={grade} disabled={busy} onChange={e => { const g = e.target.value; setGrade(g); if (!subjectsFor(Number(g) > 9 ? "高中" : "初中").some(s => s.code === subject)) setSubject("math"); }}>
             {Array.from({length: 12}, (_,i) => i+1).map(n => <option key={n} value={n}>{n <= 9 ? n + " 年级" : ["高一","高二","高三"][n-10]}</option>)}</select></label></div>
         <button className="primary" disabled={!file || busy} onClick={upload}>{busy ? "正在整理…" : "上传并生成 Word"}</button>
       </aside>
@@ -284,8 +287,8 @@ export function WrongNotebook({ studentId, defaultGrade, apiBase, headers, reque
           {detail.status === "recognition_failed" && <p role="status">未能识别文字，请对照原图补录题干。</p>}
           <label>题干<textarea value={draft} rows={5} maxLength={30000} onChange={e=>setDraft(e.target.value)} /></label>
           <div className="notebook-fields"><label>知识点<input value={topic} list="notebook-topics" maxLength={120} placeholder="填写或选择" onChange={e=>setTopic(e.target.value)} /></label>
-            <datalist id="notebook-topics">{detail.knowledge_candidates.map(c => <option key={c.knowledge_point_id} value={c.knowledge_point_name} />)}</datalist>
-            <label>题型<select value={questionType} onChange={e=>setQuestionType(e.target.value)}>{Array.from(new Set(["",questionType,"选择题","多选题","填空题","解答题","证明题","判断题","计算题"])).map(k=><option key={k} value={k}>{k || "待识别"}</option>)}</select></label>
+            <datalist id="notebook-topics">{Array.from(new Set([...detail.knowledge_candidates.map(c => c.knowledge_point_name), ...(editCourse?.topics || [])])).map(t => <option key={t} value={t}/>)}</datalist>
+            <label>题型<select value={questionType} onChange={e=>setQuestionType(e.target.value)}>{Array.from(new Set(["",questionType,...(editCourse?.question_types || []),"选择题","多选题","填空题","解答题","证明题","判断题","计算题"])).map(k=><option key={k} value={k}>{k || "待识别"}</option>)}</select></label>
             <label>错因<select value={reason} onChange={e=>setReason(e.target.value)}>{["","知识点遗漏","审题疏忽","计算失误","思路不熟","其他"].map(r=><option key={r} value={r}>{r || "待分析"}</option>)}</select></label></div>
           <details><summary>原题答案与解析</summary>
             <label>原题答案<textarea value={referenceAnswer} rows={2} maxLength={30000} onChange={e=>setReferenceAnswer(e.target.value)} /></label>

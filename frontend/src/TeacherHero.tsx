@@ -9,7 +9,7 @@ type Exam = {
 };
 
 type Props = {
-  facts?: { paper_count: number; question_count: number; knowledge_point_count: number };
+  facts?: { curriculum_question_count?: number; paper_count: number; question_count: number; knowledge_point_count: number };
   exams: Exam[];
   listState: "loading" | "ready" | "unavailable";
   statusText: (status: string) => string;
@@ -18,7 +18,7 @@ type Props = {
 export default function TeacherHero({ facts, exams, listState, statusText }: Props) {
   const resources = [
     { label: "历史试卷", value: facts?.paper_count },
-    { label: "题库资源", value: facts?.question_count },
+    { label: "题库资源", value: facts && facts.question_count + (facts.curriculum_question_count || 0) },
     { label: "知识点库", value: facts?.knowledge_point_count },
   ];
   const metrics = [
@@ -40,6 +40,7 @@ export default function TeacherHero({ facts, exams, listState, statusText }: Pro
       </div>
       <div className="hero-actions">
         <a className="button-link primary" href="#workspace">导入考试</a>
+        <a className="button-link ghost" href="#paper-composer">题库组卷</a>
         <a className="button-link ghost" href="#teacher-tools">AI 教学工具</a>
       </div>
     </div>

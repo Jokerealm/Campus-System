@@ -103,6 +103,8 @@ class TeachingReport(BaseModel):
 
 
 class P2ExamAnalysis(BaseModel):
+    subject: str = "math"
+    grade: str = ""
     exam_id: str
     paper_id: str
     class_name: str

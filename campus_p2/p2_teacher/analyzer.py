@@ -43,8 +43,11 @@ def analyze_exam(
     score_file_path: str | Path,
     exam_id: str = "exam_demo_001",
     class_name: str = "高二3班",
+    subject: str | None = None,
 ) -> P2ExamAnalysis:
     paper = load_normalized_paper(paper_json_path)
+    if subject:
+        paper.subject = subject
     scores = load_score_records(score_file_path)
     return analyze_exam_records(paper, scores, exam_id=exam_id, class_name=class_name)
 
@@ -64,7 +67,7 @@ def analyze_exam_records(
         question = question_by_no.get(normalized_no)
         if question is None:
             warnings.append(f"成绩文件中的题号 {score.question_no} 未在规范化试卷中找到")
-        analyses.append(_build_question_analysis(score, question))
+        analyses.append(_build_question_analysis(score, question, paper.subject))
 
     score_nos = {_normalize_question_no(score.question_no) for score in scores}
     for question in paper.questions:
@@ -79,6 +82,7 @@ def analyze_exam_records(
     return P2ExamAnalysis(
         exam_id=exam_id,
         paper_id=paper.paper_id,
+        subject=paper.subject, grade=paper.grade,
         class_name=class_name,
         knowledge_tag_coverage=knowledge_tag_coverage,
         question_analysis=sorted(analyses, key=lambda item: (_severity_rank(item.severity), item.score_rate)),
@@ -89,11 +93,12 @@ def analyze_exam_records(
     )
 
 
-def _build_question_analysis(score: ScoreRecord, question: NormalizedQuestion | None) -> QuestionAnalysis:
+def _build_question_analysis(score: ScoreRecord, question: NormalizedQuestion | None, subject: str = "math") -> QuestionAnalysis:
     score_rate = min(max(score.avg_score / score.full_score, 0), 1)
     knowledge = []
     if question is not None:
-        knowledge = [_candidate_to_dict(candidate) for candidate in _select_knowledge_candidates(question)]
+        candidates = _select_knowledge_candidates(question) if subject == "math" else question.knowledge_candidates
+        knowledge = [_candidate_to_dict(candidate) for candidate in candidates]
     warnings = list(score.warnings)
     if question is None:
         warnings.append("未匹配到规范化题目")

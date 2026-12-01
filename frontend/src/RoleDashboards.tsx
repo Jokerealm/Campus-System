@@ -1,3 +1,4 @@
+import { subjectNames } from "./subjects";
 import React from "react";
 import { BookOpenCheck, CalendarDays, ClipboardList, FileStack, GraduationCap, Layers3, RefreshCw, Target } from "lucide-react";
 import "./role-dashboards.css";
@@ -14,7 +15,7 @@ type Mastery = { knowledge_point_id: string; knowledge_point_name: string; maste
 type Report = {
   source?: string;
   coach?: CoachReport;
-  summary: { completed_question_count?: number; answer_count: number; correct_count: number; accuracy_rate: number;
+  summary: { graded_count?: number; completed_question_count?: number; answer_count: number; correct_count: number; accuracy_rate: number;
     active_wrong_question_count: number; mastered_wrong_question_count: number; report_level: string };
   mastery: { weak: Mastery[]; strong: Mastery[] };
   next_actions: Array<{ action_type: string }>;
@@ -60,7 +61,6 @@ function Metric({ title, value, icon: Icon }: { title: string; value: string | n
 }
 
 const gradeNames: Record<string, string> = { junior_high: "初中", senior_high: "高中" };
-const subjectNames: Record<string, string> = { math: "数学", physics: "物理", chemistry: "化学", chinese: "语文", english: "英语" };
 const pct = (rate: number) => `${Math.round(rate * 100)}%`;
 type Source = { apiBase: string; headers: Headers; revision: number };
 
@@ -109,7 +109,7 @@ function ChildReport({ apiBase, headers, revision, child }: Source & { child: Ch
     <div className="metric-grid rd-metrics">
       <Metric title="已完成题目（去重）" value={summary.completed_question_count ?? "—"} icon={BookOpenCheck} />
       <Metric title="累计作答次数" value={summary.answer_count} icon={ClipboardList} />
-      <Metric title="答题正确率" value={summary.answer_count ? pct(summary.accuracy_rate) : "—"} icon={Target} />
+      <Metric title="答题正确率" value={(summary.graded_count ?? summary.answer_count) ? pct(summary.accuracy_rate) : "—"} icon={Target} />
     </div>
     {data.coach && (data.coach.profile || Boolean(data.coach.notebook_attempts)) && <section className="rd-panel"><h2>陪跑学习记录</h2><CoachProgress data={data.coach}/></section>}
     <div className="rd-columns">

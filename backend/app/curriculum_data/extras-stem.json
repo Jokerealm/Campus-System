@@ -1,0 +1,783 @@
+[
+  {
+    "id": "junior-math-stem-01",
+    "course_id": "junior-math",
+    "topic": "整式与分式",
+    "question_type": "解答题",
+    "points": 5,
+    "stem": "化简 (x²−4)/(x−2)，写出原式中 x 的取值限制。能否用化简后的式子计算原式在 x=2 时的值？",
+    "options": [],
+    "answer": "x+2，且 x≠2。原式在 x=2 时没有定义。",
+    "analysis": "分子分解为 (x−2)(x+2)，在分母不为零时才能约去 x−2。"
+  },
+  {
+    "id": "junior-math-stem-02",
+    "course_id": "junior-math",
+    "topic": "二次函数",
+    "question_type": "填空题",
+    "points": 3,
+    "stem": "某拱门的高度 h（米）与距左端的水平距离 x（米）满足 h=−x²+6x，0≤x≤6。拱门最高处距左端多少米？最高是多少米？",
+    "options": [],
+    "answer": "3 米；9 米。",
+    "analysis": "配方得 h=−(x−3)²+9，平方项为零时取最大值。"
+  },
+  {
+    "id": "junior-math-stem-03",
+    "course_id": "junior-math",
+    "topic": "全等三角形",
+    "question_type": "证明题",
+    "points": 6,
+    "stem": "四边形 ABCD 中，AB=AD，CB=CD。连接 AC，证明 AC 平分 ∠BAD。",
+    "options": [],
+    "answer": "在 △ABC 和 △ADC 中，AB=AD、BC=DC、AC 为公共边，故两三角形由 SSS 全等，∠BAC=∠DAC。",
+    "analysis": "先按 A、C 对应确定两个三角形，再把公共边作为第三组相等条件。"
+  },
+  {
+    "id": "junior-math-stem-04",
+    "course_id": "junior-math",
+    "topic": "轴对称与坐标",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "点 P(−2,3) 关于 y 轴的对称点，再向下平移 5 个单位，所得点的坐标是？",
+    "options": [
+      "A. (−2,−2)",
+      "B. (2,8)",
+      "C. (2,−2)",
+      "D. (−3,2)"
+    ],
+    "answer": "C",
+    "analysis": "关于 y 轴对称，横坐标变号，纵坐标不变，得 (2,3)；向下平移使纵坐标变为 −2。"
+  },
+  {
+    "id": "junior-math-stem-05",
+    "course_id": "junior-math",
+    "topic": "直角三角形与测量",
+    "question_type": "应用题",
+    "points": 5,
+    "stem": "在水平地面上，测角仪所在位置距旗杆底部水平距离 18 m，仪器中心高 1.5 m。测得杆顶仰角为 30°，求竖直旗杆高度（保留根式）。",
+    "options": [],
+    "answer": "(6√3+1.5) m。",
+    "analysis": "杆顶与仪器的高度差为 18×tan 30°=6√3 m，再加仪器中心高度。"
+  },
+  {
+    "id": "junior-math-stem-06",
+    "course_id": "junior-math",
+    "topic": "抽样与统计",
+    "question_type": "数据分析",
+    "points": 5,
+    "stem": "七、八年级各有 120 人和 180 人。为了解这两个年级学生每天的步行时间，计划按人数比例抽取 50 人。应各抽多少人？只在跑步社团报名表中随机抽取是否合适？",
+    "options": [],
+    "answer": "七年级 20 人，八年级 30 人。只从跑步社团抽取不能代表两个年级全体学生。",
+    "analysis": "抽样比例为 50/300=1/6。社团成员的日常活动可能与非成员不同，应在各年级完整名单中随机抽取。"
+  },
+  {
+    "id": "senior-math-stem-01",
+    "course_id": "senior-math",
+    "topic": "集合与逻辑",
+    "question_type": "单项选择",
+    "points": 5,
+    "stem": "在实数范围内，设 A={x：x²≤4}，B={x：x>1}。哪一项表示 A∩B？",
+    "options": [
+      "A. [1,2]",
+      "B. (1,2]",
+      "C. [−2,1)",
+      "D. (1,+∞)"
+    ],
+    "answer": "B",
+    "analysis": "A 是闭区间 [−2,2]。同时满足 x>1 的部分为 (1,2]。"
+  },
+  {
+    "id": "senior-math-stem-02",
+    "course_id": "senior-math",
+    "topic": "复数",
+    "question_type": "填空题",
+    "points": 5,
+    "stem": "设 i²=−1，z=(3+i)/(1−i)。写出 z 的实部与虚部。",
+    "options": [],
+    "answer": "实部 1，虚部 2。",
+    "analysis": "分子分母同乘 1+i，得 (2+4i)/2=1+2i。虚部是实数 2。"
+  },
+  {
+    "id": "senior-math-stem-03",
+    "course_id": "senior-math",
+    "topic": "平面向量",
+    "question_type": "解答题",
+    "points": 8,
+    "stem": "点 A(1,1)、B(5,1)、C(2,4)。设 D 是 BC 的中点，求向量 AD 与 AB 的数量积，并判断 ∠DAB 是锐角还是钝角。",
+    "options": [],
+    "answer": "数量积为 10，∠DAB 为锐角。",
+    "analysis": "D=(3.5,2.5)，AD=(2.5,1.5)，AB=(4,0)，两向量数量积等于 2.5×4+1.5×0=10。向量不共线且数量积为正。"
+  },
+  {
+    "id": "senior-math-stem-04",
+    "course_id": "senior-math",
+    "topic": "排列组合与二项式定理",
+    "question_type": "填空题",
+    "points": 5,
+    "stem": "将 (2x−1)⁵ 展开成关于 x 的多项式，求 x³ 项的系数。",
+    "options": [],
+    "answer": "80。",
+    "analysis": "从五个因式中选三个提供 2x，另两个提供 −1。系数为 C(5,3)×2³×(−1)²=80。"
+  },
+  {
+    "id": "senior-math-stem-05",
+    "course_id": "senior-math",
+    "topic": "空间向量",
+    "question_type": "多项选择",
+    "points": 6,
+    "stem": "空间直角坐标系中，平面 α 的方程为 x+2y−2z=0。下列说法哪些正确？",
+    "options": [
+      "A. (1,2,−2) 是 α 的一个法向量",
+      "B. Q(1,1,1) 在 α 上",
+      "C. 点 P(3,0,0) 到 α 的距离为 1",
+      "D. x 轴与 α 平行"
+    ],
+    "answer": "A、C",
+    "analysis": "法向量为 (1,2,−2)，模为 3。P 到平面的距离为 |3|/3=1。Q 不满足平面方程。方向 (1,0,0) 与法向量数量积为 1，故 x 轴与平面不平行。"
+  },
+  {
+    "id": "senior-math-stem-06",
+    "course_id": "senior-math",
+    "topic": "条件概率",
+    "question_type": "解答题",
+    "points": 8,
+    "stem": "样本中有 40 名通勤者，其中 24 人乘地铁。乘地铁者中有 18 人在 8 时前到校，其他通勤者中有 8 人在 8 时前到校。等可能抽取一人，已知此人在 8 时前到校，求其乘地铁的概率。",
+    "options": [],
+    "answer": "9/13。",
+    "analysis": "条件缩小样本空间至早到的 18+8=26 人，满足乘地铁的有 18 人，故概率为 18/26。"
+  },
+  {
+    "id": "junior-physics-stem-01",
+    "course_id": "junior-physics",
+    "topic": "声现象",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "某同学用相同力度先后弹拨同一根张紧的弦。第二次把弦的有效振动长度缩短，听到声音更高。“更高”指声音的什么特征？",
+    "options": [
+      "A. 响度",
+      "B. 音调",
+      "C. 音色",
+      "D. 传播速度"
+    ],
+    "answer": "B",
+    "analysis": "声音的高低是音调，由频率决定。弦振动更快，频率增大。"
+  },
+  {
+    "id": "junior-physics-stem-02",
+    "course_id": "junior-physics",
+    "topic": "光学成像",
+    "question_type": "作图题",
+    "points": 4,
+    "stem": "水平镜面上方 3 cm 处有一点光源 S。请画出像 S′，并说明若把 S 沿镜面法线移近 1 cm，物像间距将怎样变化。",
+    "options": [],
+    "answer": "过 S 作镜面的垂线，在镜面后 3 cm 处标 S′。移动后物像间距由 6 cm 变为 4 cm，减少 2 cm。",
+    "analysis": "平面镜成像时物与像关于镜面对称，两者到镜面的垂直距离始终相等。"
+  },
+  {
+    "id": "junior-physics-stem-03",
+    "course_id": "junior-physics",
+    "topic": "压强",
+    "question_type": "计算题",
+    "points": 4,
+    "stem": "一只质量为 6 kg 的器材箱平放于水平地面，底面与地面的接触面积为 0.030 m²。取 g=10 N/kg，求箱子对地面的压强。",
+    "options": [],
+    "answer": "2.0×10³ Pa。",
+    "analysis": "箱子静止在水平面上，压力大小等于重力 60 N。压强 p=F/S=60/0.030 Pa=2000 Pa。"
+  },
+  {
+    "id": "junior-physics-stem-04",
+    "course_id": "junior-physics",
+    "topic": "功率与机械效率",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "工人用滑轮组匀速提升重 180 N 的货物，使其升高 1.0 m。拉力做功 240 J，共用 8.0 s。求滑轮组的机械效率和拉力做功的平均功率。",
+    "options": [],
+    "answer": "75%；30 W。",
+    "analysis": "有用功为 180×1.0=180 J，机械效率为 180/240，平均输入功率为 240/8.0 W。"
+  },
+  {
+    "id": "junior-physics-stem-05",
+    "course_id": "junior-physics",
+    "topic": "电能与用电",
+    "question_type": "数据分析",
+    "points": 4,
+    "stem": "一台电热水壶单独接入电路。电能表铭牌为 1600 imp/(kW·h)，加热 3 min 指示灯闪了 96 次。求这段时间消耗的电能和平均功率。",
+    "options": [],
+    "answer": "0.060 kW·h；1.2 kW。",
+    "analysis": "电能为 96/1600 kW·h，时间为 3/60 h，平均功率等于电能除以时间。"
+  },
+  {
+    "id": "junior-physics-stem-06",
+    "course_id": "junior-physics",
+    "topic": "内能与热量",
+    "question_type": "计算题",
+    "points": 4,
+    "stem": "1.5 kg 水从 20 ℃ 升到 40 ℃。取水的比热容为 4.2×10³ J/(kg·℃)。求水吸收的热量，并说明能否仅据此确定加热器消耗的电能。",
+    "options": [],
+    "answer": "吸热 1.26×10⁵ J。仅凭这些数据不能确定耗电量。",
+    "analysis": "Q=cmΔt=4.2×10³×1.5×20 J。容器吸热和向环境散热都可能消耗部分输入能量。"
+  },
+  {
+    "id": "senior-physics-stem-01",
+    "course_id": "senior-physics",
+    "topic": "曲线运动",
+    "question_type": "计算题",
+    "points": 6,
+    "stem": "小球从距水平地面 5.0 m 高处以 4.0 m/s 的水平速度抛出。忽略空气阻力，g=10 m/s²。求落地时间、水平位移和落地前瞬间速度大小。",
+    "options": [],
+    "answer": "1.0 s，4.0 m，2√29 m/s。",
+    "analysis": "竖直方向 5.0=gt²/2，得 t=1.0 s。水平位移为 4.0t。落地前竖直分速度为 10 m/s，与 4.0 m/s 的水平分速度合成。"
+  },
+  {
+    "id": "senior-physics-stem-02",
+    "course_id": "senior-physics",
+    "topic": "万有引力与航天",
+    "question_type": "单项选择",
+    "points": 4,
+    "stem": "两颗质量相同的小卫星绕同一行星作匀速圆周运动，轨道半径之比 r₁:r₂=1:4，忽略其他天体作用。周期之比 T₁:T₂ 是多少？",
+    "options": [
+      "A. 1:2",
+      "B. 1:4",
+      "C. 2:1",
+      "D. 1:8"
+    ],
+    "answer": "D",
+    "analysis": "由万有引力提供向心力可得 T² 与 r³ 成正比，故 T₁/T₂=(1/4)^(3/2)=1/8。"
+  },
+  {
+    "id": "senior-physics-stem-03",
+    "course_id": "senior-physics",
+    "topic": "静电场",
+    "question_type": "解答题",
+    "points": 6,
+    "stem": "匀强电场沿水平正 x 方向，场强为 2.0×10³ N/C。电荷量 q=−3.0×10⁻⁶ C 的粒子沿正 x 方向从 A 移到 B，位移为 0.20 m。求 A、B 两点电势差 UAB 及电场力做功。",
+    "options": [],
+    "answer": "UAB=400 V，电场力做功 −1.2×10⁻³ J。",
+    "analysis": "电势沿场强方向降低，UAB=Ed。电场力做功为 qUAB，负号说明电场力方向与位移相反。"
+  },
+  {
+    "id": "senior-physics-stem-04",
+    "course_id": "senior-physics",
+    "topic": "机械振动与机械波",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "沿绳传播的正弦横波相邻波峰相距 0.80 m。绳上一点在 2.0 s 内恰好完成 10 次全振动，求波速，并说明一个周期内绳上该点是否向前移动一个波长。",
+    "options": [],
+    "answer": "波速为 4.0 m/s；该点完成一次振动后回到原位置。",
+    "analysis": "频率为 10/2.0=5.0 Hz，波速为频率乘波长。波形向前传播，介质质点作横向振动。"
+  },
+  {
+    "id": "senior-physics-stem-05",
+    "course_id": "senior-physics",
+    "topic": "热力学第一定律",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "封闭气体经历一个过程，吸收热量 160 J，同时对外做功 70 J。随后气体只和外界交换热量，恢复到初态。第二过程气体吸热还是放热，数值多大？",
+    "options": [],
+    "answer": "第二过程放热 90 J。",
+    "analysis": "第一过程内能增量为 160−70=90 J。内能是状态量，回到初态后总变化为零。第二过程不做功，内能的减少等于放出的热量。"
+  },
+  {
+    "id": "senior-physics-stem-06",
+    "course_id": "senior-physics",
+    "topic": "光电效应",
+    "question_type": "实验分析",
+    "points": 6,
+    "stem": "用频率固定且高于截止频率的单色光照射金属阴极。仅增加入射光强度，增大阳极电压后的饱和光电流和测得的遏止电压各怎样变化？说明依据。",
+    "options": [],
+    "answer": "饱和光电流增大，遏止电压保持不变。",
+    "analysis": "同频率光的单个光子能量不变，最大初动能 hν−W 不变。光强增大带来更大的单位时间光子数，使可收集的光电子数增加。"
+  },
+  {
+    "id": "junior-chemistry-stem-01",
+    "course_id": "junior-chemistry",
+    "topic": "原子结构与离子",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "某镁原子的核电荷数为 12。该原子形成 Mg²⁺ 后，质子数和核外电子数各是多少？",
+    "options": [
+      "A. 10 和 12",
+      "B. 12 和 14",
+      "C. 12 和 10",
+      "D. 14 和 12"
+    ],
+    "answer": "C",
+    "analysis": "形成阳离子时原子核不变，原子失去两个电子，电子数从 12 减为 10。"
+  },
+  {
+    "id": "junior-chemistry-stem-02",
+    "course_id": "junior-chemistry",
+    "topic": "化学式与化合价",
+    "question_type": "填空题",
+    "points": 3,
+    "stem": "碳酸钠的化学式为 Na₂CO₃，其中 Na 为 +1 价、O 为 −2 价。求 C 的化合价；一个碳酸根离子中共有多少个原子？",
+    "options": [],
+    "answer": "+4 价；4 个。",
+    "analysis": "中性化合物中各元素化合价代数和为零，2×(+1)+x+3×(−2)=0。CO₃²⁻ 含一个碳原子和三个氧原子。"
+  },
+  {
+    "id": "junior-chemistry-stem-03",
+    "course_id": "junior-chemistry",
+    "topic": "金属与资源",
+    "question_type": "材料分析",
+    "points": 4,
+    "stem": "同样的普通铁钉分别置于三个密闭容器。甲有干燥空气，乙有除去溶解氧的水且上层无氧，丙有水和空气。一段时间后仅丙明显生锈。哪两组比较分别支持水和氧气参与铁锈蚀？",
+    "options": [],
+    "answer": "甲、丙支持水参与；乙、丙支持氧气参与。",
+    "analysis": "甲与丙都含氧气，水是主要差异。乙与丙都有水，能否接触氧气是主要差异。"
+  },
+  {
+    "id": "junior-chemistry-stem-04",
+    "course_id": "junior-chemistry",
+    "topic": "酸碱性与指示剂",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "室温下，某无色溶液的 pH 为 3。关于这种溶液，哪种推断有依据？",
+    "options": [
+      "A. 一定是稀盐酸",
+      "B. 可使紫色石蕊溶液变红",
+      "C. 可使无色酚酞溶液变红",
+      "D. 一定含有硫酸根"
+    ],
+    "answer": "B",
+    "analysis": "pH 小于 7 表明该水溶液呈酸性。单凭 pH 不能判定具体溶质，也不能断言一定含有某种特定酸根。"
+  },
+  {
+    "id": "junior-chemistry-stem-05",
+    "course_id": "junior-chemistry",
+    "topic": "溶解度与结晶",
+    "question_type": "数据分析",
+    "points": 4,
+    "stem": "某固体在 60 ℃ 和 20 ℃ 的溶解度分别为 110 g 和 32 g（每 100 g 水）。取 60 ℃ 时该物质的饱和溶液 210 g，冷却至 20 ℃ 并达到平衡。设水未损失，析出不含结晶水的晶体多少克？",
+    "options": [],
+    "answer": "78 g。",
+    "analysis": "210 g 饱和溶液含水 100 g、溶质 110 g。20 ℃ 时这部分水只能溶解 32 g 溶质，差值 78 g 析出。"
+  },
+  {
+    "id": "junior-chemistry-stem-06",
+    "course_id": "junior-chemistry",
+    "topic": "化学计算",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "纯碳酸钙受热完全分解为氧化钙和二氧化碳。已知 CaCO₃、CaO、CO₂ 的相对式量分别为 100、56、44。理论上由 25 g 纯碳酸钙能得到多少克氧化钙，并释放多少克二氧化碳？",
+    "options": [],
+    "answer": "14 g 氧化钙和 11 g 二氧化碳。",
+    "analysis": "按 CaCO₃ → CaO + CO₂，三者质量比为 100:56:44。对应 25 g 原料，各质量乘 0.25。"
+  },
+  {
+    "id": "senior-chemistry-stem-01",
+    "course_id": "senior-chemistry",
+    "topic": "元素周期律",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "第三周期中，Na、Mg、Al 三种元素的原子半径由大到小应怎样排列？",
+    "options": [
+      "A. Na > Mg > Al",
+      "B. Al > Mg > Na",
+      "C. Mg > Na > Al",
+      "D. Na > Al > Mg"
+    ],
+    "answer": "A",
+    "analysis": "三者电子层数相同，从 Na 到 Al 核电荷数递增，对最外层电子的有效吸引总体增强，原子半径减小。"
+  },
+  {
+    "id": "senior-chemistry-stem-02",
+    "course_id": "senior-chemistry",
+    "topic": "结构与性质",
+    "question_type": "解答题",
+    "points": 5,
+    "stem": "CO₂ 和 H₂O 分子都含有极性共价键。已知前者为直线形，后者为 V 形。比较两种分子的极性并说明依据。",
+    "options": [],
+    "answer": "CO₂ 为非极性分子，H₂O 为极性分子。",
+    "analysis": "CO₂ 中两根 C=O 键的键偶极大小相等、方向相反。H₂O 中 O–H 键的偶极因夹角而不能相互抵消。"
+  },
+  {
+    "id": "senior-chemistry-stem-03",
+    "course_id": "senior-chemistry",
+    "topic": "有机物的结构",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "分子式为 C₃H₈O 的有机物中，属于醇且碳链无环的构造异构体有哪些？写出结构简式。",
+    "options": [],
+    "answer": "CH₃CH₂CH₂OH、CH₃CH(OH)CH₃。",
+    "analysis": "三碳骨架只有一类，羟基可连在末端碳或中间碳；两端对称等价。醚类不符合题设官能团。"
+  },
+  {
+    "id": "senior-chemistry-stem-04",
+    "course_id": "senior-chemistry",
+    "topic": "化学反应与能量",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "已知反应 C(石墨)+O₂(g)→CO₂(g) 的 ΔH₁=−394 kJ/mol，反应 CO(g)+½O₂(g)→CO₂(g) 的 ΔH₂=−283 kJ/mol。求 C(石墨)+½O₂(g)→CO(g) 的反应焓变。",
+    "options": [],
+    "answer": "−111 kJ/mol。",
+    "analysis": "将第二个反应逆向后与第一个反应相加，约去 CO₂ 和一半氧气，焓变为 −394−(−283)。"
+  },
+  {
+    "id": "senior-chemistry-stem-05",
+    "course_id": "senior-chemistry",
+    "topic": "沉淀溶解平衡",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "25 ℃ 时难溶盐 AB(s) ⇌ A⁺(aq)+B⁻(aq) 的 Ksp=4.0×10⁻¹⁰。在纯水中忽略水解及其他反应，求饱和溶液中 c(A⁺)。加入少量可溶性盐 NaB 后，AB 的溶解平衡向哪边移动？",
+    "options": [],
+    "answer": "2.0×10⁻⁵ mol/L；向生成 AB(s) 的方向移动。",
+    "analysis": "纯水中两离子等量，设浓度为 s，则 s²=4.0×10⁻¹⁰。额外 B⁻ 使离子积大于 Ksp，平衡向沉淀方向移动。"
+  },
+  {
+    "id": "senior-chemistry-stem-06",
+    "course_id": "senior-chemistry",
+    "topic": "电化学",
+    "question_type": "数据分析",
+    "points": 5,
+    "stem": "纸面模型中，锌铜原电池的两个半电池分别为 Zn/Zn²⁺ 和 Cu²⁺/Cu，工作反应为 Zn+Cu²⁺→Zn²⁺+Cu。忽略副反应，外电路传递 0.10 mol 电子时，锌电极质量如何变化？取 Zn 的摩尔质量 65 g/mol。",
+    "options": [],
+    "answer": "锌电极质量减小 3.25 g。",
+    "analysis": "负极反应 Zn→Zn²⁺+2e⁻。0.10 mol 电子对应 0.050 mol 锌失电子并进入溶液，质量变化为 0.050×65 g。"
+  },
+  {
+    "id": "junior-biology-stem-01",
+    "course_id": "junior-biology",
+    "topic": "生物分类",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "科普园里有鲫鱼、青蛙、蜥蜴和家鸽。哪项特征最能把家鸽与前三者区分开？",
+    "options": [
+      "A. 体内有脊柱",
+      "B. 能产卵",
+      "C. 成体用肺呼吸",
+      "D. 体表有羽毛"
+    ],
+    "answer": "D",
+    "analysis": "羽毛是鸟类特有的结构。四者均有脊柱，青蛙、蜥蜴也可用肺呼吸，产卵也非鸟类独有。"
+  },
+  {
+    "id": "junior-biology-stem-02",
+    "course_id": "junior-biology",
+    "topic": "消化与吸收",
+    "question_type": "材料分析",
+    "points": 4,
+    "stem": "某营养物质在口腔开始被消化，在小肠中最终分解成葡萄糖。这种物质通常是什么？小肠内表面的皱襞和绒毛有什么作用？",
+    "options": [],
+    "answer": "淀粉。皱襞和绒毛增大小肠吸收营养物质的表面积。",
+    "analysis": "淀粉的消化始于唾液淀粉酶的作用。多层次的表面结构让更多处于小肠中的葡萄糖有机会接触吸收表面。"
+  },
+  {
+    "id": "junior-biology-stem-03",
+    "course_id": "junior-biology",
+    "topic": "循环系统",
+    "question_type": "填空题",
+    "points": 3,
+    "stem": "一个红细胞刚由右心室泵出。它依次流经哪条动脉、哪种毛细血管网和哪条静脉，再回到哪个心腔？",
+    "options": [],
+    "answer": "肺动脉 → 肺部毛细血管网 → 肺静脉 → 左心房。",
+    "analysis": "肺循环从右心室开始，红细胞在肺部毛细血管参与气体交换，再经肺静脉流回左心房。"
+  },
+  {
+    "id": "junior-biology-stem-04",
+    "course_id": "junior-biology",
+    "topic": "生物与环境的关系",
+    "question_type": "探究设计",
+    "points": 5,
+    "stem": "同一种草在校园树荫下和操场边的平均株高不同。若要探究光照强弱是否影响株高，提出一个可在学校完成的对照方案，并说明为何要设置多株。",
+    "options": [],
+    "answer": "将长势相近的同种幼苗随机分组，一组正常光照，一组遮光；尽量保持温度、土壤、水量等相同。在相同时间测株高变化并比较各组平均值。多株可降低个体差异的影响。",
+    "analysis": "自变量是光照强弱，因变量宜用固定时间内的株高增加量。随机分组、控制其他条件和重复测量能使两组更可比。"
+  },
+  {
+    "id": "junior-biology-stem-05",
+    "course_id": "junior-biology",
+    "topic": "生殖与发育",
+    "question_type": "排序题",
+    "points": 3,
+    "stem": "将家蚕一生的四个时期按顺序排列：蛹、卵、成虫、幼虫。家蚕与蝗虫的发育过程相比多了哪个时期？",
+    "options": [],
+    "answer": "卵 → 幼虫 → 蛹 → 成虫；多了蛹期。",
+    "analysis": "家蚕经历完全变态发育。蝗虫属不完全变态发育，若虫逐步长为成虫。"
+  },
+  {
+    "id": "junior-biology-stem-06",
+    "course_id": "junior-biology",
+    "topic": "生物多样性保护",
+    "question_type": "论证题",
+    "points": 5,
+    "stem": "某河岸湿地有芦苇、水生昆虫、鱼和水鸟。有人建议把所有芦苇移走，只设几个水鸟投食点来保护湿地。请用食物关系和生境各提出一条意见。",
+    "options": [],
+    "answer": "保留足够的本土水生植物，它们支持昆虫等消费者，维持食物网；保留多样的植被和浅水区，供动物栖息和繁殖。投食无法替代完整生境。",
+    "analysis": "评价要同时考虑生物间的取食关系和生物所需的空间、隐蔽条件等，合理的分区保护方案也可给分。"
+  },
+  {
+    "id": "senior-biology-stem-01",
+    "course_id": "senior-biology",
+    "topic": "物质跨膜运输",
+    "question_type": "实验分析",
+    "points": 6,
+    "stem": "将同批洋葱外表皮细胞放入适宜浓度的蔗糖溶液，多数出现质壁分离，转入清水后复原。据此说明两次转移时水的净移动方向，并解释为何细胞壁和原生质层会分开。",
+    "options": [],
+    "answer": "先由细胞内向外，再由外向内。失水时原生质层和液泡体积缩小，细胞壁形变较小，二者分开。",
+    "analysis": "水通过选择透过性膜发生渗透。向清水转移后，活细胞吸水使原生质层重新贴近细胞壁。"
+  },
+  {
+    "id": "senior-biology-stem-02",
+    "course_id": "senior-biology",
+    "topic": "酶与细胞代谢",
+    "question_type": "数据分析",
+    "points": 5,
+    "stem": "相同温度和相同酶浓度下，实验测得底物浓度依次为 1、2、4、8（相对单位）时初始反应速率为 2.0、3.4、4.5、4.8。由数据说明趋势，并提出一种可检验高底物浓度时速率受酶量限制的方法。",
+    "options": [],
+    "answer": "底物浓度升高时速率上升，但增幅越来越小。在底物浓度 8 时提高酶浓度，保持其他条件相同，再比较初始速率。",
+    "analysis": "速率趋缓与酶活性位点逐渐被占据相符；若增加酶量使速率明显升高，支持酶量的限制作用。"
+  },
+  {
+    "id": "senior-biology-stem-03",
+    "course_id": "senior-biology",
+    "topic": "遗传信息表达",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "一段 DNA 模板链标为 3′–TAC GGA–5′。写出相应 mRNA 片段并标出两端方向。已知 AUG 编码甲硫氨酸、CCU 编码脯氨酸；若从所示 AUG 开始翻译，前两个氨基酸是什么？",
+    "options": [],
+    "answer": "5′–AUG CCU–3′；甲硫氨酸、脯氨酸。",
+    "analysis": "转录时碱基互补，新链反向平行且使用 U。核糖体沿 mRNA 的 5′ 到 3′ 方向按三联体读取。"
+  },
+  {
+    "id": "senior-biology-stem-04",
+    "course_id": "senior-biology",
+    "topic": "生物进化",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "某植物种群中有 AA 型 30 株、Aa 型 40 株、aa 型 30 株。求 A 等位基因频率。只根据这一次计数，可以判断该种群的 A 基因频率正在升高吗？",
+    "options": [],
+    "answer": "A 基因频率为 0.50；一次计数不能判断变化趋势。",
+    "analysis": "A 的份数为 2×30+40=100，基因总份数为 2×100=200。判断随世代的变化还需要其他世代的可比数据。"
+  },
+  {
+    "id": "senior-biology-stem-05",
+    "course_id": "senior-biology",
+    "topic": "生态系统能量流动",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "调查同一草地一年内能量同化量，生产者、植食动物分别为 8.0×10⁶ 和 1.2×10⁶ kJ。计算这两个营养级间的能量传递效率；指出植食动物同化能量的一种去向。",
+    "options": [],
+    "answer": "15%。可用于呼吸作用并以热的形式散失，也可用于生长繁殖，之后流入下一营养级或分解者。",
+    "analysis": "以第二营养级同化量除以第一营养级同化量。植食动物排出粪便中的未消化食物不计入自己的同化量。"
+  },
+  {
+    "id": "senior-biology-stem-06",
+    "course_id": "senior-biology",
+    "topic": "神经调节",
+    "question_type": "材料分析",
+    "points": 5,
+    "stem": "手指触到较热物体后，人常先缩手，再感觉到热。给出完成缩手反射的反射弧五个环节，并解释先后顺序。",
+    "options": [],
+    "answer": "感受器 → 传入神经 → 神经中枢 → 传出神经 → 效应器。脊髓的反射中枢可先触发缩手，同时信息沿上行通路传至大脑皮层形成感觉。",
+    "analysis": "反射可由脊髓水平的神经回路完成；有意识感觉涉及更长的上传和处理过程。"
+  },
+  {
+    "id": "junior-science-stem-01",
+    "course_id": "junior-science",
+    "topic": "天体运动与观测",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "在晴朗的同一天，某地上午观察到太阳从东方升起，傍晚从西方落下。造成这种日运动表象的主要原因是什么？",
+    "options": [
+      "A. 地球自西向东自转",
+      "B. 月球绕地球公转",
+      "C. 地轴倾斜角每天大幅改变",
+      "D. 太阳每天绕地球转一周"
+    ],
+    "answer": "A",
+    "analysis": "地球自西向东自转，地面观察者便看到太阳等天体从东向西作周日视运动。"
+  },
+  {
+    "id": "junior-science-stem-02",
+    "course_id": "junior-science",
+    "topic": "水循环与地表过程",
+    "question_type": "材料分析",
+    "points": 4,
+    "stem": "同一场短时暴雨落在坡度、面积相近的两块地，一块保留草皮，一块全部铺成不透水的水泥面。预测水泥面相对草地的渗入量和地表径流量变化，并提出一种校园改造措施。",
+    "options": [],
+    "answer": "水泥面渗入量减小，地表径流量增大。可设置透水铺装、下凹绿地或雨水花园。",
+    "analysis": "相同降水下，不透水覆盖阻碍雨水进入土壤，水更易沿地表汇流。措施需能增加入渗或暂时蓄水。"
+  },
+  {
+    "id": "junior-science-stem-03",
+    "course_id": "junior-science",
+    "topic": "月相与模型",
+    "question_type": "模型解释",
+    "points": 4,
+    "stem": "用灯代表太阳、白球代表月球，观察者的眼睛代表地球。白球与灯分居眼睛两侧，且光线与视线略错开，眼睛不挡光。此时观察者看到的球面大多是明亮还是暗的？对应什么月相？",
+    "options": [],
+    "answer": "几乎全是明亮的，对应满月附近。",
+    "analysis": "从白球看，灯和观察者大致位于同一方向，白球受光的半面几乎整面朝向观察者；略微错开避免遮光。"
+  },
+  {
+    "id": "junior-science-stem-04",
+    "course_id": "junior-science",
+    "topic": "土壤与侵蚀",
+    "question_type": "探究设计",
+    "points": 5,
+    "stem": "研究地表植被覆盖是否影响水土流失，有相同的土盘、细土、草皮、喷水装置和接水容器。设计一组对照，明确观察量和至少两项控制条件。",
+    "options": [],
+    "answer": "设相同坡度土盘，一盘有草皮，一盘裸土；喷水后分别收集流出液，比较沉淀干燥后的泥沙质量。保持土壤种类和质量、坡度、喷水量、强度和时间一致。",
+    "analysis": "改变覆盖状况，把流失泥沙质量作为指标。应重复试验，减少随机差异。"
+  },
+  {
+    "id": "junior-science-stem-05",
+    "course_id": "junior-science",
+    "topic": "密度与材料识别",
+    "question_type": "数据分析",
+    "points": 5,
+    "stem": "某不吸水的不规则固体质量为 54 g。量筒中的水由 30 mL 升至 50 mL，固体完全浸没且无气泡。求其密度。若气泡附着在固体表面，算出的密度会偏大还是偏小？",
+    "options": [],
+    "answer": "2.7 g/cm³；有气泡时算出的密度偏小。",
+    "analysis": "体积由排水法测得，为 20 cm³。气泡也排开水，造成体积读数偏大，质量不变时密度计算值偏小。"
+  },
+  {
+    "id": "junior-science-stem-06",
+    "course_id": "junior-science",
+    "topic": "热传递与工程设计",
+    "question_type": "评价题",
+    "points": 5,
+    "stem": "两种保温杯中各盛相同质量、初温 70 ℃ 的水，室温相同。30 min 后甲杯为 58 ℃、乙杯为 63 ℃。据数据作出有限的比较，再写出一项能提高结论可靠性的做法。",
+    "options": [],
+    "answer": "在本次条件和时段内乙杯保温较好。可交换温度计并重复测量，或在相同时间点多次记录温度并比较曲线。",
+    "analysis": "乙杯降温 7 ℃，小于甲杯的 12 ℃。单次数据只支持给定实验条件下的比较。"
+  },
+  {
+    "id": "junior-computing-stem-01",
+    "course_id": "junior-computing",
+    "topic": "网络与互联网",
+    "question_type": "排序题",
+    "points": 3,
+    "stem": "访问校园网站时，以下环节次序被打乱：①浏览器依据收到的内容显示网页；②向对应服务器请求页面；③把网站域名解析为服务器地址。假设未使用缓存、连接正常，写出合理次序。",
+    "options": [],
+    "answer": "③ → ② → ①。",
+    "analysis": "先由域名得到地址，再向服务器发起请求。收到页面数据后，浏览器才可据此呈现页面。"
+  },
+  {
+    "id": "junior-computing-stem-02",
+    "course_id": "junior-computing",
+    "topic": "过程与控制",
+    "question_type": "情境设计",
+    "points": 5,
+    "stem": "为植物角设计自动补光控制：亮度低于 200 lx 时开灯，高于 300 lx 时关灯，中间区间保持原状态。写出亮度依次为 180、240、310、250 lx 时的灯态，初始为关。",
+    "options": [],
+    "answer": "开、开、关、关。",
+    "analysis": "180 低于开灯阈值；240 落在保持区间。310 超过关灯阈值；最后的 250 仍在保持区间。分开两个阈值可减少灯在边界附近频繁切换。"
+  },
+  {
+    "id": "junior-computing-stem-03",
+    "course_id": "junior-computing",
+    "topic": "物联网",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "校园气象站把测得的气温上传到服务器，再由屏幕显示。下列哪个部件直接承担感知当前气温的任务？",
+    "options": [
+      "A. 无线通信模块",
+      "B. 温度传感器",
+      "C. 数据库",
+      "D. 显示屏"
+    ],
+    "answer": "B",
+    "analysis": "温度传感器把环境温度转换为可采集的信号。网络模块负责传输，数据库负责存储。"
+  },
+  {
+    "id": "junior-computing-stem-04",
+    "course_id": "junior-computing",
+    "topic": "文件编码与存储",
+    "question_type": "计算题",
+    "points": 4,
+    "stem": "一幅未压缩黑白点阵图为 128×64 像素，每个像素用 1 bit 表示。忽略文件头等额外信息，占用多少字节和多少 KiB？已知 1 KiB=1024 B。",
+    "options": [],
+    "answer": "1024 B，即 1 KiB。",
+    "analysis": "共有 8192 个像素，原始数据为 8192 bit。8 bit 为 1 B，所以等于 1024 B。"
+  },
+  {
+    "id": "junior-computing-stem-05",
+    "course_id": "junior-computing",
+    "topic": "在线协作与权限",
+    "question_type": "材料分析",
+    "points": 4,
+    "stem": "四名同学一起编辑班级活动方案，其他同学只需阅读。方案被误改后，怎样设置共享权限并恢复内容？",
+    "options": [],
+    "answer": "将四名编辑者设为可编辑，其他指定成员设为仅查看；查看版本记录，核对后恢复误改前的版本。",
+    "analysis": "权限应与任务相匹配。版本记录保留修改过程，恢复前核对可减少覆盖正确改动的风险。"
+  },
+  {
+    "id": "junior-computing-stem-06",
+    "course_id": "junior-computing",
+    "topic": "人工智能与数据",
+    "question_type": "辨析题",
+    "points": 4,
+    "stem": "一个图片分类程序在拍摄背景为白墙的练习照片中表现很好，但识别校园花坛中同类植物时经常出错。应怎样重新组织评价样本，才更能反映实际效果？",
+    "options": [],
+    "answer": "从预期使用环境中收集不同背景、光照和拍摄角度的标注样本作为独立测试集，分别统计不同场景的识别结果。",
+    "analysis": "练习照片的背景单一，待识别场景与练习数据差异明显。独立且有代表性的测试数据比反复测同一批照片更能反映泛化效果。"
+  },
+  {
+    "id": "senior-computing-stem-01",
+    "course_id": "senior-computing",
+    "topic": "数据与抽象",
+    "question_type": "计算题",
+    "points": 4,
+    "stem": "用等长二进制编码表示某分类系统中的 46 个互不相同类别，至少需要多少位？如果将类别增加到 65 个，位数怎样变化？",
+    "options": [],
+    "answer": "分别至少为 6 位和 7 位。",
+    "analysis": "5 位仅有 32 种，6 位有 64 种，足以容纳 46 类。65 超过 64，需增加 1 位。"
+  },
+  {
+    "id": "senior-computing-stem-02",
+    "course_id": "senior-computing",
+    "topic": "算法复杂度",
+    "question_type": "比较题",
+    "points": 5,
+    "stem": "在升序表中查找一个值，甲从首项起依次比较，乙每次与中间项比较并把待查区间缩小约一半。就单次查找而言，说明两种方法的最坏时间复杂度，并解释乙为何要求有序。",
+    "options": [],
+    "answer": "甲为 O(n)，乙为 O(log n)。只有表中数据有序，才能根据与中间项的大小关系排除一侧全部元素。",
+    "analysis": "顺序查找最坏须检查几乎全部元素；折半查找每轮仅保留约一半，所需轮数随规模按对数增长。"
+  },
+  {
+    "id": "senior-computing-stem-03",
+    "course_id": "senior-computing",
+    "topic": "数据管理",
+    "question_type": "查询设计",
+    "points": 5,
+    "stem": "表 Borrow 只含三列：student_id、book_id、return_date。每行代表一次借阅，尚未归还时 return_date 为 NULL。请用 SQL 写出查询，列出尚未归还图书的学生编号，重复编号只出现一次。",
+    "options": [],
+    "answer": "SELECT DISTINCT student_id FROM Borrow WHERE return_date IS NULL;",
+    "analysis": "WHERE 筛选未还记录；DISTINCT 去除同一学生因借多本书产生的重复行。NULL 的判断使用 IS NULL。"
+  },
+  {
+    "id": "senior-computing-stem-04",
+    "course_id": "senior-computing",
+    "topic": "算法实现",
+    "question_type": "程序阅读",
+    "points": 5,
+    "stem": "阅读伪代码：s←0；依次取列表 [3,4,6,7] 中的各个整数 x；若 x 可被 2 整除，则 s←s+x，否则 s 不变。输出 s。写出四次迭代后的 s 值，并解释这段算法解决什么问题。",
+    "options": [],
+    "answer": "四次依次为 0、4、10、10，计算列表中所有偶数之和。",
+    "analysis": "初值为零，循环逐一处理元素，仅对满足取模为零条件的数字累加。"
+  },
+  {
+    "id": "senior-computing-stem-05",
+    "course_id": "senior-computing",
+    "topic": "信息系统与数据质量",
+    "question_type": "案例分析",
+    "points": 5,
+    "stem": "某自习室系统每分钟采样一次占用座位数。一天的记录中出现 −2、超过房间容量的数值和少数空值。怎样在统计平均占用率前处理这些记录，并让师生理解处理带来的影响？",
+    "options": [],
+    "answer": "按容量范围标出异常并核查，无法确认的记录与缺失值分开标记；按说明选择有效时段计算，并同时展示有效样本量、缺失比例和处理规则。",
+    "analysis": "应先检查有效范围和完整性。直接用零替代空值会把未采集误当无人，可能低估占用率。亦可在验证假设后采用合理插补。"
+  },
+  {
+    "id": "senior-computing-stem-06",
+    "course_id": "senior-computing",
+    "topic": "数据分析与建模",
+    "question_type": "综合应用",
+    "points": 6,
+    "stem": "校园图书分类模型需要在科普、文学两类间分类。独立测试集中有 90 篇文学、10 篇科普。一个模型把全部样本预测为文学。求总体正确率和科普类的召回率，并解释只报总体正确率的问题。",
+    "options": [],
+    "answer": "总体正确率 90%，科普类召回率 0%。总体数字掩盖了模型完全不能检出科普文章的问题。",
+    "analysis": "正确分类 90/100。实际 10 篇科普均未被识别，召回率为 0/10。类别不均衡时应分类型评价。"
+  }
+]

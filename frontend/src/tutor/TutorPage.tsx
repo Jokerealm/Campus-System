@@ -25,7 +25,7 @@ import { DemoStage } from '../science/views/DemoStage';
 import { LESSON_VIDEOS, matchLessonVideo } from '../lesson-videos/catalogue';
 import { RelatedLessonVideo } from '../lesson-videos/LessonVideo';
 import { takeTutorQuestion, tutorHistoryKey } from '../tutor-session';
-import { scienceUrl } from '../campus-routes';
+import { API_BASE, scienceUrl } from '../campus-routes';
 
 interface Props {
   theme: 'light' | 'dark';
@@ -43,6 +43,7 @@ interface HistoryItem {
   followUp?: string;
 }
 
+type CourseExample = { id: string; stage: string; subject: string; label: string; text: string; answer: string; analysis: string };
 const SAMPLES: { label: string; text: string }[] = [
   ...LESSON_VIDEOS.map(lesson => ({ label: lesson.title, text: lesson.problem })),
   { label: '英语 · 现在完成时', text: '在 I have lived here since 2020. 中，为什么用现在完成时？怎样区分 since 和 for？' },
@@ -71,6 +72,19 @@ export function TutorPage(props: Props) {
 }
 
 function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { historyKey: string | null }) {
+  const [examples, setExamples] = useState<CourseExample[]>([]);
+  const [sampleSubject, setSampleSubject] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(API_BASE + '/curriculum/tutor-examples', {signal: controller.signal})
+      .then(r => r.ok ? r.json() : null)
+      .then(body => { if (Array.isArray(body?.data)) setExamples(body.data); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const suggested = sampleSubject ? examples.filter(q => q.subject === sampleSubject).map(q => ({
+    label: q.stage + " · " + q.label, text: q.text,
+  })) : SAMPLES;
   const [text, setText] = useState(seedText ?? (seedSim ? `${seedSim.title}：${seedSim.blurb}` : ''));
   const [images, setImages] = useState<AskImage[]>([]);
   const [model, setModel] = useState('deepseek-flash');
@@ -226,6 +240,8 @@ function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { histor
       if (ctrl.signal.aborted) return;
       const video = attached.length ? null : matchLessonVideo(question);
       let content = res.content;
+      const example = !attached.length && !followUp && examples.find(item => item.text === question.trim());
+      if (res.engine === 'local' && example) content = '**参考答案**\n\n' + example.answer + '\n\n**思路与解析**\n\n' + example.analysis;
       if (res.engine === 'local' && video?.exact) {
         const steps = video.lesson.steps;
         content = followUp === '先提示第一步' ? steps[0] : followUp === '怎样检验结果？' ? steps[steps.length - 1] :
@@ -440,11 +456,12 @@ function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { histor
             </div>
 
             <div className="mt-3 border-t pt-2 hairline">
-              <div className="muted mb-1 text-[11.5px]">猜你想问</div>
+              <div className="tutor-suggestions-head"><span>猜你想问</span>{examples.length > 0 && <select className="field" aria-label="答疑示例学科" value={sampleSubject} onChange={e => setSampleSubject(e.target.value)}>
+                <option value="">推荐示例</option>{Array.from(new Set(examples.map(x => x.subject))).map(s => <option key={s}>{s}</option>)}</select>}</div>
               <div className="flex flex-wrap gap-1.5">
-                {SAMPLES.map((s) => (
+                {suggested.map((s) => (
                   <button
-                    key={s.label}
+                    key={s.text}
                     className="chip"
                     disabled={busy}
                     onClick={() => void start(s.text, [])}

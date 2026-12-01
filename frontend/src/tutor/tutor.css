@@ -21,3 +21,6 @@
   .tutor-main textarea { min-height: 130px; height: 130px; }
   .tutor-keys { display: none; }
 }
+
+.tutor-suggestions-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .85rem; margin-bottom: 8px; }
+.tutor-suggestions-head .field { width: auto; max-width: 60%; height: 32px; }

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -61,6 +63,20 @@ class P2SQLiteStore:
                     payload_json TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS teacher_papers (
+                    paper_id TEXT PRIMARY KEY,
+                    tenant_id TEXT NOT NULL,
+                    teacher_id TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    request_id TEXT NOT NULL,
+                    request_hash TEXT NOT NULL,
+                    summary_json TEXT NOT NULL,
+                    contents_json TEXT NOT NULL,
+                    UNIQUE (tenant_id, teacher_id, request_id)
+                );
+                CREATE INDEX IF NOT EXISTS teacher_papers_by_owner
+                    ON teacher_papers (tenant_id, teacher_id, created_at DESC);
                 """
             )
             self._ensure_column(conn, "exams", "practice_packs_json", "TEXT")
@@ -264,20 +280,65 @@ class P2SQLiteStore:
     def now(self) -> str:
         return _now()
 
+    def list_teacher_papers(self, tenant: str, teacher: str) -> list[dict]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT summary_json FROM teacher_papers WHERE tenant_id=? AND teacher_id=?
+                   ORDER BY created_at DESC, paper_id DESC""", (tenant, teacher),
+            )
+            return [json.loads(row["summary_json"]) for row in rows]
+
+    def get_teacher_paper(self, tenant: str, teacher: str, paper_id: str) -> dict | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                """SELECT summary_json, contents_json FROM teacher_papers
+                   WHERE tenant_id=? AND teacher_id=? AND paper_id=?""", (tenant, teacher, paper_id),
+            ).fetchone()
+        return _paper_snapshot(row) if row else None
+
+    def teacher_paper_request(self, tenant: str, teacher: str, request_id: str) -> tuple[str, dict] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                """SELECT request_hash, summary_json, contents_json FROM teacher_papers
+                   WHERE tenant_id=? AND teacher_id=? AND request_id=?""", (tenant, teacher, request_id),
+            ).fetchone()
+        return (row["request_hash"], _paper_snapshot(row)) if row else None
+
+    def save_teacher_paper(self, tenant: str, teacher: str, request_id: str, request_hash: str,
+                           summary: dict, contents: dict) -> tuple[str, dict]:
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO teacher_papers
+                   (paper_id, tenant_id, teacher_id, created_at, request_id, request_hash, summary_json, contents_json)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(tenant_id, teacher_id, request_id) DO NOTHING""",
+                (summary["id"], tenant, teacher, summary["created_at"], request_id, request_hash,
+                 _dumps(summary), _dumps(contents)),
+            )
+            row = conn.execute(
+                """SELECT request_hash, summary_json, contents_json FROM teacher_papers
+                   WHERE tenant_id=? AND teacher_id=? AND request_id=?""", (tenant, teacher, request_id),
+            ).fetchone()
+            return row["request_hash"], _paper_snapshot(row)
+
     @staticmethod
     def _ensure_column(conn: sqlite3.Connection, table: str, column: str, column_type: str) -> None:
         columns = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
         if column not in columns:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {column_type}")
 
-    def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        return conn
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            conn.row_factory = sqlite3.Row
+            yield conn
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _paper_snapshot(row: sqlite3.Row) -> dict:
+    return {**json.loads(row["summary_json"]), **json.loads(row["contents_json"])}
 
 
 def _loads(value: str | None, default: Any) -> Any:

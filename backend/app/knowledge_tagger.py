@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from campus_p2.p2_teacher.curriculum_practice import stage_for_grade, topic_code
+
+from campus_p3.backend.core.subjects import SUBJECT_NAMES
 
 from campus_p2.p2_teacher.analyzer import FALLBACK_KNOWLEDGE_RULES
 
@@ -62,6 +65,7 @@ def tag_knowledge_questions(
 
     catalog, catalog_source = _load_knowledge_catalog(
         subject=subject,
+        grade=str(payload.get("grade") or ""),
         version=version,
         p3_base_url=p3_base_url,
         service_id=service_id,
@@ -132,6 +136,7 @@ def tag_knowledge_questions(
 def _load_knowledge_catalog(
     *,
     subject: str,
+    grade: str = "",
     version: str,
     p3_base_url: str,
     service_id: str,
@@ -158,6 +163,18 @@ def _load_knowledge_catalog(
                     return items, "p3-http"
         except Exception:
             pass
+
+    if subject != "math":
+        from app.curriculum_data import load_catalog
+        stage = stage_for_grade(grade)
+        items = {}
+        for course in load_catalog()["courses"]:
+            if course["subject"] != SUBJECT_NAMES.get(subject, subject) or (stage and course["stage"] != stage):
+                continue
+            for topic in course["topics"]:
+                code = topic_code(course["id"], topic)
+                items[code] = {"knowledge_point_id": code, "code": code, "name": topic, "path": [topic]}
+        return list(items.values()), "curriculum"
 
     if DEFAULT_KNOWLEDGE_FIXTURE.exists():
         return json.loads(DEFAULT_KNOWLEDGE_FIXTURE.read_text(encoding="utf-8")), "fixture"
@@ -203,7 +220,7 @@ def _rule_candidates(
 
     if not scores:
         fallback = _first_non_generic(catalog)
-        if fallback:
+        if fallback and not str(fallback.get("code", "")).startswith("course_"):
             _add_score(scores, fallback, 0.6, [], "未命中明确知识点，暂给出低置信度候选")
 
     ranked = sorted(

@@ -54,8 +54,10 @@ from app.p1_demo_ai import (
 )
 from app.persistence import P2SQLiteStore
 from app.teacher_tools import TeachingTask, generate_teaching_draft
+from app import teacher_papers
 from app import notebook_coach
 from app.school_reports import summarize_semesters
+from app.curriculum_data import load_catalog
 from app import learning_coach
 
 
@@ -171,6 +173,7 @@ async def p1_parse_paper(
     file: UploadFile = File(...),
     stage: str = Form("senior_high"),
     grade: str = Form(""),
+    subject: str = Form("math"),
 ) -> dict:
     content, upload_meta = await _read_validated_upload(
         file,
@@ -192,6 +195,7 @@ async def p1_parse_paper(
             source_path,
             job_root,
             provider="campus_p1_word_cutter_api",
+            subject=subject,
             stage=_normalize_stage(stage),
             grade=grade or _default_grade(stage),
         )
@@ -515,6 +519,7 @@ ROLE_PERMISSIONS = {
         ("exam:write", "上传与解析考试"),
         ("question:review", "教师确认题目"),
         ("practice-pack:write", "生成训练包"),
+        ("paper:write", "组卷、导出与查看个人组卷历史"),
         ("lesson-plan:write", "生成教案"),
         ("ai-review:write", "审核 AI 题目"),
         ("audit:read", "查看系统审计"),
@@ -832,6 +837,18 @@ def _student_workspace_id(actor: ActorContext, student_id: str) -> str:
     return target
 
 
+@app.get("/curriculum/tutor-examples")
+def curriculum_tutor_examples():
+    catalog = load_catalog()
+    examples = []
+    for course in catalog["courses"]:
+        questions = [q for q in catalog["questions"] if q["course_id"] == course["id"]]
+        for q in questions[:2]:
+            examples.append({"id": q["id"], "stage": course["stage"], "subject": course["subject"], "label": q["topic"],
+                             "text": "\n".join([q["stem"], *q["options"]]), "answer": q["answer"], "analysis": q["analysis"]})
+    return ok(examples)
+
+
 @app.get("/student/coach")
 def student_coach(actor: ActorContext = Depends(actor_context), student_id: str = ""):
     owner = _student_workspace_id(actor, student_id)
@@ -877,7 +894,9 @@ def _coach_learning(tenant, student):
         age = (today - local_date).days
         if 0 <= age < 7:
             week["answered"] += 1
-            week["correct"] += int(item["is_correct"])
+            week["correct"] += int(item["is_correct"] is True)
+            if item["is_correct"] is None:
+                week["reference"] = week.get("reference", 0) + 1
         elif 7 <= age < 14:
             week["previous_answered"] += 1
     state["week"] = week
@@ -896,13 +915,16 @@ def _include_coach_report(report, tenant, student, limit):
         return report
     summary = report["summary"]
     total = summary["answer_count"] + len(rows)
-    correct = summary["correct_count"] + sum(int(r["is_correct"]) for r in rows)
-    summary.update(answer_count=total, correct_count=correct, accuracy_rate=round(correct/total, 4),
+    graded = summary["answer_count"] + sum(r["is_correct"] is not None for r in rows)
+    correct = summary["correct_count"] + sum(r["is_correct"] is True for r in rows)
+    summary.update(answer_count=total, correct_count=correct, graded_count=graded, accuracy_rate=round(correct/graded, 4) if graded else 0,
                    completed_question_count=summary.get("completed_question_count", 0) + len({r["bank_question_id"] for r in rows}))
-    rate = correct / total
+    rate = correct / graded if graded else 0
     mastery = summary.get("average_mastery_rate", 0) if summary.get("mastery_count") else rate
     pending = summary.get("active_wrong_question_count", 0)
-    if rate < 0.55 or mastery < 0.45 or pending >= 3:
+    if not graded:
+        summary["report_level"] = "new"
+    elif rate < 0.55 or mastery < 0.45 or pending >= 3:
         summary["report_level"] = "needs_attention"
     elif rate >= 0.8 and mastery >= 0.65 and pending <= 1 and not state["weak"]:
         summary["report_level"] = "solid"
@@ -2107,6 +2129,49 @@ def teacher_teaching_draft(payload: TeachingTask, actor: ActorContext = Depends(
     return ok(generate_teaching_draft(payload))
 
 
+def paper_owner(actor: ActorContext = Depends(actor_context)) -> ActorContext:
+    if actor.role != "teacher":
+        raise HTTPException(403, detail={"message": "组卷需要教师身份。"})
+    return actor
+
+
+@app.get("/teacher/paper-bank")
+def paper_bank(course_id: str = "", actor: ActorContext = Depends(paper_owner)) -> dict:
+    return ok(teacher_papers.question_bank(course_id))
+
+
+@app.get("/teacher/papers")
+def archived_teacher_papers(actor: ActorContext = Depends(paper_owner)) -> dict:
+    return ok({"items": STORE.list_teacher_papers(actor.tenant_id, actor.actor_id)})
+
+
+@app.post("/teacher/papers")
+def archive_teacher_paper(payload: teacher_papers.PaperInput, actor: ActorContext = Depends(paper_owner)) -> dict:
+    return ok(teacher_papers.assemble(STORE, actor.tenant_id, actor.actor_id, payload))
+
+
+def owned_teacher_paper(paper_id: str, actor: ActorContext = Depends(paper_owner)) -> dict:
+    paper = STORE.get_teacher_paper(actor.tenant_id, actor.actor_id, paper_id)
+    if paper is None:
+        raise HTTPException(404, detail={"message": "没有找到这份试卷。"})
+    return paper
+
+
+@app.get("/teacher/papers/{paper_id}")
+def archived_teacher_paper(paper: dict = Depends(owned_teacher_paper)) -> dict:
+    return ok(paper)
+
+
+@app.get("/teacher/papers/{paper_id}/word")
+def teacher_paper_word(answers: bool = False, paper: dict = Depends(owned_teacher_paper)) -> Response:
+    title = re.sub(r'[<>:"/\\|?*]', "_", paper["title"])
+    filename = f"{title}_{'教师卷' if answers else '学生卷'}.docx"
+    return Response(teacher_papers.export_word(paper, answers=answers), media_type=DOCX_MEDIA_TYPE, headers={
+        "Content-Disposition": f"attachment; filename=paper.docx; filename*=UTF-8''{quote(filename, safe='')}",
+        "Cache-Control": "private, no-store",
+    })
+
+
 @app.get("/api/model/status")
 def model_status() -> dict:
     llm_base_url = os.getenv("CAMPUS_LLM_BASE_URL", "")
@@ -2163,6 +2228,7 @@ async def analyze_p2_upload(
     class_name: str = Form("未命名班级"),
     stage: str = Form("senior_high"),
     grade: str = Form("senior_high"),
+    subject: str = Form("math"),
 ) -> dict:
     paper_content, paper_meta = await _read_validated_upload(
         paper_file,
@@ -2195,6 +2261,7 @@ async def analyze_p2_upload(
                     paper_path,
                     job_root,
                     provider="campus_p1_word_cutter_p2_analyze",
+                    subject=subject,
                     stage=_normalize_stage(stage),
                     grade=grade or _default_grade(stage),
                 )
@@ -2286,6 +2353,7 @@ def _demo_readiness() -> dict:
         "components": components,
         "facts": {
             "paper_count": p1_paper_count,
+            "curriculum_question_count": len(load_catalog()["questions"]),
             "question_count": p3["question_count"],
             "knowledge_point_count": p3["knowledge_point_count"],
             "exam_count": p2_exam_count,
@@ -3166,6 +3234,7 @@ def _analyze_uploaded_pair(paper: dict, score: dict, exam_id: str, exam: dict) -
                 paper_docx_path,
                 job_root,
                 provider="campus_p1_word_cutter_standard_flow",
+                subject=exam.get("payload", {}).get("subject", "math"),
                 stage=stage,
                 grade=exam.get("payload", {}).get("grade") or _default_grade(stage),
             )
@@ -3182,6 +3251,7 @@ def _analyze_uploaded_pair(paper: dict, score: dict, exam_id: str, exam: dict) -
             score_file_path=score_path,
             exam_id=exam_id,
             class_name=_class_name_from_exam(exam),
+            subject=exam.get("payload", {}).get("subject"),
         )
         if paper_suffix == ".docx":
             analysis = _attach_asset_urls_to_analysis(analysis, asset_base_url)
@@ -3417,8 +3487,8 @@ def _apply_model_knowledge_tags(analysis: P2ExamAnalysis, target_questions: list
 def _knowledge_tagging_payload(analysis: P2ExamAnalysis, questions: list[QuestionAnalysis] | None = None) -> dict:
     selected_questions = questions if questions is not None else analysis.question_analysis
     return {
-        "subject": "math",
-        "grade": "",
+        "subject": analysis.subject,
+        "grade": analysis.grade,
         "knowledge_version": "2026.1",
         "candidate_limit": 3,
         "questions": [

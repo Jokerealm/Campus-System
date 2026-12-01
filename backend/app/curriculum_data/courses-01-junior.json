@@ -1,0 +1,701 @@
+[
+  {
+    "id": "junior-chinese",
+    "stage": "初中",
+    "subject": "语文",
+    "assessment": "初中学业水平练习 · 阅读、积累与表达",
+    "source_ids": [
+      "fj-2026",
+      "fj-paper",
+      "sh-junior-chinese",
+      "sh",
+      "junior-cs-2",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-chinese-01",
+        "topic": "语言运用",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "给校园读书会写通知，哪句话清楚交代了时间、地点和活动？",
+        "options": [
+          "A. 大家记得早点儿来。",
+          "B. 本周五下午四点，请到图书馆二楼参加诗歌朗读会。",
+          "C. 我们将在那里分享。",
+          "D. 活动很重要，欢迎参加。"
+        ],
+        "answer": "B",
+        "analysis": "B 项同时写出了时间、地点和活动名称，读者可据此参加。"
+      },
+      {
+        "id": "junior-chinese-02",
+        "topic": "文学阅读",
+        "question_type": "阅读理解",
+        "points": 4,
+        "stem": "“雨停了，屋檐还在慢慢地数着水滴。等信的孩子把门推开，又轻轻掩上。”选一个词分析孩子的心情。",
+        "answer": "示例：“又”写出开门、掩门的重复，表现孩子既期盼又不安的心情。",
+        "analysis": "圈出动作词，从动作反推人物心理；引用“轻轻”等词并解释合理也可得分。"
+      },
+      {
+        "id": "junior-chinese-03",
+        "topic": "古诗积累",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "补写王之涣《登鹳雀楼》中的诗句：“欲穷千里目，____。”",
+        "answer": "更上一层楼",
+        "analysis": "“穷”有尽的意思，下句由眼前景写登高的行动。"
+      },
+      {
+        "id": "junior-chinese-04",
+        "topic": "说明性阅读",
+        "question_type": "简答题",
+        "points": 3,
+        "stem": "“样方甲有八种草本植物，样方乙只有三种。”说明这句话使用的两种说明方法。",
+        "answer": "列数字、作比较。",
+        "analysis": "“八种”“三种”给出数量，两样方并列形成对照。"
+      },
+      {
+        "id": "junior-chinese-05",
+        "topic": "写作",
+        "question_type": "写作题",
+        "points": 20,
+        "stem": "以《我把脚步放慢了》为题，写一篇不少于 500 字的记叙文，写清一次具体经历及前后感受。",
+        "answer": "评分要点：经历完整 6 分，细节与感受 8 分，结构与语言 6 分。可写因等待同伴而重新认识熟悉的街道。",
+        "analysis": "评价时关注感受如何随事件发展，用同一细节的前后变化展现转折。"
+      },
+      {
+        "id": "junior-chinese-06",
+        "topic": "古文阅读",
+        "question_type": "阅读理解",
+        "points": 3,
+        "stem": "《论语》有“知之为知之，不知为不知，是知也”。用自己的话说明这句话提倡什么学习态度。",
+        "answer": "懂就承认懂，不懂就承认不懂；应诚实对待自己的认识。",
+        "analysis": "先区分“知”和“不知”，再把句意转化成对待学习的态度。"
+      }
+    ]
+  },
+  {
+    "id": "junior-math",
+    "stage": "初中",
+    "subject": "数学",
+    "assessment": "初中学业水平练习 · 代数、几何、统计与概率",
+    "source_ids": [
+      "fj-2026",
+      "fj-paper",
+      "sh",
+      "junior-cs-4",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-math-01",
+        "topic": "实数与根式",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "使 √(2x−6) 有意义的实数 x 满足什么条件？",
+        "options": [
+          "A. x > 3",
+          "B. x ≤ 3",
+          "C. x ≥ 3",
+          "D. x ≤ −3"
+        ],
+        "answer": "C",
+        "analysis": "被开方数要非负，解 2x−6 ≥ 0 得 x ≥ 3。"
+      },
+      {
+        "id": "junior-math-02",
+        "topic": "一次函数",
+        "question_type": "解答题",
+        "points": 5,
+        "stem": "校园水箱以恒定速率放水。第 2 分钟末剩 76 L，第 5 分钟末剩 55 L。求剩余水量与时间的关系及放完所需时间。",
+        "answer": "V = 90−7t；从开始到放完用时 90/7 分钟。",
+        "analysis": "变化率为 (55−76)/(5−2) = −7 L/min，把 (2,76) 代入求得截距 90。"
+      },
+      {
+        "id": "junior-math-03",
+        "topic": "相似三角形",
+        "question_type": "计算题",
+        "points": 4,
+        "stem": "在 △ABC 中，D 在 AB 上，E 在 AC 上，DE ∥ BC。若 AD = 3，AB = 5，DE = 6，求 BC。",
+        "answer": "10",
+        "analysis": "平行线给出对应角相等，△ADE 与 △ABC 相似，DE/BC = 3/5。"
+      },
+      {
+        "id": "junior-math-04",
+        "topic": "统计与概率",
+        "question_type": "填空题",
+        "points": 3,
+        "stem": "袋中有 3 个红球和 2 个蓝球，除颜色外完全相同。随机同时摸出两个球，颜色相同的概率是多少？",
+        "answer": "2/5",
+        "analysis": "共有 10 对等可能球对，同色有 3 对红球和 1 对蓝球。"
+      },
+      {
+        "id": "junior-math-05",
+        "topic": "方程与不等式",
+        "question_type": "解答题",
+        "points": 5,
+        "stem": "一本笔记本比一支笔贵 4 元。买 2 本笔记本和 3 支笔共付 23 元，各自单价是多少？",
+        "answer": "笔 3 元，笔记本 7 元。",
+        "analysis": "设笔为 x 元，则 2(x+4)+3x = 23，解得 x = 3。"
+      },
+      {
+        "id": "junior-math-06",
+        "topic": "圆与几何证明",
+        "question_type": "证明题",
+        "points": 5,
+        "stem": "AB 为圆 O 的直径，C 为圆上异于 A、B 的一点，D 为 BC 中点。证明 OD ∥ AC，并求 OD 与 AC 的长度比。",
+        "answer": "OD ∥ AC，OD∶AC = 1∶2。",
+        "analysis": "O、D 分别是 △ABC 两边 AB、BC 的中点，连接两边中点的线段平行于第三边且等于其一半。"
+      }
+    ]
+  },
+  {
+    "id": "junior-english",
+    "stage": "初中",
+    "subject": "英语",
+    "assessment": "初中学业水平练习 · 语篇理解与交流",
+    "source_ids": [
+      "fj-2026",
+      "fj-paper",
+      "sh",
+      "junior-cs-5",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-english-01",
+        "topic": "阅读信息",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "Notice: The library usually closes at five. This Friday it will close at three for cleaning. When should Ben leave this Friday?",
+        "options": [
+          "A. Before 3 p.m.",
+          "B. At 5 p.m.",
+          "C. After dinner.",
+          "D. On Saturday."
+        ],
+        "answer": "A",
+        "analysis": "This Friday 和 close at three 指向本周五的临时安排。"
+      },
+      {
+        "id": "junior-english-02",
+        "topic": "语言运用",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "Complete the note. “I lost my key yesterday, but my sister ____ (find) it this morning before school.”",
+        "answer": "found",
+        "analysis": "叙述已经完成的过去事件，find 的过去式是 found。"
+      },
+      {
+        "id": "junior-english-03",
+        "topic": "任务型阅读",
+        "question_type": "阅读理解",
+        "points": 4,
+        "stem": "Mia walks to school every Monday. On rainy days, she takes the bus because the path gets slippery. Why does Mia change her plan on rainy days? Answer in English. ",
+        "answer": "She takes the bus because the path gets slippery.",
+        "analysis": "答案需要指出下雨后道路变滑；仅回答 by bus 未回答原因。"
+      },
+      {
+        "id": "junior-english-04",
+        "topic": "书面表达",
+        "question_type": "写作题",
+        "points": 8,
+        "stem": "Your classmate is new to the school. Write a short note in English inviting them to lunch. Include a time, a place and a way to find you.",
+        "answer": "示例：Hi Sam, would you like to have lunch together at noon? Meet me outside the school dining hall. I will be wearing a red cap. See you there!",
+        "analysis": "按邀请意图、时间地点、辨认方式和表达清晰度各给 2 分。"
+      },
+      {
+        "id": "junior-english-05",
+        "topic": "口语交际",
+        "question_type": "口语任务",
+        "points": 4,
+        "stem": "Your partner says, “I left my notebook at home.” Respond in English with one suggestion and one offer of help.",
+        "answer": "示例：Why not take notes on a piece of paper? You can borrow a sheet from me.",
+        "analysis": "建议和主动帮助各 2 分；课堂可由同伴扮演对话另一方。"
+      }
+    ]
+  },
+  {
+    "id": "junior-civics",
+    "stage": "初中",
+    "subject": "道德与法治",
+    "assessment": "初中学业水平练习 · 情境判断与材料分析",
+    "source_ids": [
+      "fj-2026",
+      "fj-paper",
+      "sh",
+      "junior-cs-1",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-civics-01",
+        "topic": "规则与责任",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "同学在班级群发起“给陌生人投票”，链接要求提供同桌的手机号码。你应如何回应？",
+        "options": [
+          "A. 直接填写同桌的信息",
+          "B. 转发到更多群",
+          "C. 先填再告诉同桌",
+          "D. 不擅自填写并提示注意信息保护"
+        ],
+        "answer": "D",
+        "analysis": "他人的个人信息应受到尊重，未经同意不能随意提供。"
+      },
+      {
+        "id": "junior-civics-02",
+        "topic": "民主参与",
+        "question_type": "材料分析题",
+        "points": 4,
+        "stem": "社区打算改造小广场。老人希望保留座椅，儿童希望增加游戏区。请为意见征集提出两项具体安排。",
+        "answer": "示例：按不同时段开展访谈，覆盖老人和儿童家庭；公布备选设计并征询意见，记录并回复主要建议。",
+        "analysis": "安排需同时帮助多方表达、使反馈有后续处理。"
+      },
+      {
+        "id": "junior-civics-03",
+        "topic": "友谊与交往",
+        "question_type": "情境题",
+        "points": 4,
+        "stem": "两位同学因接力赛失误互相指责。作为队长，你会怎样组织复盘？",
+        "answer": "分别倾听各方感受，回看交接棒环节，一起商定下次练习方法，避免人身责备。",
+        "analysis": "有同理心的沟通和可执行的协作措施均需体现。"
+      },
+      {
+        "id": "junior-civics-04",
+        "topic": "法治观念",
+        "question_type": "简答题",
+        "points": 3,
+        "stem": "网上购物后收到有裂纹的杯子。准备与商家沟通时，应整理哪两类证据？",
+        "answer": "订单和支付记录；能显示商品瑕疵、到货情况的照片或视频。",
+        "analysis": "分别证明购买关系与问题事实。其他有效凭证也可。"
+      },
+      {
+        "id": "junior-civics-05",
+        "topic": "公共利益",
+        "question_type": "议题表达",
+        "points": 5,
+        "stem": "学校拟开放阅览室给附近居民使用，怎样兼顾资源共享与学生学习？提出一项规则并说明理由。",
+        "answer": "示例：晚自习前为学生保留固定阅览区，其他时段对居民预约开放。这样可保障教学并共享空闲资源。",
+        "analysis": "说明不同群体需求，给出可实施的规则并解释作用。"
+      }
+    ]
+  },
+  {
+    "id": "junior-history",
+    "stage": "初中",
+    "subject": "历史",
+    "assessment": "初中学业水平练习 · 时序、史料与解释",
+    "source_ids": [
+      "fj-2026",
+      "fj-paper",
+      "sh",
+      "junior-cs-3",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-history-01",
+        "topic": "中国古代史",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "下列事件按发生时间排列正确的是哪一项？",
+        "options": [
+          "A. 秦统一、郑和下西洋、张骞通西域",
+          "B. 张骞通西域、秦统一、郑和下西洋",
+          "C. 秦统一、张骞通西域、郑和下西洋",
+          "D. 郑和下西洋、张骞通西域、秦统一"
+        ],
+        "answer": "C",
+        "analysis": "秦统一在先，张骞在西汉出使西域，郑和在明代下西洋。"
+      },
+      {
+        "id": "junior-history-02",
+        "topic": "历史证据",
+        "question_type": "材料分析题",
+        "points": 4,
+        "stem": "研究“我的家乡何时通火车”，有两份材料：甲是当年的列车时刻表，乙是五十年后写的回忆文章。如何互证？",
+        "answer": "先核实甲的出版日期、站名和线路，找乙中可比的地点及细节，再用当年的报纸或档案核对首通日期。",
+        "analysis": "时刻表能证明某时已运行，却不能单凭它确认首次开通，需补充证据。"
+      },
+      {
+        "id": "junior-history-03",
+        "topic": "世界近代史",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "工业革命中，改良蒸汽机推动工厂摆脱对水力地点的依赖。与此改良密切相关的人物是谁？",
+        "answer": "瓦特",
+        "analysis": "题目指向对蒸汽机性能的改进和推广。"
+      },
+      {
+        "id": "junior-history-04",
+        "topic": "中国近代史",
+        "question_type": "简答题",
+        "points": 4,
+        "stem": "比较洋务运动中创办近代机器工厂与维新变法中倡导改革制度，两者关注点各是什么？",
+        "answer": "前者侧重学习技术、兴办近代工业；后者重视变革政治制度等以实现救亡。",
+        "analysis": "从变革对象切入，分别指出技术工业与制度层面的重点。"
+      },
+      {
+        "id": "junior-history-05",
+        "topic": "史料实证",
+        "question_type": "探究题",
+        "points": 5,
+        "stem": "展览拟用一张清末照相馆的城市街景照片说明“当时全国交通已经现代化”。你会怎样修改说明文字？",
+        "answer": "可写成“这张照片展现该城部分街道在拍摄时的交通状况”。判断全国趋势还需多地、多时段材料。",
+        "analysis": "单一地点与单一时刻不足以代表全国，说明应限定证据范围。"
+      }
+    ]
+  },
+  {
+    "id": "junior-geography",
+    "stage": "初中",
+    "subject": "地理",
+    "assessment": "初中学业水平练习 · 区域、地图与地理实践",
+    "source_ids": [
+      "fj-2026-geobio",
+      "sh",
+      "sh-integrated",
+      "junior-cs-8",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-geography-01",
+        "topic": "地图技能",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "在比例尺为 1∶200000 的地图上，甲乙两地相距 3 cm。实际直线距离是多少？",
+        "options": [
+          "A. 0.6 km",
+          "B. 6 km",
+          "C. 60 km",
+          "D. 600 km"
+        ],
+        "answer": "B",
+        "analysis": "3 × 200000 cm = 600000 cm = 6 km。"
+      },
+      {
+        "id": "junior-geography-02",
+        "topic": "地形判读",
+        "question_type": "简答题",
+        "points": 4,
+        "stem": "两条登山路在地图上水平距离相同。甲穿过四条等高线，乙穿过两条；两路均持续上升，等高距相同且起终点都在等高线上。哪条路平均坡度更大？说明理由。",
+        "answer": "甲路；相同水平距离内，甲路累计升高更多。",
+        "analysis": "坡度取决于高差与水平距离之比。"
+      },
+      {
+        "id": "junior-geography-03",
+        "topic": "气候资料",
+        "question_type": "资料分析题",
+        "points": 4,
+        "stem": "某地 1 月平均气温 3 ℃、降水量 18 mm，7 月平均气温 28 ℃、降水量 190 mm。比较这两个月的水热状况。",
+        "answer": "7 月比 1 月更热，降水更多；7 月相对于 1 月表现为水热同期。",
+        "analysis": "结论仅描述所给月份，单靠两个月不足以完整判定全年气候类型。"
+      },
+      {
+        "id": "junior-geography-04",
+        "topic": "人口与聚落",
+        "question_type": "情境题",
+        "points": 4,
+        "stem": "河谷中有三处拟建村址：常被水淹的河漫滩、较平坦的低阶地和陡峭山壁。综合生产和安全，应优先考察哪处？",
+        "answer": "较平坦的低阶地；便于建设、接近水源，通常比河漫滩受洪水影响小，仍需核查洪水记录。",
+        "analysis": "在地形、用水与灾害暴露之间进行权衡。"
+      },
+      {
+        "id": "junior-geography-05",
+        "topic": "地球运动",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "在北半球中纬度地区，从春分到夏至，白昼长度逐渐怎样变化？",
+        "answer": "变长",
+        "analysis": "该段时期太阳直射点向北移动，北半球白昼延长。"
+      }
+    ]
+  },
+  {
+    "id": "junior-physics",
+    "stage": "初中",
+    "subject": "物理",
+    "assessment": "初中学业水平练习 · 概念、计算与实验",
+    "source_ids": [
+      "fj-2026",
+      "fj-paper",
+      "sh-integrated",
+      "sh",
+      "junior-cs-10",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-physics-01",
+        "topic": "力与运动",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "一本书静止在水平桌面上。与书受到的重力构成平衡力的是哪一个力？",
+        "options": [
+          "A. 书压桌面的力",
+          "B. 地面对桌子的支持力",
+          "C. 桌面对书的支持力",
+          "D. 书对地球的引力"
+        ],
+        "answer": "C",
+        "analysis": "平衡力作用在同一物体上，大小相等、方向相反。"
+      },
+      {
+        "id": "junior-physics-02",
+        "topic": "电路",
+        "question_type": "计算题",
+        "points": 4,
+        "stem": "一个 12 Ω 电阻两端电压为 6 V，通电 20 s。求电流和电功。",
+        "answer": "电流 0.5 A，电功 60 J。",
+        "analysis": "I = U/R，W = UIt，代入即可。"
+      },
+      {
+        "id": "junior-physics-03",
+        "topic": "物态变化",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "刚从冰箱取出的密封饮料罐表面出现小水珠。水珠由空气中的什么物质发生哪种变化形成？",
+        "answer": "水蒸气液化。",
+        "analysis": "罐壁温度低，附近水蒸气遇冷形成液滴。"
+      },
+      {
+        "id": "junior-physics-04",
+        "topic": "测量与实验",
+        "question_type": "实验探究题",
+        "points": 5,
+        "stem": "用刻度尺测一张纸的厚度，单张读数太小。请写出改进方法及需要控制的一个条件。",
+        "answer": "把 100 张相同纸叠齐，轻压消除明显空隙，测总厚度，再除以 100。",
+        "analysis": "累积法放大可测信号；纸张需同种、数量准确，压力适度。"
+      },
+      {
+        "id": "junior-physics-05",
+        "topic": "光的传播",
+        "question_type": "作图题",
+        "points": 4,
+        "stem": "在纸上画水平镜面和入射点 O，一束光与镜面夹角为 30° 入射。画出反射光线并标注反射角。",
+        "answer": "过 O 作镜面的垂线，反射光线位于法线另一侧，与法线成 60°，箭头离开 O。",
+        "analysis": "角度均相对法线衡量；入射角为 90°−30°。"
+      },
+      {
+        "id": "junior-physics-06",
+        "topic": "浮力",
+        "question_type": "解答题",
+        "points": 4,
+        "stem": "一物体完全浸入水中，排开水 200 cm³。若水的密度为 1000 kg/m³，g 取 10 N/kg，浮力是多少？",
+        "answer": "2 N",
+        "analysis": "将体积换算为 0.0002 m³，再用 F浮 = ρgV排。"
+      }
+    ]
+  },
+  {
+    "id": "junior-chemistry",
+    "stage": "初中",
+    "subject": "化学",
+    "assessment": "初中学业水平练习 · 物质、反应与实验",
+    "source_ids": [
+      "fj-2026",
+      "fj-paper",
+      "sh-integrated",
+      "sh",
+      "junior-cs-11",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-chemistry-01",
+        "topic": "物质分类",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "下列哪一项是纯净物？",
+        "options": [
+          "A. 空气",
+          "B. 海水",
+          "C. 澄清石灰水",
+          "D. 蒸馏水"
+        ],
+        "answer": "D",
+        "analysis": "蒸馏水只含水一种物质，其余均含多种物质。"
+      },
+      {
+        "id": "junior-chemistry-02",
+        "topic": "化学变化",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "铁与硫酸铜溶液反应生成铜与硫酸亚铁。写出化学方程式。",
+        "answer": "Fe + CuSO₄ = FeSO₄ + Cu",
+        "analysis": "反应物和生成物两侧铁、铜、硫、氧原子数均相等。"
+      },
+      {
+        "id": "junior-chemistry-03",
+        "topic": "溶液",
+        "question_type": "计算题",
+        "points": 4,
+        "stem": "将 80 g 质量分数为 5% 的食盐水与 20 g 水混合，无物质损失。混合后溶质质量分数是多少？",
+        "answer": "4%",
+        "analysis": "食盐有 4 g，溶液总质量为 100 g。"
+      },
+      {
+        "id": "junior-chemistry-04",
+        "topic": "科学探究",
+        "question_type": "实验探究题",
+        "points": 5,
+        "stem": "一组同学要比较同种蔗糖的颗粒大小对溶解快慢的影响。写出对照条件和可记录的数据。",
+        "answer": "用等质量粗细不同的蔗糖、等质量同温水和相同搅拌条件，记录完全溶解所需时间；选择的糖量应能全部溶解。",
+        "analysis": "只改变颗粒大小；以统一的终点和计时方法比较快慢。"
+      },
+      {
+        "id": "junior-chemistry-05",
+        "topic": "质量守恒",
+        "question_type": "推断题",
+        "points": 3,
+        "stem": "完全反应时，12 g 碳与氧气恰好反应生成 44 g 二氧化碳。消耗氧气多少克？",
+        "answer": "32 g",
+        "analysis": "这是唯一生成物，按质量守恒有 44−12 = 32。"
+      }
+    ]
+  },
+  {
+    "id": "junior-biology",
+    "stage": "初中",
+    "subject": "生物学",
+    "assessment": "初中学业水平练习 · 生命现象与探究",
+    "source_ids": [
+      "fj-2026-geobio",
+      "sh",
+      "sh-integrated",
+      "junior-cs-12",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-biology-01",
+        "topic": "细胞结构",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "下列结构哪一个通常存在于洋葱鳞片叶内表皮细胞，却不存在于人的口腔上皮细胞？",
+        "options": [
+          "A. 细胞膜",
+          "B. 细胞壁",
+          "C. 细胞质",
+          "D. 细胞核"
+        ],
+        "answer": "B",
+        "analysis": "两类细胞均有膜、质和核，植物细胞外还有细胞壁。"
+      },
+      {
+        "id": "junior-biology-02",
+        "topic": "生态系统",
+        "question_type": "简答题",
+        "points": 4,
+        "stem": "草地上有草、蝗虫和以蝗虫为食的鸟。写出一条食物链，并指出能量最初的主要来源。",
+        "answer": "草 → 蝗虫 → 鸟；太阳能。",
+        "analysis": "箭头从被食者指向取食者，草通过光合作用固定光能。"
+      },
+      {
+        "id": "junior-biology-03",
+        "topic": "植物生理",
+        "question_type": "实验探究题",
+        "points": 5,
+        "stem": "观察同种盆栽在遮阴和正常光照下的生长差异，除了光照，应保持哪两项条件一致？为什么每组需要多盆？",
+        "answer": "水分、土壤、初始大小或温度中任选两项；多盆可减小个体差异对结论的影响。",
+        "analysis": "区分控制变量与重复设置的不同作用。"
+      },
+      {
+        "id": "junior-biology-04",
+        "topic": "遗传与变异",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "在忽略突变且只考虑一对常染色体等位基因时，基因型 aa 的个体能产生哪一种相应配子？",
+        "answer": "a",
+        "analysis": "这对基因在形成配子时分离，每个配子只含其中一个。"
+      },
+      {
+        "id": "junior-biology-05",
+        "topic": "人体生理",
+        "question_type": "资料分析题",
+        "points": 4,
+        "stem": "某生安静时一分钟呼吸 17 次，慢跑后立即测得 29 次。用细胞获取能量的过程解释这一变化。",
+        "answer": "运动时肌细胞能量需求上升，有氧呼吸需要更多氧气并产生更多二氧化碳，呼吸加快有助于气体交换。",
+        "analysis": "把观察数据与运动时组织对氧气和能量的需求联系起来。"
+      }
+    ]
+  },
+  {
+    "id": "junior-science",
+    "stage": "初中",
+    "subject": "科学",
+    "assessment": "综合科学课程练习 · 证据、建模与探究",
+    "source_ids": [
+      "junior-cs-9",
+      "sh-integrated",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-science-01",
+        "topic": "测量与数据",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "量筒静置于水平桌面，读取水的体积时视线应怎样放置？",
+        "options": [
+          "A. 高于液面",
+          "B. 与凹液面最低处相平",
+          "C. 低于液面",
+          "D. 任意角度"
+        ],
+        "answer": "B",
+        "analysis": "视线与液面读数处相平能减小视差。"
+      },
+      {
+        "id": "junior-science-02",
+        "topic": "地球科学",
+        "question_type": "简答题",
+        "points": 4,
+        "stem": "密封透明盒里有少量温水，较冷盒盖内侧出现水滴。指出模型对应的两种水循环过程。",
+        "answer": "水面蒸发、盖上凝结。",
+        "analysis": "液态水进入空气成为水蒸气，遇冷又形成液态水。"
+      },
+      {
+        "id": "junior-science-03",
+        "topic": "科学探究",
+        "question_type": "实验探究题",
+        "points": 5,
+        "stem": "比较黑纸和白纸在同一灯照射下的升温，如何设计测量并判断结论？",
+        "answer": "用材质、尺寸相同且初温一致的黑纸和白纸，放在距灯相同处，同步记录多次温度，比较等时的温升。",
+        "analysis": "应比较温升而非仅比较末温，且需控制灯距、照射时间等。"
+      },
+      {
+        "id": "junior-science-04",
+        "topic": "物质与环境",
+        "question_type": "资料分析题",
+        "points": 4,
+        "stem": "三块同面积地面在相同模拟降雨中收集到的地表径流分别为草地 20 mL、裸土 45 mL、硬化地 82 mL。据此提出一条校园改造建议。",
+        "answer": "示例：在适宜区域保留或增加草地以减少径流，本次模拟中草地径流较硬化地少 62 mL。",
+        "analysis": "说明数据比较及建议应用的范围，其他贴合数据的方案也可。"
+      }
+    ]
+  }
+]

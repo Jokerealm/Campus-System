@@ -1,0 +1,736 @@
+[
+  {
+    "id": "junior-chinese-reading-01",
+    "course_id": "junior-chinese",
+    "topic": "文学阅读",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "天快黑了，修鞋摊还亮着灯。我递来断带的凉鞋，说赶不上末班车了。师傅把热饭盒推远，穿针。鞋带缝好，我摸口袋，他却已转身，把饭盒坐回热水盆里。文中两次写饭盒，各有什么作用？",
+    "answer": "第一次推远饭盒，写出师傅放下自己的晚饭急人所急。第二次热饭，暗示饭已经凉了，照应前文，通过细节表现他的善意。",
+    "analysis": "每处2分。须从人物动作说明意义，答出热饭暗示修鞋耗时也可。"
+  },
+  {
+    "id": "junior-chinese-reading-02",
+    "course_id": "junior-chinese",
+    "topic": "说明性阅读",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "校园调查记录：同一周，东门自行车架每天上午九点平均停了42辆车，西门平均停了18辆。小林写道：“东门学生骑车上学的总人数是西门的两倍以上。”指出记录与结论之间的一处差距，并改写为有依据的表述。",
+    "answer": "车架某一时刻的车辆数不能直接代表学生人数或全天骑车人数。可改为：在调查周每天上午九点，东门车架的平均停车数超过西门的两倍。",
+    "analysis": "说明测量对象或时间范围的限制得2分，改写保留时间、地点、均值与比较关系得2分。"
+  },
+  {
+    "id": "junior-chinese-reading-03",
+    "course_id": "junior-chinese",
+    "topic": "语言运用",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "班级原通知写着：“读书会周五照常，大家去那边，不要来晚。”实际安排为周五16时在图书馆二楼讨论《朝花夕拾》，每人带一段摘抄。请用两句话以内重写通知。",
+    "answer": "本周五16时，请到图书馆二楼参加《朝花夕拾》读书会。请每人带一段摘抄。",
+    "analysis": "时间、地点、讨论内容、准备事项各1分，措辞可不同。"
+  },
+  {
+    "id": "junior-chinese-reading-04",
+    "course_id": "junior-chinese",
+    "topic": "古文阅读",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "阅读拟古短文：“童子汲水，桶漏，水且尽。父曰：‘徒疾走，能全之乎？’童子乃止，取草塞隙，而后行。”解释“徒”和“乃”，概括童子前后做法的变化。",
+    "answer": "徒：仅仅、只。乃：于是。童子先想靠快走减少漏失，后来停下堵好缝隙再走。",
+    "analysis": "两字各1分，前后做法各1分。“汲”为取水，理解情节时应围绕桶漏。"
+  },
+  {
+    "id": "senior-chinese-reading-01",
+    "course_id": "senior-chinese",
+    "topic": "论述类阅读",
+    "question_type": "阅读理解",
+    "points": 6,
+    "stem": "材料甲：市图书馆推出夜读活动后，晚间入馆人数从每日80人增至140人，故夜读活动培养了更多终身读者。材料乙：同期图书馆延长开放时间两小时；记录只按进馆人次计数。指出甲从观察到结论的两处跳跃，并提出一项补充调查。",
+    "answer": "同期延时也是可能原因，不能把增量全归给活动；人次不能证明新增了多少不同读者，更不能测量长期习惯。可追踪参与者与条件相近的未参与者在活动前后数月的阅读频率。",
+    "analysis": "因果归因、指标与结论不匹配各2分，能针对缺口设计可行调查得2分。"
+  },
+  {
+    "id": "senior-chinese-reading-02",
+    "course_id": "senior-chinese",
+    "topic": "现代文阅读",
+    "question_type": "阅读理解",
+    "points": 6,
+    "stem": "父亲在最后一班渡船上拆下铜铃。回家后，他把铃挂在不开的窗上。我以为他舍不得河。次日风起，他却摘下铃递给去新桥执勤的女儿：“雾大的时候，也许用得着。”分析铜铃的作用，并说明结尾如何改变读者对父亲的理解。",
+    "answer": "铜铃串起停渡、收藏、转赠三处情节，也承载旧渡口的记忆。起初挂铃似乎只是留恋；转赠女儿表明父亲还希望守护行人的职责在新桥延续。",
+    "analysis": "线索、情感或象征作用、结合转赠修正人物理解各2分。"
+  },
+  {
+    "id": "senior-chinese-reading-03",
+    "course_id": "senior-chinese",
+    "topic": "语言文字运用",
+    "question_type": "修改题",
+    "points": 4,
+    "stem": "草稿：“为避免展品不再受潮，管理员检查了除湿器。检查后发现，其中的两台已经停止运转。”原意是防止展品受潮，且希望第二句明确写出发现者。完成两处修改。",
+    "answer": "为避免展品受潮，管理员检查了除湿器。管理员发现，其中两台已停止运转。",
+    "analysis": "第一处消除叠加否定，第二处补明‘管理员’。也可合并为一句。"
+  },
+  {
+    "id": "senior-chinese-reading-04",
+    "course_id": "senior-chinese",
+    "topic": "议论文写作",
+    "question_type": "写作题",
+    "points": 10,
+    "stem": "社团准备给展览做两块导览牌。甲主张只写最重要的一句话，以便参观者记住；乙希望保留证据和例外，让读者形成自己的判断。写一段150—200字的论证，提出你的设计方案，回应一项反对意见。",
+    "answer": "示例：我主张让两块牌子分工。入口牌写出展览要回答的问题和一句有条件的结论，让匆匆经过的人也能带走一个清晰的印象。展品旁的牌子则列出结论所依赖的实物证据，再给出一件例外，引导观众把文字判断与眼前的展品互相印证。有人担心两块牌的信息仍然太多。其实，第二块牌可以把证据按观察顺序分段，感兴趣的人随时可以停下来细看，赶时间的人也能从第一块牌上读到要点。",
+    "analysis": "方案与立场2分，证据和推理4分，回应反方2分，符合字数且表达连贯2分。其他能自圆其说的设计方案也可。"
+  },
+  {
+    "id": "junior-english-reading-01",
+    "course_id": "junior-english",
+    "topic": "任务型阅读",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "Mia's note: “I left my green lunch box in the art room after Friday's class. The room is locked today. Mr Lee has a key, but he won't be back until Monday morning. Could you get the box before lunch on Monday, Ben?” In English, say when Ben can first get the box and explain why he cannot get it today.",
+    "answer": "On Monday morning, when Mr Lee is back. The art room is locked, and Mr Lee has the key.",
+    "analysis": "时间2分，说明房门已锁且今天拿不到钥匙2分。"
+  },
+  {
+    "id": "junior-english-reading-02",
+    "course_id": "junior-english",
+    "topic": "语言运用",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "Complete the conversation with the correct forms of carry and leave. Dad: Where's the blue bag? Ana: I ___ it at school yesterday. Dad: What are you doing now? Ana: I ___ these books in my arms because I have no bag.",
+    "answer": "left；am carrying",
+    "analysis": "yesterday 指向一般过去时。询问正在做什么时，用 am carrying。每空2分。"
+  },
+  {
+    "id": "junior-english-reading-03",
+    "course_id": "junior-english",
+    "topic": "书面表达",
+    "question_type": "写作题",
+    "points": 6,
+    "stem": "Your friend Sam plans to visit the school garden on Tuesday, but the gate will be closed for repairs. It will open on Thursday at 3 p.m. Write a short message telling him about the change and asking whether he can come.",
+    "answer": "Hi Sam, the garden gate will be closed for repairs on Tuesday. It will open on Thursday at three. Can you come then?",
+    "analysis": "说明周二关闭及原因2分，给出新日期和时间2分，询问能否参加且表达清楚2分。"
+  },
+  {
+    "id": "junior-english-reading-04",
+    "course_id": "junior-english",
+    "topic": "口语交际",
+    "question_type": "口语任务",
+    "points": 4,
+    "stem": "At the visitor desk you hear: “The next tour starts at quarter past two. Each tour takes half an hour.” It is now 2:05 p.m. In English, tell a younger visitor how long they must wait and when they will finish.",
+    "answer": "We need to wait ten minutes. The tour ends at a quarter to three. / It ends at 2:45.",
+    "analysis": "2:05到2:15相隔10分钟，再加30分钟到2:45；两个信息各2分。"
+  },
+  {
+    "id": "senior-english-reading-01",
+    "course_id": "senior-english",
+    "topic": "阅读理解",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "The town made its repair café free in May. By June, twice as many lamps were brought in, but the number repaired rose only slightly. Volunteers reported that many new visitors came for advice and took their lamps home to fix. Which conclusion is best supported?",
+    "options": [
+      "A. Free entry made every visitor a successful repairer.",
+      "B. The volunteers stopped repairing lamps.",
+      "C. The café served a purpose beyond on-site repairs.",
+      "D. All lamps taken home were beyond repair."
+    ],
+    "answer": "C",
+    "analysis": "The attendance and repair counts measure different activities. Visitors also used the café to learn; neither costs nor eventual repairs at home were recorded."
+  },
+  {
+    "id": "senior-english-reading-02",
+    "course_id": "senior-english",
+    "topic": "语法填空",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "Complete the report. At the time of last year's survey, the small reading room ___ (run) by two volunteers. Since a new library opened nearby in January, the number of visitors to the room ___ (fall) steadily.",
+    "answer": "was run（或 was being run）；has fallen",
+    "analysis": "主语 reading room 与 run 构成被动关系，时间状语限定过去；since 引出过去起点，主句用现在完成时，主语 the number 为单数。"
+  },
+  {
+    "id": "senior-english-reading-03",
+    "course_id": "senior-english",
+    "topic": "读后续写",
+    "question_type": "续写题",
+    "points": 8,
+    "stem": "Elena had promised to label each seed tray before the school fair. On Friday she found two unlabeled trays. The plants looked alike. Her friend suggested guessing so the table would look complete. Continue in 50–70 English words. Show Elena making a decision and explain what visitors learn as a result.",
+    "answer": "Elena put down her pen. Instead of guessing, she wrote “Help us identify these seedlings” on a card. At the fair a gardener showed the children how to compare the first leaves. Some plants were still too young to name. Visitors left knowing that an honest question could teach them more than a tidy but doubtful label.",
+    "analysis": "衔接标签困境2分，具体行动2分，对参观者所得的交代2分，语言与篇幅2分。情节合理的其他答案也可。"
+  },
+  {
+    "id": "senior-english-reading-04",
+    "course_id": "senior-english",
+    "topic": "语言运用",
+    "question_type": "完形填空",
+    "points": 4,
+    "stem": "Choose the best pair for the blanks. Noor expected the school's quiet bench to be empty. Instead, a boy sat there with wet shoes. She was about to ask him to leave, but she noticed his hands shaking. She ___ her question and offered him her scarf. Only then did he ___ the story of the broken umbrella.",
+    "options": [
+      "A. repeated / hid",
+      "B. held back / told",
+      "C. answered / borrowed",
+      "D. wrote / bought"
+    ],
+    "answer": "B",
+    "analysis": "Seeing his hands shake changes Noor's response. She holds back the request; tell the story is the natural collocation."
+  },
+  {
+    "id": "junior-history-reading-01",
+    "course_id": "junior-history",
+    "topic": "中国古代史",
+    "question_type": "材料分析题",
+    "points": 4,
+    "stem": "故宫博物院藏北宋张择端《清明上河图》中，河上有运货船，桥头有摊贩，街边有商铺招牌。只依据这三条观察，概括当时城市生活的一个特点，并说明不能据此确定的一项信息。",
+    "answer": "水运和商业活动联系紧密，如河边同时出现船只和商贩。单幅画不能给出全年贸易量，也不能证明所有宋代城市都有同样布局。",
+    "analysis": "特点与画面证据各1分，指出有理由的推断边界2分。画面内容据故宫博物院藏品资料概述。"
+  },
+  {
+    "id": "junior-history-reading-02",
+    "course_id": "junior-history",
+    "topic": "史料实证",
+    "question_type": "探究题",
+    "points": 4,
+    "stem": "为研究一所学校百年前是否招收女生，同学找到三项材料：当年招生启事表示‘男女兼收’；同年名册列有姓名，但没有性别栏；多年后的回忆录说作者的姐姐曾在那里求学。哪项可直接说明招生政策？怎样进一步核实实际入学情况？",
+    "answer": "当年招生启事能说明该校公布的招生政策。可查入学登记、学籍材料或有可靠身份说明的毕业合影，与回忆录记载及名册相互印证。",
+    "analysis": "区分政策与落实2分；提出可核验真实入学者的史料及互证方法2分，凭姓名猜测性别不能作为充分证据。"
+  },
+  {
+    "id": "junior-history-reading-03",
+    "course_id": "junior-history",
+    "topic": "中国近代史",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "中国邮政史资料记载，清代驿站承担官府公文传递，1896年清廷批准开办大清邮政官局。甲生据此写道：‘1896年之前民间从不寄信。’请指出其推论中的漏洞，并提出一种可用来研究早期民间通信的史料。",
+    "answer": "官办邮政机构成立的时间不能说明此前民间没有别的通信渠道。可查有可考寄送年代、寄收地址或递送标记的家书封套，也可查民间信局账簿。",
+    "analysis": "说明官府机构与民间行为的区别2分；说明史料及可观察的信息2分。材料据中国邮政集团邮政史资料概述。"
+  },
+  {
+    "id": "junior-history-reading-04",
+    "course_id": "junior-history",
+    "topic": "历史证据",
+    "question_type": "材料分析题",
+    "points": 4,
+    "stem": "某班模拟老街史料整理：一张背注‘1930年’的照片拍到一家钟表铺，一份1932年商户清册登记了同名店；当代文章称该店‘整整百年从未停业’。哪一结论目前证据较强？要支持‘从未停业’还缺什么？",
+    "answer": "若照片年代和清册可信，约1930—1932年该街有同名钟表铺的结论较强。还须补查各时期连续的营业记录、租约或账簿，并核实经营主体和地址。",
+    "analysis": "两种接近事件的材料可互证有限时点；分散的时点不能证明所有年份连续营业。"
+  },
+  {
+    "id": "senior-history-reading-01",
+    "course_id": "senior-history",
+    "topic": "世界经济史",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "教学模拟资料：同一港口运到内陆市镇的一吨棉布，铁路开通前的平均运费12个货币单位、耗时6天；开通后分别为7个单位、2天，同期当地布店也由8家增至12家。指出数据支持的两项变化，并说明把布店增长全归因于铁路为何不充分。",
+    "answer": "运输成本下降、运输时间缩短。店铺数量同时上涨，但人口、购买力、进货来源等也可能变化；需补查这些因素，或与其他条件接近但未通铁路地区比较。",
+    "analysis": "两项可从数据直接比较的运输变化各1分；辨析同期变化与因果关系2分，提出交叉检验思路2分。"
+  },
+  {
+    "id": "senior-history-reading-02",
+    "course_id": "senior-history",
+    "topic": "历史解释",
+    "question_type": "论述题",
+    "points": 8,
+    "stem": "研读一组模拟纺织业资料：一名工人日记称机器使每班织布更多，但连续盯机更累；工厂账簿显示单位布匹工时减少；买家信中说同类布价下降。提出一个有关机器生产影响的判断，用三种材料中的至少两种论证，并指出判断的适用范围。",
+    "answer": "示例：在这些记录涉及的工厂和市场，机器提高了劳动生产率，收益与负担的表现并不相同。单位工时下降支持生产率判断，工人日记显示劳动强度感受，买家记录反映消费端价格变化。单一工厂和少数描述不足以代表整个时代。",
+    "analysis": "判断2分，两条与判断相关且解释清楚的证据4分，限定适用范围2分。"
+  },
+  {
+    "id": "senior-history-reading-03",
+    "course_id": "senior-history",
+    "topic": "史料实证",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "同一场赈济的模拟档案中，官署公文记‘已拨米一千石’，收粮村的收据合计七百石；一份回忆录说‘那年还领到过第二次粮’。有人断言‘三百石全被侵吞’。请解释两份数字的口径差异，并给出下一步查证办法。",
+    "answer": "拨付数与某一组村庄已收数的环节和范围可能不同。核对拨运清册、运抵日期、其他村或第二次发放的收据，查明同批粮食的流向后再判断。",
+    "analysis": "区分拨出与收到2分，提出可追踪同一批次的证据链2分；回忆录提供线索但不能单独证明去向。"
+  },
+  {
+    "id": "senior-history-reading-04",
+    "course_id": "senior-history",
+    "topic": "中国近现代史",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "地方报刊研究练习（资料为教学模拟）：报纸甲创办启事提出‘帮助工人识字’，只保存了首期；工人夜校账簿显示次月订阅甲报5份；一封读者信说‘先生常用报上的短文教我们认字’。根据三项材料分别指出办报目的、传播渠道和一种使用方式。",
+    "answer": "目的为帮助工人识字。夜校订阅表明报刊至少进入一所夜校。读者信表明教师曾用报上短文教识字。",
+    "analysis": "三项各2分。要区分启事提出的目标、账簿记录的订阅事实和读者所述使用过程，不能推成全国影响。"
+  },
+  {
+    "id": "junior-civics-reading-01",
+    "course_id": "junior-civics",
+    "topic": "民主参与",
+    "question_type": "材料分析题",
+    "points": 4,
+    "stem": "学校准备调整食堂排队路线。学生代表只在本班问了两名好友，便在意见栏写‘全校都赞成从东门排队’。请提出两项改进，使建议更能反映实际需要。",
+    "answer": "可在不同年级、不同就餐时段征求意见，并专门听取行动不便同学的体验；提交建议时写清样本、不同意见和修改理由，必要时先试行再收集反馈。",
+    "analysis": "扩大参与面2分，尊重差异或真实呈现反馈2分。只增加同一小圈子的样本并不能解决代表性问题。"
+  },
+  {
+    "id": "junior-civics-reading-02",
+    "course_id": "junior-civics",
+    "topic": "友谊与交往",
+    "question_type": "情境题",
+    "points": 4,
+    "stem": "小端在群里转发朋友练习朗读时卡壳的录音，说‘让大家开心一下’。朋友私信说不舒服。作为小端，请写出此时可以采取的两项行动，并解释各自理由。",
+    "answer": "立即尽可能撤回并请群友停止转发，减少继续传播；私下认真道歉，听取朋友意见，以后取得同意再分享，尊重其感受和边界。",
+    "analysis": "每项2分，写出可行行动和对应理由各1分。公开再次播放录音会扩大影响。"
+  },
+  {
+    "id": "junior-civics-reading-03",
+    "course_id": "junior-civics",
+    "topic": "规则与责任",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "球场约定只在白线内踢球。两名同学认为午休操场人少，偶尔把球踢过白线没有关系；值日生发现白线外正有人低头整理器材。请结合材料说明为什么仍需遵守规则，并给出一个可行提醒。",
+    "answer": "规则使场上场外的人能够预期活动范围，减少对整理器材同学的伤害风险。值日生可以暂停开球，指明人员位置和白线边界，请球员在界内恢复活动。",
+    "analysis": "从他人安全或公共秩序解释2分；给出尊重他人、能够执行的提醒2分。"
+  },
+  {
+    "id": "junior-civics-reading-04",
+    "course_id": "junior-civics",
+    "topic": "公共利益",
+    "question_type": "议题表达",
+    "points": 6,
+    "stem": "社区有一间只能容纳20人的活动室。老人合唱团和学生阅读小组都想在周六上午使用。写一份三点建议，说明如何听取双方意见、分配时段并检验安排是否公平。",
+    "answer": "分别收集两组可用时段和人数；协商错峰或轮换，公布预约规则并给特殊困难者留协商渠道；试行后核对实际使用率，公开听取反馈并调整。",
+    "analysis": "意见收集、分配办法、反馈检验各2分。只让一方长期退出的方案须给出双方可接受的依据。"
+  },
+  {
+    "id": "senior-civics-reading-01",
+    "course_id": "senior-civics",
+    "topic": "经济与社会",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "两家店共享一条步行街。甲店自行安装遮雨棚，附近行人和乙店顾客都能避雨，乙店不必为此付费。解释为什么只靠单个商户可能低估建棚收益，并设计一种兼顾成本与公共收益的安排。",
+    "answer": "甲店的私人收益没有计入其他人的部分受益，可能缺少按整体需要投入的动力。可由商户和街区管理者协商共享设施的选址、费用和维护责任，公开预算，听取行人意见。",
+    "analysis": "识别正外部性及私人收益与社会收益的差别3分；方案体现受益范围、成本分担或监督3分。"
+  },
+  {
+    "id": "senior-civics-reading-02",
+    "course_id": "senior-civics",
+    "topic": "逻辑与思维",
+    "question_type": "辨析题",
+    "points": 4,
+    "stem": "社团的规则是：‘若一项提案获得过半数有效票，就进入复议。’今天甲提案进入复议。负责人推断甲提案一定已获得过半数有效票。辨析该推断并举出与规则相容的反例。",
+    "answer": "该规则只说明获得过半数有效票是进入复议的充分条件。可能还存在另一条规则，例如全体指导教师联名也能启动复议；甲凭此途径进入复议而未获过半票。",
+    "analysis": "指出由肯定后件不能必然肯定前件2分；给出不违反原规则的反例2分。"
+  },
+  {
+    "id": "senior-civics-reading-03",
+    "course_id": "senior-civics",
+    "topic": "政治与法治",
+    "question_type": "探究题",
+    "points": 6,
+    "stem": "社区就改造广场征集意见，最初公示只有效果图和一个投票按钮。附近居民担心噪声，商户担心通道变窄。设计三个先后衔接的步骤，使协商结果可说明、可追踪。",
+    "answer": "补充开放时间、声环境和通行宽度等信息；邀请不同利益相关者说明诉求并对备选方案协商；公开采纳或未采纳意见的理由、实施节点和后续反馈渠道。",
+    "analysis": "每一步2分，须覆盖知情、表达协商和反馈监督，不能只用一次投票替代协商。"
+  },
+  {
+    "id": "senior-civics-reading-04",
+    "course_id": "senior-civics",
+    "topic": "哲学与文化",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "青年团队修复一处老织坊。它保留原织机和口述记录，又请织工指导设计适合当代生活的书套，并记录新旧工序差别。用文化传承与创新的关系评价这种做法，同时指出一个需要持续关注的问题。",
+    "answer": "原织机和口述记录保存工艺记忆；在织工参与下设计书套，给传统技艺提供当代使用场景；创新以理解工艺为基础。还应关注织工署名与参与、核心技艺是否被简化或原始记录是否妥善保存等。",
+    "analysis": "分别说明传承、创新及其联系4分；提出有针对性的问题2分。"
+  },
+  {
+    "id": "junior-geography-reading-01",
+    "course_id": "junior-geography",
+    "topic": "地图技能",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "北向上的地图中，学校在车站正东3厘米，图书馆在学校正北4厘米。地图比例尺为1∶50000。若沿两段直路从车站经学校到图书馆，写出行进方向及实地总路程。",
+    "answer": "先向东再向北。两段图上共7厘米，每厘米代表0.5千米，实地路程为3.5千米。",
+    "analysis": "方向2分，单位换算与总距离各1分。所问是沿路距离，不取直线距离。"
+  },
+  {
+    "id": "junior-geography-reading-02",
+    "course_id": "junior-geography",
+    "topic": "气候资料",
+    "question_type": "资料分析题",
+    "points": 4,
+    "stem": "两地多年平均降水量（毫米）：甲地春100、夏360、秋120、冬20；乙地春150、夏180、秋140、冬130。求两地年降水量，指出哪一地的降水季节分配更集中，并用一个数据比较说明。",
+    "answer": "两地均为600毫米。甲更集中，例如甲夏季占全年60%，乙夏季只占30%。",
+    "analysis": "两地总量各1分，判断及比较依据各1分。可比较季节最大值与最小值之差。"
+  },
+  {
+    "id": "junior-geography-reading-03",
+    "course_id": "junior-geography",
+    "topic": "地形判读",
+    "question_type": "资料分析题",
+    "points": 4,
+    "stem": "同尺度的两条登山小路都从海拔200米上到400米。由同尺度地图量算，两路起终点之间沿各自路线的实地水平距离分别为600米、1200米。哪条路的平均坡度更大？若有老人同行，只考虑平均坡度，选哪条？说明理由。",
+    "answer": "甲路平均坡度更大。高度差相同，甲的水平距离只有乙的一半。同等其他条件下选乙路，平均坡度较缓。",
+    "analysis": "比较高度差和水平距离2分，选择及理由2分。"
+  },
+  {
+    "id": "junior-geography-reading-04",
+    "course_id": "junior-geography",
+    "topic": "人口与聚落",
+    "question_type": "情境题",
+    "points": 4,
+    "stem": "为给一个村庄选择新公共饮水点，提供两处候选地：甲在常年积水的低洼地，距多数住户300米；乙在较高的缓坡，距多数住户450米，有可通行的小路。两处均可接入同一供水管。基于现有信息推荐一处并说明还应调查什么。",
+    "answer": "可推荐乙，距住户略远但较少受低洼积水影响，且已有通行小路。还应实地核查雨季可达性、地质安全、无障碍条件或供水卫生条件等。",
+    "analysis": "结合材料比较利弊2分，提出新调查信息2分。合理的不同推荐需说明如何解决主要风险。"
+  },
+  {
+    "id": "senior-geography-reading-01",
+    "course_id": "senior-geography",
+    "topic": "水循环",
+    "question_type": "资料分析题",
+    "points": 6,
+    "stem": "某小流域两场降雨总量和强度过程相近，且无上游来水。记录：第一次，雨前土壤较干，洪峰流量18立方米/秒，峰现时间为降雨开始后4小时；第二次，雨前土壤接近饱和，对应为30立方米/秒、2小时。解释差异，并指出验证解释还需要控制的一个因素。",
+    "answer": "接近饱和的土壤继续吸纳降雨的空间较小，地表径流可能增多、汇流加快，因而洪峰较大且提前。还需核查植被覆盖、排水设施、降雨空间分布等是否可比。",
+    "analysis": "从土壤水分联系入渗和径流2分，解释洪峰大小和时间2分，给出合理控制因素2分。"
+  },
+  {
+    "id": "senior-geography-reading-02",
+    "course_id": "senior-geography",
+    "topic": "产业区位",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "鲜奶加工厂考虑两个厂址。甲至奶源地平均20千米、至市场110千米，乙分别为85千米、35千米。生奶收集途中需在较短时限内低温到厂，成品经处理后运输时限较宽。推荐厂址，阐明一个关键权衡，并列出作出最终决策还需的一项信息。",
+    "answer": "优先考察甲，短途收奶有利于在规定时限内保持原料品质，但成品配送距离更长。还需比较冷链运输实际时长和费用、交通可靠性或奶源规模等。",
+    "analysis": "厂址与原料要求2分，指出市场端代价2分，提出能影响决策的新信息2分。"
+  },
+  {
+    "id": "senior-geography-reading-03",
+    "course_id": "senior-geography",
+    "topic": "地球运动",
+    "question_type": "计算题",
+    "points": 4,
+    "stem": "一次同日观测中，位于东经108°的一站出现地方太阳正午。另一站位于同纬度东经123°。忽略均时差，东站此刻的地方太阳时是多少？写出经度差、时差和早晚关系。",
+    "answer": "13时。经度差15°，每15°相差约1小时；东边的地点地方时较早达到正午，因此其钟面示时比西站大1小时。",
+    "analysis": "经度差、时差、方向和结果各1分。题目所指为地方太阳时，与两地使用的法定区时有别。"
+  },
+  {
+    "id": "senior-geography-reading-04",
+    "course_id": "senior-geography",
+    "topic": "区域发展",
+    "question_type": "综合题",
+    "points": 6,
+    "stem": "山地县发展果业前后，果园面积由600公顷增至900公顷，林下裸地比例由15%升至32%，同一监测点雨季泥沙浓度上升。结合材料提出两项兼顾收入与水土保持的措施，并说明为什么还不能仅凭这些数据确定泥沙增加的原因。",
+    "answer": "可在果园行间覆草、沿等高线布置植被带，减少裸土和坡面冲刷；通过分级销售或加工提升单产收益，减少继续向陡坡扩种的压力。降雨强度、施工或上游土地变化也可能影响泥沙，须进一步核查。",
+    "analysis": "两项措施各2分，指出混杂因素或补充调查2分。"
+  },
+  {
+    "id": "junior-japanese-reading-01",
+    "course_id": "junior-japanese",
+    "topic": "阅读信息",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "メモ：『ゆきさんへ。冷蔵庫にりんごが三つあります。一つはお父さんのです。残りは妹と一つずつ食べてください。母』　ゆきさんはいくつ食べられますか。だれがもう一つ食べますか（お父さん以外）。",
+    "answer": "ゆきさんは一つ食べられます。もう一つは妹が食べます。",
+    "analysis": "三个苹果先留一个给父亲，剩下两个是姐妹一人一个。「一つずつ」表示各一个。"
+  },
+  {
+    "id": "junior-japanese-reading-02",
+    "course_id": "junior-japanese",
+    "topic": "语言运用",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "昼休みの会話：A「昨日、だれ（　）駅で会いましたか。」B「中学校の先生に会いました。そのあと、先生（　）いっしょにお茶を飲みました。」括号中各填一个助词，使第一句询问遇见的对象、第二句表示一起喝茶的同伴。",
+    "answer": "に（第一空也可用 と）；と",
+    "analysis": "会う的对象可用「に」或「と」标记；「～といっしょに」表示和某人一起。两空各2分。"
+  },
+  {
+    "id": "junior-japanese-reading-03",
+    "course_id": "junior-japanese",
+    "topic": "时间与地点",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "放送：『雨が降っています。今日の体操は校庭ではなく、体育館でします。時間はいつもと同じ、九時です。』生徒はどうしますか。",
+    "options": [
+      "A. 八時に体育館へ行きます。",
+      "B. 九時に校庭へ行きます。",
+      "C. 今日は体操をしません。",
+      "D. 九時に体育館へ行きます。"
+    ],
+    "answer": "D",
+    "analysis": "广播改变了地点，时间仍为九时。「ではなく」引出修正后的地点。"
+  },
+  {
+    "id": "junior-japanese-reading-04",
+    "course_id": "junior-japanese",
+    "topic": "书面表达",
+    "question_type": "写作题",
+    "points": 4,
+    "stem": "你借了朋友小林的日语词典，本来说今天还，但今天忘在家里。用日语写一则简短留言，包含道歉和明天归还的承诺。",
+    "answer": "小林さん、辞書を家に忘れました。ごめんなさい。明日、必ず返します。",
+    "analysis": "道歉并说明词典忘在家2分，明确明天归还2分。语体可随同学关系调整。"
+  },
+  {
+    "id": "junior-russian-reading-01",
+    "course_id": "junior-russian",
+    "topic": "阅读信息",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "Объявление: «В среду школьная столовая откроется в десять часов, на час позже обычного. В четверг она снова будет работать по обычному расписанию». Во сколько столовая обычно открывается?",
+    "options": [
+      "A. В восемь часов.",
+      "B. В девять часов.",
+      "C. В десять часов.",
+      "D. В одиннадцать часов."
+    ],
+    "answer": "B",
+    "analysis": "周三十点开门，比平常晚一小时，平常是九点。不要把周三的临时时间误当作平时。"
+  },
+  {
+    "id": "junior-russian-reading-02",
+    "course_id": "junior-russian",
+    "topic": "语言运用",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "填入括号中词的正确形式：Это мой брат Игорь. У него нет ___ (билет), поэтому я покупаю билет для ___ (брат).",
+    "answer": "билета；брата",
+    "analysis": "нет 后用第二格；для 后也用第二格。билет 与 брат 均用单数，词尾为 -а。"
+  },
+  {
+    "id": "junior-russian-reading-03",
+    "course_id": "junior-russian",
+    "topic": "情境交际",
+    "question_type": "口语任务",
+    "points": 4,
+    "stem": "У остановки турист спрашивает: «Как пройти к библиотеке?» 已知路线是沿这条街直走，到学校处向左转。请用两句俄语，以礼貌形式指路。",
+    "answer": "Идите прямо по этой улице. У школы поверните налево.",
+    "analysis": "直行和参照物、左转方向均需准确。礼貌式可用 идите、поверните；同义表达也可。"
+  },
+  {
+    "id": "junior-russian-reading-04",
+    "course_id": "junior-russian",
+    "topic": "书面表达",
+    "question_type": "写作题",
+    "points": 4,
+    "stem": "你的俄罗斯同学邀请你周日上午去游泳。你上午要帮助弟弟做功课，但下午三点有空。请用俄语回一则短信，向对方提出新时间。",
+    "answer": "Спасибо за приглашение! Утром я помогаю брату с уроками. Давай пойдём в бассейн в три часа дня.",
+    "analysis": "说明上午另有安排2分，提出下午三点去游泳且交际得体2分。"
+  },
+  {
+    "id": "senior-japanese-reading-01",
+    "course_id": "senior-japanese",
+    "topic": "语篇概括",
+    "question_type": "阅读理解",
+    "points": 5,
+    "stem": "美術部では、全員が同じ日に作品を出す決まりだった。ところが乾くまでに一週間かかる作品もある。そこで、展示の日は変えず、材料によって提出日を選べるようにした。部員は『急ぐより、最後まで丁寧に作れる』と話す。用中文概括规则调整的原因、做法和效果。",
+    "answer": "不同材料制作或干燥所需时间不同。展览日期保持不变，提交日期可按材料选择。这样能让成员从容、细致地完成作品。",
+    "analysis": "原因和规则各2分，效果1分。「提出」指提交，不是提出意见。"
+  },
+  {
+    "id": "senior-japanese-reading-02",
+    "course_id": "senior-japanese",
+    "topic": "语法填空",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "请将 見る 和 戻す 改为适当形式补全通知。『展示品はガラス越しに ___ ください。説明カードを手に取ったら、必ず元の場所に ___ から、次の部屋へ進んでください。』",
+    "answer": "見て；戻して",
+    "analysis": "「～てください」提出礼貌请求；「～てから」表示先放回再去下一间。两空各2分。"
+  },
+  {
+    "id": "senior-japanese-reading-03",
+    "course_id": "senior-japanese",
+    "topic": "阅读理解",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "『去年は駅から直接山小屋へ歩いた。今年は同じ道を使うつもりだったが、橋が工事中だった。そのためバスで川の向こうまで行き、そこから歩いた。』今年について正しいものを選びなさい。",
+    "options": [
+      "A. 山小屋までずっとバスに乗った。",
+      "B. 橋を渡ってから駅に戻った。",
+      "C. 工事のため、予定していた道を変えた。",
+      "D. 去年も橋の工事でバスに乗った。"
+    ],
+    "answer": "C",
+    "analysis": "「つもりだったが」引出了原计划与实际做法的差别；今年先乘车过河再步行。"
+  },
+  {
+    "id": "senior-japanese-reading-04",
+    "course_id": "senior-japanese",
+    "topic": "应用文写作",
+    "question_type": "写作题",
+    "points": 6,
+    "stem": "你原定周三在交流会上介绍学校的环保社，但因校内活动冲突，想请求负责老师安排在周四下午。用日语写一封简短邮件，交代原安排、理由和请求，语气得体。",
+    "answer": "先生、水曜日に予定していた環境クラブの発表についてご相談があります。学校の行事と重なってしまいました。木曜日の午後に変更していただけないでしょうか。どうぞよろしくお願いいたします。",
+    "analysis": "说明原安排和理由2分；明确周四下午2分；邮件语气与表达2分。"
+  },
+  {
+    "id": "senior-russian-reading-01",
+    "course_id": "senior-russian",
+    "topic": "信息提取",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "Прочитайте сообщение: «Оля, я уже отдал наш плакат организаторам. Твою фотографию они пока не получили. Отправь её, пожалуйста, сегодня до шести часов вечера. На бумаге приносить ничего не нужно. Антон». Назовите то, что ещё должна сделать Оля, и срок.",
+    "answer": "Оля должна отправить свою фотографию сегодня до шести часов вечера.",
+    "analysis": "海报已经交给组织者，缺的是照片；截止时间为当天下午六点前。对象和时间各2分。"
+  },
+  {
+    "id": "senior-russian-reading-02",
+    "course_id": "senior-russian",
+    "topic": "语言运用",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "按句义变换括号内词形：Когда мы подошли к ___ (здание), на двери уже висело объявление. Мы прочитали его и вернулись по ___ (знакомый) дороге.",
+    "answer": "зданию；знакомой",
+    "analysis": "к 表示趋向，支配第三格；表示沿着道路的 по 也配第三格。здание 的第三格为 зданию，阴性名词 дороге 的定语用 знакомой。"
+  },
+  {
+    "id": "senior-russian-reading-03",
+    "course_id": "senior-russian",
+    "topic": "阅读理解",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "Сначала Ирина считала, что аудиокниги экономят ей время. Послушав трудную главу, она дважды вернулась к её началу, а потом открыла бумажную книгу, чтобы сравнить термины. Какой вывод лучше всего соответствует тексту?",
+    "options": [
+      "A. Для этой задачи Ирине понадобились оба формата.",
+      "B. Ирина больше никогда не будет слушать книги.",
+      "C. В печатной книге все термины неправильные.",
+      "D. Ирина сразу поняла главу без повторения."
+    ],
+    "answer": "A",
+    "analysis": "伊琳娜为了核对术语转向纸质书，说明她在此任务中结合两种媒介。材料未说她放弃有声书或书中术语错误。"
+  },
+  {
+    "id": "senior-russian-reading-04",
+    "course_id": "senior-russian",
+    "topic": "应用文写作",
+    "question_type": "写作题",
+    "points": 6,
+    "stem": "你负责学校语言交流角。请用俄语给同学写邀请，说明周五17时在学校图书馆交流旅行故事，请每人带一张旅行照片。",
+    "answer": "Друзья! Приглашаем вас в школьную библиотеку в пятницу в 17 часов. Мы будем рассказывать истории о путешествиях. Пожалуйста, принесите по одной фотографии из поездки.",
+    "analysis": "日期时间地点2分，旅行故事主题2分，带一张照片及邀请表达2分。"
+  },
+  {
+    "id": "senior-french-reading-01",
+    "course_id": "senior-french",
+    "topic": "语篇理解",
+    "question_type": "阅读理解",
+    "points": 5,
+    "stem": "Au début, le café associatif vendait du pain le dimanche. Les clients demandaient souvent comment le préparer. Depuis mars, le café n'en vend plus ce jour-là : il organise un atelier où chacun repart avec le pain qu'il a fait. Quel besoin a motivé le changement et que fait maintenant le client le dimanche ? Répondez en français.",
+    "answer": "Les clients voulaient apprendre à faire du pain. Le dimanche, le client participe maintenant à un atelier, prépare son pain et l'emporte.",
+    "analysis": "说明学习制作的需求2分，写到亲手制作和带走成品3分；注意日程变化只针对周日。"
+  },
+  {
+    "id": "senior-french-reading-02",
+    "course_id": "senior-french",
+    "topic": "语言运用",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "补成复合过去时并作必要配合：Hier, mes deux cousines ___ (arriver) à la gare à huit heures. Elles ___ (prendre) le premier bus pour le village.",
+    "answer": "sont arrivées；ont pris",
+    "analysis": "arriver 用 être，过去分词与阴性复数主语配合；prendre 用 avoir，过去分词为 pris。"
+  },
+  {
+    "id": "senior-french-reading-03",
+    "course_id": "senior-french",
+    "topic": "阅读理解",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "Message de Luc : « Je peux apporter mon appareil photo, à condition que quelqu'un pense à prendre des piles. Les miennes sont usées et le magasin sera fermé demain. » Que demande Luc implicitement ?",
+    "options": [
+      "A. D'acheter un autre appareil photo.",
+      "B. D'apporter des piles pour l'appareil.",
+      "C. D'annuler la sortie de demain.",
+      "D. D'attendre l'ouverture du magasin demain."
+    ],
+    "answer": "B",
+    "analysis": "à condition que 表示条件；Luc的电池已经没电，因此请别人准备电池。"
+  },
+  {
+    "id": "senior-french-reading-04",
+    "course_id": "senior-french",
+    "topic": "应用文写作",
+    "question_type": "写作题",
+    "points": 6,
+    "stem": "你预订了周六上午的法语戏剧工作坊，临时有事，希望改到周日下午。用法语给活动负责人写一则短邮件，说明原预订、变更请求，并请对方确认是否有名额。",
+    "answer": "Bonjour, j'ai réservé une place pour l'atelier de théâtre de samedi matin. J'ai un empêchement. Serait-il possible de venir dimanche après-midi à la place ? Merci de me confirmer s'il reste une place. Bien cordialement, Lin",
+    "analysis": "说明原时段及变化2分，明确新时段2分，礼貌询问并请求确认2分。"
+  },
+  {
+    "id": "senior-german-reading-01",
+    "course_id": "senior-german",
+    "topic": "语篇理解",
+    "question_type": "阅读理解",
+    "points": 5,
+    "stem": "Im Jugendhaus gab es zuerst nur einen Schrank mit Werkzeug. Kaum jemand lieh etwas aus. Dann bot eine Tischlerin dort jeden Mittwoch eine offene Werkstatt an. Nun kommen auch Jugendliche, die noch nie einen Hammer benutzt haben. Nenne eine Veränderung im Angebot und erkläre, warum gerade Anfänger davon profitieren können.",
+    "answer": "Zur Werkzeugausleihe kommt eine offene Werkstatt mit einer Tischlerin hinzu. Anfänger können sich den Umgang mit Werkzeug zeigen lassen und beim Üben Fragen stellen.",
+    "analysis": "服务变化2分，解释初学者能获得示范或帮助3分。材料只说每周三有活动。"
+  },
+  {
+    "id": "senior-german-reading-02",
+    "course_id": "senior-german",
+    "topic": "语言运用",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "填入定冠词的正确形式：Der Hausmeister stellt die Kiste vor ___ Tür. Am Nachmittag steht die Kiste noch immer vor ___ Tür. (die Tür)",
+    "answer": "die；der",
+    "analysis": "第一句表示移动至门前，vor 后用第四格；第二句表示静止的位置，vor 后用第三格。阴性单数两种形式分别是 die 和 der。"
+  },
+  {
+    "id": "senior-german-reading-03",
+    "course_id": "senior-german",
+    "topic": "阅读理解",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "E-Mail: „Wenn der Zug pünktlich ist, komme ich um 18 Uhr an. Wartet bitte höchstens zehn Minuten auf mich und geht dann ohne mich zur Vorstellung. Ich kenne den Weg.“ Was soll die Gruppe tun, wenn die Person um 18:10 Uhr noch nicht da ist?",
+    "options": [
+      "A. Am Bahnhof übernachten.",
+      "B. Die Vorstellung absagen.",
+      "C. Ohne die Person zur Vorstellung gehen.",
+      "D. Eine Stunde länger warten."
+    ],
+    "answer": "C",
+    "analysis": "höchstens zehn Minuten 指最长等十分钟，之后按原计划去看演出；写信人认识路。"
+  },
+  {
+    "id": "senior-german-reading-04",
+    "course_id": "senior-german",
+    "topic": "应用文写作",
+    "question_type": "写作题",
+    "points": 6,
+    "stem": "你发现昨天从图书馆借的德语词典中有一页缺失。用德语给图书馆写一则留言，说明问题、提出换一本的请求，并告知明天下午可以到馆。",
+    "answer": "Guten Tag, ich habe gestern ein Deutschwörterbuch ausgeliehen. Leider fehlt eine Seite. Könnte ich es gegen ein anderes Exemplar tauschen? Ich kann morgen Nachmittag vorbeikommen. Vielen Dank!",
+    "analysis": "借书及缺页情况2分，换书请求2分，明天下午和礼貌表达2分。"
+  },
+  {
+    "id": "senior-spanish-reading-01",
+    "course_id": "senior-spanish",
+    "topic": "语篇概括",
+    "question_type": "阅读理解",
+    "points": 5,
+    "stem": "En la huerta escolar, al principio todos regaban las plantas cuando tenían tiempo. Algunas recibían agua dos veces y otras pasaban varios días sin ella. Ahora cada grupo apunta la fecha y la zona que ha regado en un cuaderno común. Explica en español qué problema había y para qué sirve el cuaderno.",
+    "answer": "El riego estaba mal repartido: unas plantas recibían agua repetida y otras no. El cuaderno permite saber cuándo y dónde se ha regado para coordinar el trabajo.",
+    "analysis": "概括浇水重复与遗漏2分，以日期、区域记录和协调作用解释方案3分。"
+  },
+  {
+    "id": "senior-spanish-reading-02",
+    "course_id": "senior-spanish",
+    "topic": "语言运用",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "按语境填写动词的过去时态：Cuando yo ___ (ser) pequeño, mi abuelo me llevaba al mercado todos los sábados. Un día, allí ___ (encontrar, yo) una moneda antigua.",
+    "answer": "era；encontré",
+    "analysis": "第一空描述过去的背景状态，用未完成过去时。第二空叙述某一天完成的单次事件，用简单过去时，第一人称单数需有重音符号。"
+  },
+  {
+    "id": "senior-spanish-reading-03",
+    "course_id": "senior-spanish",
+    "topic": "阅读理解",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "Aviso: «La entrada al museo es gratuita el primer domingo de cada mes. Sin embargo, incluso ese día es obligatorio reservar una hora de visita. Las entradas reservadas no se pueden cambiar». Si quieres entrar gratis el próximo primer domingo, ¿qué debes hacer?",
+    "options": [
+      "A. Pagar al salir del museo.",
+      "B. Ir sin avisar porque es gratis.",
+      "C. Reservar solo después de la visita.",
+      "D. Reservar una hora de visita con antelación."
+    ],
+    "answer": "D",
+    "analysis": "免费日仍需预约参观时段。材料还明确预约后不能更改。"
+  },
+  {
+    "id": "senior-spanish-reading-04",
+    "course_id": "senior-spanish",
+    "topic": "应用文写作",
+    "question_type": "写作题",
+    "points": 6,
+    "stem": "你们班要给交换生做一次校园导览。请用西班牙语写邀请，告知周四下午四点在学校正门集合，要参观实验室，并请对方回复能否参加。",
+    "answer": "Hola, te invitamos a conocer nuestro instituto. Nos vemos el jueves a las cuatro de la tarde en la entrada principal. Vamos a visitar el laboratorio. ¿Puedes confirmar si vas a venir?",
+    "analysis": "集合时间及地点2分，活动内容2分，询问并请求确认2分。"
+  }
+]

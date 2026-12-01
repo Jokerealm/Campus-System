@@ -24,7 +24,7 @@ IMAGE_PLACEHOLDER_RE = re.compile(r"\[\[image:([^\]]+)\]\]")
 OPTION_MARK_RE = re.compile(r"(?<![A-Za-z0-9])([A-D])\s*(?P<sep>[．.、])\s*")
 QUESTION_START_RE = re.compile(
     r"^\s*(?:[（(]\s*多选\s*[）)]\s*)?(?:第\s*)?(?P<no>[1-9]\d{0,2})\s*(?P<sep>[．.、])\s*"
-    r"(?:[（(]\s*(?P<score>\d+(?:\.\d+)?)\s*分\s*[）)])?"
+    r"(?:(?:(?P<kind>[\u4e00-\u9fff]{2,18})\s*)?[（(]\s*(?P<score>\d+(?:\.\d+)?)\s*分\s*[）)])?"
 )
 TRAILING_EXAM_TITLE_RE = re.compile(
     r"^(?:\d{4}年)?[\u4e00-\u9fff]{0,32}(?:中考|初中学业水平考试|学业水平考试|高考)?"
@@ -136,6 +136,7 @@ def cut_docx_to_paper(
     output_dir: str | Path,
     *,
     paper_id: str | None = None,
+    subject: str = "math",
     provider: str = "word_cutter",
     stage: str = "junior_high",
     grade: str = "初三",
@@ -187,7 +188,7 @@ def cut_docx_to_paper(
                 "provider": provider,
                 "original_file": source_path.name,
             },
-            "subject": "math",
+            "subject": subject,
             "stage": stage,
             "grade": grade,
             "questions": questions,
@@ -218,12 +219,14 @@ def cut_many_docx(
     stage: str = "junior_high",
     grade: str = "初三",
     paper_id: str | None = None,
+    subject: str = "math",
     paper_id_from_filename: bool = False,
 ) -> list[CutSummary]:
     summaries: list[CutSummary] = []
     for path in input_paths:
         kwargs: dict[str, Any] = {
             "provider": provider,
+            "subject": subject,
             "stage": stage,
             "grade": grade,
         }
@@ -449,12 +452,12 @@ def _segment_questions(blocks: list[Block], warnings: list[str], *, allow_reset:
     last_no = 0
 
     for block in blocks:
-        section = _detect_section(block.text)
+        match = _match_question_start(block.text)
+        section = _detect_section(block.text) if not match else ""
         if section:
             current_section = section
             continue
 
-        match = _match_question_start(block.text)
         if match and _is_plausible_question_no(int(match.group("no")), last_no, allow_reset):
             if current is not None:
                 drafts.append(current)
@@ -462,7 +465,7 @@ def _segment_questions(blocks: list[Block], warnings: list[str], *, allow_reset:
             current = QuestionDraft(
                 no=no,
                 full_score=_parse_score(match.group("score")),
-                section=current_section,
+                section=match.group("kind") or current_section,
                 blocks=[block],
             )
             last_no = int(no)
@@ -549,7 +552,7 @@ def _match_question_start(text: str) -> re.Match[str] | None:
 
     end = match.end()
     next_char = compact[end : end + 1]
-    if match.group("sep") == "." and next_char and next_char.isdigit():
+    if match.group("sep") == "." and match.end("sep") == end and next_char and next_char.isdigit():
         return None
     return match
 
@@ -570,6 +573,9 @@ def _detect_section(text: str) -> str:
         return "multiple_choice"
     if "选择题" in compact:
         return "choice"
+    heading = re.fullmatch(r"(?:[一二三四五六七八九十]+[、．.])?(阅读理解|现代文阅读|文言文阅读|写作题?|作文|材料分析题|综合题|实验探究题|简答题|资料分析题|实践任务)(?:[（(].*?[）)])?", compact)
+    if heading:
+        return heading[1]
     if "填空题" in compact:
         return "blank"
     if "解答题" in compact or "证明题" in compact or "计算题" in compact:
@@ -581,8 +587,12 @@ def _build_answer_map(drafts: list[QuestionDraft]) -> dict[str, dict[str, str]]:
     answer_map: dict[str, dict[str, str]] = {}
     for draft in drafts:
         raw = "\n".join(block.markdown or block.text for block in draft.blocks)
-        solution = _trim_solution(raw)
-        answer = _extract_answer(solution)
+        key, marker, rubric = raw.partition("\n解析 ")
+        if marker:
+            answer, solution = _remove_question_prefix(key), rubric.strip()
+        else:
+            solution = _trim_solution(raw)
+            answer = _extract_answer(solution)
         answer_map[draft.no] = {"answer": answer, "solution": solution}
     return answer_map
 
@@ -631,7 +641,7 @@ def _build_question_payload(
         "question_type": question_type,
         "stem_text": stem_text,
         "stem_markdown": stem_markdown,
-        "options": options if question_type in {"single_choice", "multiple_choice"} else [],
+        "options": options,
         "answer": answer_info.get("answer", ""),
         "solution": answer_info.get("solution", ""),
         "full_score": draft.full_score,
@@ -734,8 +744,14 @@ def _guess_image_role(raw_markdown: str, rid: str, options: list[dict[str, str]]
 
 
 def _infer_question_type(section: str, options: list[dict[str, str]], stem: str) -> str:
-    if section == "multiple_choice":
+    if section in {"multiple_choice", "多项选择", "多选题"}:
         return "multiple_choice"
+    if section in {"单项选择", "选择题", "单选题"}:
+        return "single_choice"
+    if section == "填空题":
+        return "blank"
+    if section and re.fullmatch(r"[\u4e00-\u9fff]{2,18}", section):
+        return section
     if section == "solution":
         return "solution"
     if section == "choice" or len(options) >= 2 or "（　　）" in stem or "(　　)" in stem:

@@ -24,7 +24,7 @@ from app.coach_records import (
     records,
     scope_for,
 )
-from app.coach_variants import diagram_png as diagram_png, geometric_variant, matched_bank, kind_of
+from app.coach_variants import diagram_png as diagram_png, geometric_variant, matched_bank, matched_course, kind_of
 from app.coach_geometry import GEOMETRY_PROMPT, construct
 from app.knowledge_tagger import _extract_json_object, _resolve_llm_model
 from app.teacher_tools import _model_settings
@@ -146,7 +146,7 @@ def analysis(path, scope, ctx, read_photo):
         return saved
     prompt = (
         "独立解出原题，检查题目条件以及参考解答。若缺少必要的图、数值或小问，返回 complete:false 和 clarification，"
-        "不能假设图形关系。否则返回 complete:true、topic(一个具体知识点)、question_type(选择题/多选题/填空题/解答题/证明题/判断题)、"
+        "不能假设图形关系。否则返回 complete:true、topic(一个具体知识点)、question_type(使用该学科的具体题型，如选择题、材料分析题、阅读理解、写作题、实验探究题、实践任务等)、"
         "answer(逐问最终结论)、steps(数组，按顺序写出计算或论证)、pitfall(本题的常见误区，勿当成学生所犯错误)、"
         "diagram_required(同考点练习是否需要示意图，布尔)。tentative_tags 为 true 时知识点和题型只是归档时的初猜，"
         "请独立从原图和题干确定具体知识点和题型；其他情况尊重已核对的标签。"
@@ -315,6 +315,8 @@ def variant(path, scope, ctx, req, read_photo, *, analysis_tried=False):
                 if ctx["subject"] == "math"
                 else None
             )
+            if not new and not needs_diagram:
+                new = matched_course(ctx, topic, kind, seen, seed)
             if not new:
                 raise
     new.setdefault("source", "参数化几何变式")

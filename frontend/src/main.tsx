@@ -1,3 +1,4 @@
+import { subjectsFor } from "./subjects";
 import React from "react";
 import { MathContent } from "./MathContent";
 import { MathMarkdown } from "./MathMarkdown";
@@ -349,6 +350,7 @@ type DemoReadiness = {
   overall_status: string;
   components: ReadinessComponent[];
   facts: {
+    curriculum_question_count?: number;
     paper_count: number;
     question_count: number;
     knowledge_point_count: number;
@@ -410,11 +412,12 @@ type StudentMasteryUpdate = {
 
 
 type StudentRecentAnswer = {
+  subject_name?: string;
   answer_record_id: string;
   bank_question_id: string;
   question_type: string;
   answer_text: string;
-  is_correct: boolean;
+  is_correct: boolean | null;
   used_seconds: number;
   knowledge_point_ids: string[];
   mastery_snapshot: StudentMasteryUpdate[];
@@ -450,6 +453,7 @@ type StudentPersonalReport = {
   source: string;
   generated_at: string;
   summary: {
+    graded_count?: number;
     answer_count: number;
     correct_count: number;
     accuracy_rate: number;
@@ -1223,6 +1227,19 @@ async function apiEnvelopeRequestWithTimeout<T>(
   }
 }
 
+async function downloadPaperWord(id: string, title: string, answers: boolean) {
+  const response = await fetch(`${API_BASE}/teacher/papers/${encodeURIComponent(id)}/word?answers=${answers}`, {
+    headers: campusHeaders(),
+  });
+  if (!response.ok) throw new Error("Word 下载失败，请稍后重试。");
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "").slice(0, 90) || "试卷"}（${answers ? "教师卷" : "学生卷"}）.docx`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
 function sleep(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
@@ -1362,6 +1379,9 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
   });
   const [className, setClassName] = React.useState("");
   const [stage, setStage] = React.useState<Stage>("senior_high");
+  const [subjectChoice, setSubject] = React.useState("math");
+  const examSubjects = subjectsFor(stage === "junior_high" ? "初中" : "高中");
+  const examSubject = examSubjects.some(s => s.code === subjectChoice) ? subjectChoice : "math";
   const [questionFilter, setQuestionFilter] = React.useState<QuestionFilter>("priority");
   const [selectedQuestionNo, setSelectedQuestionNo] = React.useState("");
   const [questionDraft, setQuestionDraft] = React.useState<QuestionDraft | null>(null);
@@ -1975,7 +1995,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: examName,
-          subject: "math",
+          subject: examSubject,
           grade: stage === "junior_high" ? "junior_high" : "senior_high",
           class_ids: classLabel ? [classLabel] : [],
           exam_date: examDate,
@@ -2419,7 +2439,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
             </nav>
       ) : <>
         <TeacherSectionNav active={activeSection} analyzed={!!analysis} calibration={calibrationNavState} />
-        <TeacherTools key={activeExamId || analysis?.exam_id || "new"} analysis={analysis} request={apiEnvelopeRequest} />
+        <TeacherTools examKey={activeExamId || analysis?.exam_id || "new"} analysis={analysis} request={apiEnvelopeRequest} downloadWord={downloadPaperWord} />
       </>}
 
       {error && <p className="notice danger">{error}</p>}
@@ -2465,6 +2485,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                 <span>考试日期</span>
                 <input type="date" required value={examDate} onChange={event => setExamDate(event.target.value)} />
               </label>
+              <label><span>学科</span><select value={examSubject} onChange={e => setSubject(e.target.value)}>{examSubjects.map(s => <option key={s.code} value={s.code}>{s.name}</option>)}</select></label>
               <div className="stage-field">
                 <span>学段</span>
                 <div className="mini-segmented" role="group" aria-label="学段">
@@ -2738,6 +2759,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                       <option value="multiple_choice">多选题</option>
                       <option value="blank">填空题</option>
                       <option value="solution">解答题</option>
+                      {Array.from(new Set([questionDraft.question_type, "阅读理解", "写作题", "材料分析题", "实验探究题", "实践任务"])).filter(k => k && !["single_choice","multiple_choice","blank","solution"].includes(k)).map(k => <option key={k}>{k}</option>)}
                     </select>
                   </label>
                   <label>
@@ -3485,11 +3507,13 @@ const studentTabs = [
 
 function currentStudentTab() {
   if (window.location.hash.startsWith("#coach?")) return "coach";
+  if (window.location.hash === "#student-practice?topics") return "practice-topics";
   return studentTabs.find(([id]) => "#" + id === window.location.hash)?.[0] || "coach";
 }
 
 function StudentPracticeApp() {
   const [tab, setTab] = React.useState(currentStudentTab);
+  const practiceTopics = tab === "practice-topics";
   React.useEffect(() => {
     const changeTab = () => setTab(currentStudentTab());
     window.addEventListener("hashchange", changeTab);
@@ -3610,18 +3634,22 @@ function StudentPracticeApp() {
     <main className="student-page">
       <header className="workspace-heading">
         <h1>我的学习空间</h1>
-        {tab !== "coach" && tab !== "notebook" && <button onClick={() => void loadRecommendations()} disabled={busy}>{busy ? "加载中" : "刷新学习记录"}</button>}
+        {!practiceTopics && tab !== "coach" && tab !== "notebook" && <button onClick={() => void loadRecommendations()} disabled={busy}>{busy ? "加载中" : "刷新学习记录"}</button>}
       </header>
       <nav className="campus-section-nav" aria-label="学生学习">
-        {studentTabs.map(([id, title]) => <a key={id} href={`#${id}`} aria-current={tab === id ? "page" : undefined}>{title}</a>)}
+        {studentTabs.map(([id, title]) => <a key={id} href={`#${id}`} aria-current={(practiceTopics ? "student-practice" : tab) === id ? "page" : undefined}>{title}</a>)}
         <a href={tutorUrl("student")}>AI 答疑 ↗</a>
       </nav>
 
-      {tab !== "coach" && tab !== "notebook" && (message || error) && (
+      {!practiceTopics && tab !== "coach" && tab !== "notebook" && (message || error) && (
         <div className={error ? "alert error" : "alert"}>{error || message}</div>
       )}
 
-      {tab === "coach" && <LearningCoach studentId={studentId} request={apiStudentEnvelopeRequest} tutorUrl={tutorUrl("student")}
+      {(tab === "student-practice" || practiceTopics) && <div className="mini-segmented" role="group" aria-label="练习方式">
+        <button type="button" className={practiceTopics ? "" : "active"} aria-pressed={!practiceTopics} onClick={() => { window.location.hash = "student-practice"; }}>推荐练习</button>
+        <button type="button" className={practiceTopics ? "active" : ""} aria-pressed={practiceTopics} onClick={() => { window.location.hash = "student-practice?topics"; }}>按学科与考点练习</button>
+      </div>}
+      {(tab === "coach" || practiceTopics) && <LearningCoach key={tab} practiceOnly={practiceTopics} studentId={studentId} request={apiStudentEnvelopeRequest} tutorUrl={tutorUrl("student")}
         onSaved={() => { void loadReport(studentId, true); void loadHistory(studentId, historyFilter, true); }}/>}
       <section hidden={tab !== "student-report"} id="student-report" className="student-report-shell" aria-label="个人学习报告">
         <article className="student-report-card primary-report">
@@ -3633,7 +3661,7 @@ function StudentPracticeApp() {
             <strong>{report ? studentReportLevelText(report.summary.report_level) : "等待数据"}</strong>
             <span>
               {report
-                ? (report.summary.answer_count ? `正确率 ${pct(report.summary.accuracy_rate)}${report.summary.mastery_count ? " · 平均掌握度 " + pct(report.summary.average_mastery_rate) : ""}` : "完成练习后查看正确率与掌握度")
+                ? ((report.summary.graded_count ?? report.summary.answer_count) ? `正确率 ${pct(report.summary.accuracy_rate)}${report.summary.mastery_count ? " · 平均掌握度 " + pct(report.summary.average_mastery_rate) : ""}` : "完成练习后查看正确率与掌握度")
                 : "刷新后生成学生学习画像"}
             </span>
           </div>
@@ -3697,7 +3725,7 @@ function StudentPracticeApp() {
         </article>
       </section>
 
-      <div hidden={tab !== "notebook"}><WrongNotebook key={studentId} studentId={studentId.trim() || CLIENT_CONTEXT.studentId} defaultGrade={report?.coach?.profile?.grade}
+      <div hidden={tab !== "notebook"}><WrongNotebook key={studentId} studentId={studentId.trim() || CLIENT_CONTEXT.studentId} courses={report?.coach?.courses} defaultGrade={report?.coach?.profile?.grade}
         apiBase={API_BASE} headers={studentHeaders} request={apiStudentEnvelopeRequest}
         onFiled={() => { void loadRecommendations(); }} /></div>
 
@@ -3736,12 +3764,12 @@ function StudentPracticeApp() {
             {historyItems.map((item) => (
               <article key={item.answer_record_id} className={item.is_correct ? "student-history-row correct" : "student-history-row"}>
                 <div>
-                  <span>{new Date(item.created_at).toLocaleDateString("zh-CN")} · {questionTypeText(item.question_type) || "练习"}</span>
+                  <span>{new Date(item.created_at).toLocaleDateString("zh-CN")} · {item.subject_name ? item.subject_name + " · " : ""}{questionTypeText(item.question_type) || "练习"}</span>
                   <strong><MathContent as="span" text={item.content_preview || item.question_type} html={item.content_html} preview /></strong>
                   <em>{item.knowledge_point_ids.slice(0, 3).join(" · ") || "未绑定知识点"}</em>
                 </div>
                 <div>
-                  <strong>{item.is_correct ? "正确" : "待订正"}</strong>
+                  <strong>{item.is_correct == null ? "参考要点自评" : item.is_correct ? "正确" : "待订正"}</strong>
                   <span><MathContent as="span" text={item.answer_text || "未填写"} />{item.used_seconds > 0 ? ` · ${item.used_seconds} 秒` : ""}</span>
                 </div>
               </article>
@@ -3862,7 +3890,7 @@ function loadCampusReadiness() {
 
 function Root() {
   const view = new URLSearchParams(window.location.search).get("view");
-  const legacyExamLink = /^#(teacher-tools|workspace|overview|review|questions|knowledge|practice|report)$/.test(window.location.hash);
+  const legacyExamLink = /^#(teacher-tools|paper-composer|workspace|overview|review|questions|knowledge|practice|report)$/.test(window.location.hash);
   const mode: WorkspaceMode = view === "school" || view === "teacher" || view === "parent" || view === "student" || view === "admin"
     ? view : legacyExamLink ? "teacher" : "home";
   React.useEffect(() => {

@@ -1,0 +1,612 @@
+[
+  {
+    "id": "senior-chinese",
+    "stage": "高中",
+    "subject": "语文",
+    "assessment": "高考语文练习 · 现代文、古诗文与写作",
+    "source_ids": [
+      "gaokao-review",
+      "sh-senior-chinese",
+      "senior-cs-1",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-chinese-01",
+        "topic": "现代文阅读",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "“纪录片可以把镜头对准一片林，但摄制者选择从哪棵树开始，已经参与了意义的建构。”最符合这句话的一项是？",
+        "options": [
+          "A. 纪录片中的树都经过改造",
+          "B. 拍摄次序可以影响观众理解",
+          "C. 任何纪录片都缺乏事实依据",
+          "D. 镜头越长越客观"
+        ],
+        "answer": "B",
+        "analysis": "材料强调取景和组织影响表达，未否定事实基础。"
+      },
+      {
+        "id": "senior-chinese-02",
+        "topic": "论述类阅读",
+        "question_type": "阅读理解",
+        "points": 6,
+        "stem": "“有人用借阅总量衡量读书活动的成效。可是同一学生反复借同一本书也会增加总量；借过一本书也未必读完。”指出作者质疑指标的两个理由，并建议一项补充指标。",
+        "answer": "总量可能重复计数，也不能反映阅读完成情况。可结合参与人数及阅读交流记录，或用读后访谈检验理解。",
+        "analysis": "找出指标与目标间的两个落差，建议须对准其中一个落差。"
+      },
+      {
+        "id": "senior-chinese-03",
+        "topic": "古诗鉴赏",
+        "question_type": "鉴赏题",
+        "points": 6,
+        "stem": "王维《山居秋暝》有“明月松间照，清泉石上流”。分析这两句如何用不同感官塑造山间夜景。",
+        "answer": "前句以月光穿过松林写所见，后句写清泉流过山石，唤起流水声与动态画面；动静相映，显出清幽。",
+        "analysis": "抓住“照”“流”而非只罗列视觉听觉，说明其营造的意境。"
+      },
+      {
+        "id": "senior-chinese-04",
+        "topic": "语言文字运用",
+        "question_type": "修改题",
+        "points": 3,
+        "stem": "修改病句并解释原因：“能否根据证据修正判断，是一个人保持理性思考的原因。”",
+        "answer": "可改为“能否根据证据修正判断，关系到一个人能否保持理性思考。”",
+        "analysis": "原句前一分句两面，后一分句单面，且“是……的原因”关系生硬。"
+      },
+      {
+        "id": "senior-chinese-05",
+        "topic": "议论文写作",
+        "question_type": "写作题",
+        "points": 20,
+        "stem": "有人主张“先把路走熟，再试新路”，也有人重视迷路时的发现。结合学习或生活，自拟题目写一篇不少于 800 字的文章。",
+        "answer": "参考立意：熟练提供判断基础，探索促使旧方法更新。评分建议：立意及论证 10 分，材料和结构 6 分，表达 4 分。",
+        "analysis": "应说明两种经验之间的关系，并用具体论据支撑。"
+      }
+    ]
+  },
+  {
+    "id": "senior-math",
+    "stage": "高中",
+    "subject": "数学",
+    "assessment": "高考数学练习 · 函数、几何、概率与推理",
+    "source_ids": [
+      "gaokao-review",
+      "senior-cs-2",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-math-01",
+        "topic": "函数与导数",
+        "question_type": "单项选择",
+        "points": 5,
+        "stem": "设 f(x) = x³−3x。下列哪一项是 f 的单调递减区间？",
+        "options": [
+          "A. (−∞,−1)",
+          "B. (−1,1)",
+          "C. (1,+∞)",
+          "D. (−∞,+∞)"
+        ],
+        "answer": "B",
+        "analysis": "f′(x)=3(x²−1)，在 −1 < x < 1 时小于 0。"
+      },
+      {
+        "id": "senior-math-02",
+        "topic": "解析几何",
+        "question_type": "解答题",
+        "points": 8,
+        "stem": "椭圆 x²/9 + y²/4 = 1 的右焦点为 F，过 F 的竖直直线与椭圆交于 A、B。求弦长 AB。",
+        "answer": "8/3",
+        "analysis": "焦距参数 c = √(9−4) = √5，代 x = √5 得 y = ±4/3。"
+      },
+      {
+        "id": "senior-math-03",
+        "topic": "数列",
+        "question_type": "填空题",
+        "points": 5,
+        "stem": "等比数列首项为 3，公比为 2，前 6 项和是多少？",
+        "answer": "189",
+        "analysis": "利用等比求和式 3(2⁶−1)/(2−1)。"
+      },
+      {
+        "id": "senior-math-04",
+        "topic": "概率与统计",
+        "question_type": "解答题",
+        "points": 8,
+        "stem": "甲、乙独立解题，答对的概率分别是 0.8、0.6。已知至少一人答对，求恰有一人答对的概率。",
+        "answer": "11/23",
+        "analysis": "恰一人答对为 0.8×0.4+0.2×0.6 = 0.44；至少一人为 0.92，相除得 11/23。"
+      },
+      {
+        "id": "senior-math-05",
+        "topic": "立体几何",
+        "question_type": "证明题",
+        "points": 8,
+        "stem": "在正方体 ABCD-A₁B₁C₁D₁ 中，证明直线 BD 垂直于平面 ACC₁A₁。",
+        "answer": "设 O 是 AC 与 BD 的交点，过 O 作 AA₁ 的平行线 l。BD 同时垂直于 AC 和 l；两线相交且都在所给平面内，故结论成立。",
+        "analysis": "底面为正方形给出对角线垂直，垂直底面的直线 l 给出第二个垂直关系。"
+      },
+      {
+        "id": "senior-math-06",
+        "topic": "三角函数",
+        "question_type": "计算题",
+        "points": 5,
+        "stem": "△ABC 中，AB = 5，AC = 4，∠A = 60°。求 BC 和三角形面积。",
+        "answer": "BC = √21，面积为 5√3。",
+        "analysis": "余弦定理得 BC² = 25+16−20；面积等于 ½×5×4×sin60°。"
+      }
+    ]
+  },
+  {
+    "id": "senior-english",
+    "stage": "高中",
+    "subject": "英语",
+    "assessment": "高考外语练习 · 阅读、语言运用与写作",
+    "source_ids": [
+      "paper-en",
+      "senior-cs-3",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-english-01",
+        "topic": "阅读理解",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "A school moved its lost-property box from a locked office to a table by the gate. More umbrellas found their owners, although the number reported missing barely changed. Which explanation is best supported?",
+        "options": [
+          "A. Rain became less frequent.",
+          "B. The school bought new umbrellas.",
+          "C. The gate made items easier to see and collect.",
+          "D. Students stopped losing things."
+        ],
+        "answer": "C",
+        "analysis": "失物数基本不变而认领增加，位置更易被看见最能解释结果。"
+      },
+      {
+        "id": "senior-english-02",
+        "topic": "语法填空",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "Complete the report. “The stream, ____ had been hidden behind a wall for decades, now runs through a public garden.”",
+        "answer": "which",
+        "analysis": "逗号后的非限制性定语从句缺主语，先行词 stream 指物。"
+      },
+      {
+        "id": "senior-english-03",
+        "topic": "应用文写作",
+        "question_type": "写作题",
+        "points": 10,
+        "stem": "Write an email to a visiting teacher proposing a student-led campus tour. Give a meeting point and explain one stop you chose.",
+        "answer": "示例：Dear Ms Lee, may our history club show you around on Friday? We can meet at the library entrance at ten. I would include the old bell tower because its inscriptions tell the story of our first classes. Best regards, Lin",
+        "analysis": "建议与见面安排各 3 分，说明选点理由 2 分，语言和格式 2 分。"
+      },
+      {
+        "id": "senior-english-04",
+        "topic": "读后续写",
+        "question_type": "续写题",
+        "points": 12,
+        "stem": "Continue the scene in English in about 80 words. “The curtain would rise in one minute. Mira looked down and found two left shoes in her costume bag. From the next room came a worried voice: ‘Has anyone seen a left shoe?’”",
+        "answer": "示例：Mira followed the voice and found Ben holding two right shoes. They exchanged one shoe each and hurried back. At the curtain, Ben pointed down. Their shoes were different colours. Mira smiled and stepped forward. Later the director asked how they had planned such a funny entrance. This time both actors laughed.",
+        "analysis": "参考续写接住“两只同侧鞋”的伏笔，解决冲突且保持叙事连贯；情节合理的其他结局亦可。"
+      },
+      {
+        "id": "senior-english-05",
+        "topic": "语言运用",
+        "question_type": "完形填空",
+        "points": 2,
+        "stem": "At first Leo measured success by the number of trees planted. After the summer drought, he began counting how many had ____, a better measure of lasting change. ",
+        "options": [
+          "A. fallen",
+          "B. survived",
+          "C. moved",
+          "D. disappeared"
+        ],
+        "answer": "B",
+        "analysis": "干旱后统计存活的树，更能反映长期成效。"
+      }
+    ]
+  },
+  {
+    "id": "senior-civics",
+    "stage": "高中",
+    "subject": "思想政治",
+    "assessment": "学业水平与选考练习 · 单项选择与议题论证（题型参照湖南卷）",
+    "source_ids": [
+      "hunan",
+      "senior-cs-4",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-civics-01",
+        "topic": "经济与社会",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "某市为偏远村落补贴公交班线，使居民得以稳定出行。此举直接体现什么？",
+        "options": [
+          "A. 完善基本公共服务",
+          "B. 替代所有市场交易",
+          "C. 取消公共预算",
+          "D. 使不同岗位收入相同"
+        ],
+        "answer": "A",
+        "analysis": "财政支持弥补服务可及性的不足，直接关注公共利益。"
+      },
+      {
+        "id": "senior-civics-02",
+        "topic": "政治与法治",
+        "question_type": "材料分析题",
+        "points": 6,
+        "stem": "街道提出三套步道改造方案。居民、商家和残障人士代表在协商会上比较方案，街道会后公开采纳理由。概括这一做法的两项治理价值。",
+        "answer": "多方参与让利益诉求进入决策，改善方案可行性；公开理由促进监督、提高透明度与信任。",
+        "analysis": "从“谁参与”和“意见怎样处理”各引出一点。"
+      },
+      {
+        "id": "senior-civics-03",
+        "topic": "哲学与文化",
+        "question_type": "辨析题",
+        "points": 6,
+        "stem": "辨析：“一种耕作方法曾经有效，在任何土壤与气候下都必然有效。”",
+        "answer": "实践有效说明方法在一定条件下适用。条件变化会影响结果，应具体分析土壤与气候，通过实践检验和调整。",
+        "analysis": "需说明原有经验的价值及其条件限制。"
+      },
+      {
+        "id": "senior-civics-04",
+        "topic": "逻辑与思维",
+        "question_type": "简答题",
+        "points": 4,
+        "stem": "“所有本组志愿者都接受了培训。小陈接受过培训，所以小陈一定是本组志愿者。”说明推理是否成立。",
+        "answer": "不成立。别的团体或个人也能接受培训，题干没有说受训者全是本组成员。",
+        "analysis": "“是本组志愿者”可推出“受过培训”，反向推理缺少依据。"
+      },
+      {
+        "id": "senior-civics-05",
+        "topic": "经济与社会",
+        "question_type": "探究题",
+        "points": 6,
+        "stem": "社区准备开设公益晚托班，预算有限。请设计一条需求调查问题和一项体现公平的名额分配原则。",
+        "answer": "示例：调查“最需要哪两个晚间时段的照护”；优先保障有实际照护困难的家庭，同等条件公开排序。",
+        "analysis": "问题应便于据答复安排资源，分配原则需可解释、可执行。"
+      }
+    ]
+  },
+  {
+    "id": "senior-history",
+    "stage": "高中",
+    "subject": "历史",
+    "assessment": "学业水平与选考练习 · 单项选择与史料论证（题型参照湖南卷）",
+    "source_ids": [
+      "hunan",
+      "senior-cs-5",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-history-01",
+        "topic": "中国古代制度",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "唐代三省制度中，主要负责审议政令并进行封驳的是哪一机构？",
+        "options": [
+          "A. 尚书省",
+          "B. 门下省",
+          "C. 中书省",
+          "D. 枢密院"
+        ],
+        "answer": "B",
+        "analysis": "中书草拟、门下审议、尚书执行，枢密院不承担此题所述职责。"
+      },
+      {
+        "id": "senior-history-02",
+        "topic": "史料实证",
+        "question_type": "材料分析题",
+        "points": 6,
+        "stem": "研究某港口贸易变化，可用十年海关税册与当地商人的账簿。两类材料各有什么优势？比较数字前应核对什么？",
+        "answer": "税册覆盖面较广，账簿可见具体商品及交易细节。应核对年份、计量单位、货币和统计范围。",
+        "analysis": "区分制度记录与个人经营记录，重视可比性。"
+      },
+      {
+        "id": "senior-history-03",
+        "topic": "世界经济史",
+        "question_type": "简答题",
+        "points": 5,
+        "stem": "蒸汽轮船与铁路的推广为何有助于扩大近代商品市场？从成本与时间两方面作答。",
+        "answer": "大运量运输有助降低单位运输成本，运输速度和班次的改善缩短流通时间，使较远市场的贸易更可行。",
+        "analysis": "应写出技术变化如何传导到市场扩大。"
+      },
+      {
+        "id": "senior-history-04",
+        "topic": "历史解释",
+        "question_type": "论述题",
+        "points": 8,
+        "stem": "围绕“交通变化会改变城市空间”拟一个论点，并用近现代铁路发展的一个具体机制论证。",
+        "answer": "示例：铁路枢纽吸引仓储和旅馆聚集，使车站周边形成新商业区。货物和旅客集中创造需求，推动商户选址变化。",
+        "analysis": "论点明确 2 分，史实或具体机制 3 分，论证及边界 3 分。"
+      },
+      {
+        "id": "senior-history-05",
+        "topic": "中国近现代史",
+        "question_type": "排序题",
+        "points": 3,
+        "stem": "将以下事件按时间先后排序：①五四运动 ②辛亥革命 ③中华人民共和国成立 ④中国共产党成立。",
+        "answer": "②①④③",
+        "analysis": "对应 1911、1919、1921、1949 年。"
+      }
+    ]
+  },
+  {
+    "id": "senior-geography",
+    "stage": "高中",
+    "subject": "地理",
+    "assessment": "学业水平与选考练习 · 单项选择与区域综合分析（题型参照湖南卷）",
+    "source_ids": [
+      "hunan",
+      "senior-cs-6",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-geography-01",
+        "topic": "大气运动",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "晴朗、背景风弱的海岸白天常有海风，近地面的主要风向和热力条件是？",
+        "options": [
+          "A. 陆向海，陆地升温快",
+          "B. 海向陆，陆地升温快",
+          "C. 海向陆，海洋升温快",
+          "D. 陆向海，海洋升温快"
+        ],
+        "answer": "B",
+        "analysis": "陆地受热较快、空气上升，近地面较凉空气自海洋补充。"
+      },
+      {
+        "id": "senior-geography-02",
+        "topic": "产业区位",
+        "question_type": "材料分析题",
+        "points": 6,
+        "stem": "某县过去将鲜果运往外地加工，后来在主产区建预冷库与果汁厂。说明对损耗与就业的影响各一项。",
+        "answer": "靠近原料地可缩短鲜果常温运输时间、降低损耗；加工、冷链等环节可新增本地岗位。",
+        "analysis": "由鲜果易腐、产业链延伸分别解释。"
+      },
+      {
+        "id": "senior-geography-03",
+        "topic": "水循环",
+        "question_type": "综合题",
+        "points": 6,
+        "stem": "一个流域增加透水铺装并修复湿地。与改造前相比，在相同降雨下，下游洪峰可能怎样变化？说明原因。",
+        "answer": "洪峰通常降低、出现时间可能推迟；下渗、调蓄增加，进入河道的径流更分散。",
+        "analysis": "用水循环环节串联措施与流量过程，注意“通常”的适用条件。"
+      },
+      {
+        "id": "senior-geography-04",
+        "topic": "区域发展",
+        "question_type": "资料分析题",
+        "points": 5,
+        "stem": "甲地粮食总产量 60 万吨、人口 150 万，乙地总产量 50 万吨、人口 100 万。按人均比较，并说明仅凭此指标判断粮食安全的一项局限。",
+        "answer": "甲 400 kg/人，乙 500 kg/人。还需考虑调入调出、储备、用途或供给稳定性等。",
+        "analysis": "总量与人均量不同，可靠供给还有其他影响因素。"
+      },
+      {
+        "id": "senior-geography-05",
+        "topic": "地球运动",
+        "question_type": "计算题",
+        "points": 4,
+        "stem": "同一时刻，东经 120° 地方时为 12 时。东经 90° 地方时是多少？写出依据。",
+        "answer": "10 时。",
+        "analysis": "相差 30° 对应 2 小时，西方时间较早；题目问地方时。"
+      }
+    ]
+  },
+  {
+    "id": "senior-physics",
+    "stage": "高中",
+    "subject": "物理",
+    "assessment": "学业水平与选考练习 · 单项、多项选择与实验、计算（题型参照湖南卷）",
+    "source_ids": [
+      "hunan",
+      "senior-cs-7",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-physics-01",
+        "topic": "牛顿运动定律",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "质量为 2 kg 的物体在光滑水平面同时受到向东 10 N、向西 4 N 的力。加速度是多少？",
+        "options": [
+          "A. 向东 3 m/s²",
+          "B. 向西 3 m/s²",
+          "C. 向东 7 m/s²",
+          "D. 向西 7 m/s²"
+        ],
+        "answer": "A",
+        "analysis": "合力向东 6 N，由 a = F/m 得 3 m/s²。"
+      },
+      {
+        "id": "senior-physics-02",
+        "topic": "机械能",
+        "question_type": "计算题",
+        "points": 6,
+        "stem": "滑块从距水平地面 5.0 m 的光滑轨道上端由静止下滑。轨道底端与地面相平，取 g = 10 m/s²。求底端速率。",
+        "answer": "10 m/s",
+        "analysis": "重力势能转化为动能，mgh = ½mv²。"
+      },
+      {
+        "id": "senior-physics-03",
+        "topic": "电学实验",
+        "question_type": "实验探究题",
+        "points": 6,
+        "stem": "用电源、变阻器及电表测固定电阻。在 U 对 I 的图上，多组测量点接近过原点的直线。其斜率的物理意义是什么？为何要测多组？",
+        "answer": "斜率为电阻；多组可检验线性关系，拟合可减小随机误差的影响。",
+        "analysis": "应明确横轴为 I、纵轴为 U；图线的趋势须由多点判断。"
+      },
+      {
+        "id": "senior-physics-04",
+        "topic": "动量",
+        "question_type": "解答题",
+        "points": 6,
+        "stem": "光滑水平面上，质量 1 kg 的小车以 6 m/s 向右运动，与静止的 2 kg 小车碰撞后粘连。求共同速度及损失的动能。",
+        "answer": "向右 2 m/s，损失 12 J。",
+        "analysis": "动量守恒给出 6/(1+2)=2；碰前动能 18 J，碰后 6 J。"
+      },
+      {
+        "id": "senior-physics-05",
+        "topic": "电磁感应",
+        "question_type": "简答题",
+        "points": 4,
+        "stem": "导体闭合线圈正对磁体，一端朝线圈靠近。用楞次定律解释线圈中感应电流的磁场起什么作用。",
+        "answer": "它阻碍原磁通量的增加；在靠近过程中线圈与磁体之间表现为阻碍靠近的相互作用。",
+        "analysis": "感应效应阻碍引起它的磁通变化，磁通仍可变化。"
+      }
+    ]
+  },
+  {
+    "id": "senior-chemistry",
+    "stage": "高中",
+    "subject": "化学",
+    "assessment": "学业水平与选考练习 · 单项选择与实验、推断、定量（题型参照湖南卷）",
+    "source_ids": [
+      "hunan",
+      "senior-cs-8",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-chemistry-01",
+        "topic": "氧化还原",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "在 Zn + Cu²⁺ → Zn²⁺ + Cu 中，氧化剂是哪一种微粒？",
+        "options": [
+          "A. Zn",
+          "B. Cu",
+          "C. Zn²⁺",
+          "D. Cu²⁺"
+        ],
+        "answer": "D",
+        "analysis": "Cu²⁺ 得到电子、被还原，是氧化剂。"
+      },
+      {
+        "id": "senior-chemistry-02",
+        "topic": "物质的量",
+        "question_type": "计算题",
+        "points": 5,
+        "stem": "将 5.85 g 氯化钠配成 500 mL 溶液，M(NaCl)=58.5 g/mol。求物质的量浓度。",
+        "answer": "0.200 mol/L",
+        "analysis": "n = 0.100 mol，V = 0.500 L，c = n/V。"
+      },
+      {
+        "id": "senior-chemistry-03",
+        "topic": "化学平衡",
+        "question_type": "简答题",
+        "points": 5,
+        "stem": "密闭恒温容器中，N₂O₄(g) ⇌ 2NO₂(g) 已达平衡。缩小体积后，随后的平衡移动方向如何？依据是什么？",
+        "answer": "向生成 N₂O₄ 的方向移动。",
+        "analysis": "压强增大后体系倾向气体物质的量较小的一侧，左侧 1 mol 对应右侧 2 mol。"
+      },
+      {
+        "id": "senior-chemistry-04",
+        "topic": "反应速率",
+        "question_type": "实验探究题",
+        "points": 6,
+        "stem": "比较温度对同浓度过氧化氢溶液分解快慢的影响。分别在不同温度测量，提出一个可比的观察量，并指出两项应相同的条件。",
+        "answer": "示例：将收集气体统一换算到相同温度、压强后，比较初始相同时间内的氧气体积。应等量取同浓度溶液，并保持催化剂种类和用量相同。",
+        "analysis": "温度会改变气体体积，比较前需排除这一因素；同样可用单位时间物质的量变化。"
+      },
+      {
+        "id": "senior-chemistry-05",
+        "topic": "离子反应",
+        "question_type": "填空题",
+        "points": 3,
+        "stem": "写出碳酸钠溶液与足量稀盐酸反应的净离子方程式。",
+        "answer": "CO₃²⁻ + 2H⁺ = CO₂↑ + H₂O",
+        "analysis": "Na⁺、Cl⁻ 为旁观离子，原子与电荷在两侧均守恒。"
+      }
+    ]
+  },
+  {
+    "id": "senior-biology",
+    "stage": "高中",
+    "subject": "生物学",
+    "assessment": "学业水平与选考练习 · 单项、不定项选择与探究分析（题型参照湖南卷）",
+    "source_ids": [
+      "hunan",
+      "senior-cs-9",
+      "senior-plan",
+      "revision",
+      "senior"
+    ],
+    "questions": [
+      {
+        "id": "senior-biology-01",
+        "topic": "细胞代谢",
+        "question_type": "单项选择",
+        "points": 3,
+        "stem": "同一叶片在稳定光照下净释放氧气。此时叶肉细胞的哪一过程仍在进行？",
+        "options": [
+          "A. 只有光合作用",
+          "B. 呼吸作用完全停止",
+          "C. 光合作用和细胞呼吸均进行",
+          "D. 只有氧气扩散，没有代谢"
+        ],
+        "answer": "C",
+        "analysis": "净释放是多种过程叠加后观察到的结果，细胞仍需呼吸。"
+      },
+      {
+        "id": "senior-biology-02",
+        "topic": "遗传规律",
+        "question_type": "计算题",
+        "points": 5,
+        "stem": "一对常染色体等位基因完全显性，Aa 与 Aa 杂交。无致死效应，在表现显性的子代中，杂合子的比例是多少？",
+        "answer": "2/3",
+        "analysis": "基因型为 1AA∶2Aa∶1aa，筛出显性个体后共有三份，其中两份为 Aa。"
+      },
+      {
+        "id": "senior-biology-03",
+        "topic": "种群生态",
+        "question_type": "资料分析题",
+        "points": 5,
+        "stem": "某年在随机放置的 5 个 1 m² 样方中数得某草本植物 4、7、5、6、3 株。估算种群密度，并说明适用前提。",
+        "answer": "约 5 株/m²；样方应具有代表性，统计边界标准一致。",
+        "analysis": "总数 25 株除以总面积 5 m²，随机取样减少选点偏差。"
+      },
+      {
+        "id": "senior-biology-04",
+        "topic": "稳态调节",
+        "question_type": "简答题",
+        "points": 5,
+        "stem": "进食后血糖浓度短时升高。写出胰岛素调节血糖回落的两个过程。",
+        "answer": "促进组织细胞摄取、利用葡萄糖，促进肝脏与肌肉合成糖原等。",
+        "analysis": "从葡萄糖去路解释血糖回落，过程陈述正确即可。"
+      },
+      {
+        "id": "senior-biology-05",
+        "topic": "植物生理",
+        "question_type": "实验评价题",
+        "points": 6,
+        "stem": "同一植株两片叶分别置于不同光强下，以单位时间净 CO₂ 吸收量比较光合作用。指出“该指标等于总光合速率”这一结论的不足。",
+        "answer": "净吸收量扣除了呼吸释放的 CO₂；求总速率还需估计同期呼吸速率，且温度等条件需可比。",
+        "analysis": "要区分净通量和总通量，说明所缺的过程。"
+      }
+    ]
+  }
+]

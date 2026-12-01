@@ -1,0 +1,302 @@
+[
+  {
+    "id": "junior-pe-applied-01",
+    "course_id": "junior-pe",
+    "topic": "运动技能",
+    "question_type": "技术分析题",
+    "points": 4,
+    "stem": "接力练习中，多组在交接区内接棒后才发现跑错跑道。提出一项赛前检查和一项练习改进。",
+    "answer": "提前确认各组跑道与交接范围；在本组跑道上用标志点练习接棒后的行进路线。",
+    "analysis": "应针对空间判断和动作衔接提出改进。"
+  },
+  {
+    "id": "junior-pe-applied-02",
+    "course_id": "junior-pe",
+    "topic": "体育品德",
+    "question_type": "材料分析题",
+    "points": 4,
+    "stem": "两次趣味赛都只有三名熟练队员拿到传球，另外两人几乎未参与。为下一轮拟一条练习规则并说明作用。",
+    "answer": "可规定每次攻势至少三人接触到球后才尝试得分，或轮换组织者；有助于创造更多配合机会。",
+    "analysis": "规则要在课堂练习中可执行，并能增加新手参与。"
+  },
+  {
+    "id": "junior-music-applied-01",
+    "course_id": "junior-music",
+    "topic": "音乐表现",
+    "question_type": "简答题",
+    "points": 3,
+    "stem": "同伴演唱长音时，伴奏持续加快。指出排练中一种可共同使用的节拍参照，以及怎样判断改进效果。",
+    "answer": "可用稳定拍点或指挥手势对齐节奏；观察长音结束和伴奏下一拍是否一致。",
+    "analysis": "既需共享参照，也要有听得见或看得见的检验标准。"
+  },
+  {
+    "id": "junior-music-applied-02",
+    "course_id": "junior-music",
+    "topic": "节奏与节拍",
+    "question_type": "填空题",
+    "points": 2,
+    "stem": "在 4/4 拍里，一小节先唱一个附点二分音符，再接一个四分音符，总共占几拍？",
+    "answer": "4 拍。",
+    "analysis": "附点二分音符占 3 拍，四分音符占 1 拍。"
+  },
+  {
+    "id": "junior-art-applied-01",
+    "course_id": "junior-art",
+    "topic": "欣赏评述",
+    "question_type": "作品比较题",
+    "points": 4,
+    "stem": "两张剪纸用同一只鱼作主题，甲只用外轮廓，乙还在鱼身内剪出细密纹样。比较它们在远处与近处的视觉效果。",
+    "answer": "甲的剪影轮廓简练，远处通常较易识别；乙在近处可看出纹理和装饰层次。",
+    "analysis": "把观察距离、细节密度和辨认效果联系起来。"
+  },
+  {
+    "id": "junior-art-applied-02",
+    "course_id": "junior-art",
+    "topic": "视觉语言",
+    "question_type": "填空题",
+    "points": 2,
+    "stem": "一张画上各个物体的轮廓相近，画家通过从白到灰到黑的变化表现体积。这里主要运用了色彩的哪一种属性？",
+    "answer": "明度。",
+    "analysis": "明度描述颜色的明暗程度。"
+  },
+  {
+    "id": "junior-dance-applied-01",
+    "course_id": "junior-dance",
+    "topic": "合作表现",
+    "question_type": "情境题",
+    "points": 4,
+    "stem": "排练中后排舞者常被前排完全遮住。请改动一项队形和一项身体朝向，并说明预期效果。",
+    "answer": "可以两排错位，让后排从前排间隙露出；在关键动作中略转斜面，使手臂线条更易被观众看见。",
+    "analysis": "需考虑观众视线与动作展示方向，答案可有不同方案。"
+  },
+  {
+    "id": "junior-dance-applied-02",
+    "course_id": "junior-dance",
+    "topic": "舞蹈编创",
+    "question_type": "作品比较题",
+    "points": 4,
+    "stem": "同一组动作，第一遍在原地完成，第二遍向舞台对角线行进。观众感受到的空间变化有何不同？",
+    "answer": "原地动作突出姿态与方向，行进把空间范围扩展并形成清楚的移动路径。",
+    "analysis": "用幅度、路径或舞台空间解释，而非只回答“更好看”。"
+  },
+  {
+    "id": "junior-drama-applied-01",
+    "course_id": "junior-drama",
+    "topic": "情境创作",
+    "question_type": "改编题",
+    "points": 5,
+    "stem": "把叙述“她想道歉，又怕被拒绝”改成一段无旁白的舞台动作和一句台词。",
+    "answer": "示例：走到门前伸手欲敲又缩回，停顿后轻声说“如果你愿意，我想把昨天的事说清楚”。",
+    "analysis": "动作与台词需共同使两种心理可见，言之成理即可。"
+  },
+  {
+    "id": "junior-drama-applied-02",
+    "course_id": "junior-drama",
+    "topic": "舞台语言",
+    "question_type": "辨析题",
+    "points": 3,
+    "stem": "有人建议让每个角色都以同样的语速朗读台词以便听清。请从可懂度和人物塑造两方面评价。",
+    "answer": "吐字清楚有助听懂；语速还可表现急切、沉着等人物状态，可在清晰基础上变化。",
+    "analysis": "评价应兼顾语言清晰和角色表达。"
+  },
+  {
+    "id": "junior-film-applied-01",
+    "course_id": "junior-film",
+    "topic": "声音与画面",
+    "question_type": "情境题",
+    "points": 4,
+    "stem": "你拍摄了鸟从窗台飞走的无声镜头。分别设计一种表现清晨安宁和一种制造突然惊动的声音。",
+    "answer": "可用连续轻柔的环境声表现清晨，以突然响起的关门声或急促脚步表现惊动。",
+    "analysis": "声音要与情绪意图及动作时机相配合。"
+  },
+  {
+    "id": "junior-film-applied-02",
+    "course_id": "junior-film",
+    "topic": "镜头语言",
+    "question_type": "作品比较题",
+    "points": 4,
+    "stem": "同一位同学登台发言，镜头甲只拍脚尖轻轻晃动，镜头乙拍其与听众的整体位置。两者传递的信息有何不同？",
+    "answer": "甲突出紧张等细微动作，乙交代人物与环境关系及场面。",
+    "analysis": "从景别和取景范围解释叙事信息。"
+  },
+  {
+    "id": "junior-labor-applied-01",
+    "course_id": "junior-labor",
+    "topic": "服务性劳动",
+    "question_type": "情境题",
+    "points": 4,
+    "stem": "值日组发现同一工具常被多人同时预订。如何调整领取与归还记录，让下个班次知道什么时候能用？",
+    "answer": "为工具设编号，在登记表记领取人、领取和预计归还时间，归还时确认状态并释放占用。",
+    "analysis": "改进要解决“何时可用”的具体信息缺口。"
+  },
+  {
+    "id": "junior-labor-applied-02",
+    "course_id": "junior-labor",
+    "topic": "生产劳动",
+    "question_type": "数据分析题",
+    "points": 4,
+    "stem": "两批豆苗各播种 20 粒，第一批 16 粒萌发，第二批 14 粒萌发。分别算萌发率，并提出一项下次播种要记录的条件。",
+    "answer": "80%、70%；可记录水分、温度或播种深度等。",
+    "analysis": "先统一分母，再提出能帮助解释差异的实际条件。"
+  },
+  {
+    "id": "junior-project-applied-01",
+    "course_id": "junior-project",
+    "topic": "校园调查",
+    "question_type": "材料分析题",
+    "points": 4,
+    "stem": "甲组写“食堂队伍排得长”，乙组记录“12:05 有 18 人，12:15 有 7 人”。两种记录各能说明什么？再补一项能反映等待体验的指标。",
+    "answer": "甲表达主观印象，乙给出特定时刻的排队人数；还可测从入队到取餐的时间。",
+    "analysis": "区分观察、感受与含义不同的指标。"
+  },
+  {
+    "id": "junior-project-applied-02",
+    "course_id": "junior-project",
+    "topic": "社会服务",
+    "question_type": "情境题",
+    "points": 4,
+    "stem": "社团准备给社区做指路图，首次草图漏标入口坡道。应邀请谁试用、怎样记录反馈？",
+    "answer": "可邀请轮椅使用者或其他实际使用者，自愿试走路线，记录找不到的位置和建议，经同意后改图验证。",
+    "analysis": "注重真实用户与可追踪反馈。"
+  },
+  {
+    "id": "senior-engineering-applied-01",
+    "course_id": "senior-engineering",
+    "topic": "流程与控制",
+    "question_type": "案例分析题",
+    "points": 6,
+    "stem": "自动售水机投入一枚硬币就立即开阀，断电重启后有时重复放水。除记录已投币外，应记录哪一类状态，并如何验证改进？",
+    "answer": "区分待服务、服务中、已完成等状态，明确断电恢复策略；在各阶段模拟中断，核对实际放水与订单。",
+    "analysis": "明确故障发生的阶段和预期行为，用测试覆盖边界情形。"
+  },
+  {
+    "id": "senior-engineering-applied-02",
+    "course_id": "senior-engineering",
+    "topic": "设计评价",
+    "question_type": "计算题",
+    "points": 4,
+    "stem": "置物架原型甲可承载 24 kg、自重 4 kg；乙可承载 28 kg、自重 5 kg。若唯一指标为承载质量与自重的比值，应选哪个？给出该指标的一项局限。",
+    "answer": "甲为 6，乙为 5.6，应选甲；该指标不能反映尺寸、稳定性、耐久性或成本。",
+    "analysis": "先按既定指标判断，再指出实际选型的其他需求。"
+  },
+  {
+    "id": "senior-pe-applied-01",
+    "course_id": "senior-pe",
+    "topic": "运动战术",
+    "question_type": "案例分析题",
+    "points": 5,
+    "stem": "在羽毛球双打练习中，两人都追向同一侧前场球，回球后露出大片空当。提出一项沟通方法和一项站位调整。",
+    "answer": "事先约定呼应口令；一人上前接球时另一人根据来球和队友位置补位，避免两人聚集。",
+    "analysis": "方案须能同时减少抢球冲突并提高场区覆盖。"
+  },
+  {
+    "id": "senior-pe-applied-02",
+    "course_id": "senior-pe",
+    "topic": "健康行为",
+    "question_type": "实践任务",
+    "points": 5,
+    "stem": "为两周的球类专项练习设计一张个人记录卡，既看技能进步，也看身体感受。列出字段并说明怎样用来调整练习。",
+    "answer": "例如记录日期、练习条件、命中率、主观用力感和恢复情况；比较相近条件，再与教师讨论进度。",
+    "analysis": "技能和身体感受均有可记录指标，调整理由需来自记录。"
+  },
+  {
+    "id": "senior-music-applied-01",
+    "course_id": "senior-music",
+    "topic": "音乐鉴赏",
+    "question_type": "作品比较题",
+    "points": 5,
+    "stem": "同一八小节旋律，甲编配为独唱加钢琴，乙编配为多声部合唱。若两版速度与调性相同，应从哪些可听见的证据比较表现力？",
+    "answer": "可比较人声层次、和声密度、音色和旋律突出程度，并举一处声音组合说明其效果。",
+    "analysis": "指出具体音乐要素并联系听觉体验，避免只比较人数。"
+  },
+  {
+    "id": "senior-music-applied-02",
+    "course_id": "senior-music",
+    "topic": "音乐表现",
+    "question_type": "创作评价题",
+    "points": 4,
+    "stem": "合奏录音中主题第二次出现时被伴奏盖住。若保留原有旋律与速度，列出两种不同的改编办法。",
+    "answer": "可减弱伴奏力度、改变伴奏音区、减少伴奏声部或简化节奏，任选两项并说明如何突出主题。",
+    "analysis": "办法应可在排练中辨识且不改变题设保留项。"
+  },
+  {
+    "id": "senior-art-applied-01",
+    "course_id": "senior-art",
+    "topic": "图像识读",
+    "question_type": "分析题",
+    "points": 5,
+    "stem": "同一活动的两张摄影作品，一张只截取举起的手，另一张呈现全场。展签如何说明取景对“参与程度”这一印象的影响？",
+    "answer": "局部图强调举手者，无法反映全体所占比例；全景能提供人数背景，仍受拍摄时刻和角度限制。",
+    "analysis": "分析视觉选择与证据边界，不能把构图造成的印象直接当统计事实。"
+  },
+  {
+    "id": "senior-art-applied-02",
+    "course_id": "senior-art",
+    "topic": "美术鉴赏",
+    "question_type": "展陈任务",
+    "points": 6,
+    "stem": "为两件表现家乡河流的作品安排展陈：一张老照片和一幅当代水彩。拟一个比较性提问并解释摆放顺序。",
+    "answer": "示例：问“两个视角怎样选择和省略岸边活动？”按时间排列便于观察变化，并提醒媒介不同也影响呈现。",
+    "analysis": "比较问题、陈列逻辑及对媒介差异的理解各 2 分。"
+  },
+  {
+    "id": "senior-arts-applied-01",
+    "course_id": "senior-arts",
+    "topic": "跨媒介创作",
+    "question_type": "实践任务",
+    "points": 6,
+    "stem": "把一张静态绘画改成 20 秒声音作品，保留原画的一组对比关系。说明你选用的两种声音与原画关系。",
+    "answer": "示例：以持续低声对应大片暗部，用短促清亮音对应局部亮点；在时间轴上呈现疏密对比。",
+    "analysis": "转化关系清楚、声音组织可执行，能解释为何保留原画对比。"
+  },
+  {
+    "id": "senior-arts-applied-02",
+    "course_id": "senior-arts",
+    "topic": "欣赏评述",
+    "question_type": "案例分析题",
+    "points": 4,
+    "stem": "观众反馈作品“看懂了影像变化，却听不清旁白”。提出一项现场测试和一项修改，说明如何判断是否有效。",
+    "answer": "可在不同座位试听旁白辨识度，再调低同期背景声或调整旁白进入时机，通过复述关键信息复测。",
+    "analysis": "测试应对应反馈，修改应可验证。"
+  },
+  {
+    "id": "senior-labor-applied-01",
+    "course_id": "senior-labor",
+    "topic": "服务性劳动",
+    "question_type": "情境题",
+    "points": 5,
+    "stem": "社区服务活动中，整理小组以完成件数排名，因而忽视归档是否准确。提出一个质量指标和一种兼顾速度与质量的复核安排。",
+    "answer": "可记录抽检归档正确率，按批次抽查并及时返工，和每小时完成量共同记入交接表。",
+    "analysis": "质量须可测，核查需在实际服务中执行。"
+  },
+  {
+    "id": "senior-labor-applied-02",
+    "course_id": "senior-labor",
+    "topic": "职业体验",
+    "question_type": "分析题",
+    "points": 4,
+    "stem": "岗位体验者把“重复核对借出器材”看成多余。根据器材交接流程，说出这项劳动的两个可能价值。",
+    "answer": "减少缺件与误领，及时发现破损并安排修理，保障后续使用和责任交接。",
+    "analysis": "应将价值与具体流程、服务对象相联系。"
+  },
+  {
+    "id": "senior-project-applied-01",
+    "course_id": "senior-project",
+    "topic": "研究设计",
+    "question_type": "数据分析题",
+    "points": 5,
+    "stem": "改造前有 80 名学生接受问卷，40 人满意；改造后调查另一批 40 人，30 人满意。计算两次满意率，再指出一个妨碍因果判断的因素。",
+    "answer": "改造前 50%，改造后 75%；受访群体发生变化，差异未必全由改造引起。",
+    "analysis": "比较应使用比例，还要讨论样本构成或其他同期变化。"
+  },
+  {
+    "id": "senior-project-applied-02",
+    "course_id": "senior-project",
+    "topic": "成果表达",
+    "question_type": "答辩任务",
+    "points": 5,
+    "stem": "答辩者说“项目减少了浪费”，评委问“与什么比较？”请写一个含基线、结果和限制的三句话作答模板。",
+    "answer": "如：改造前连续五天平均每天回收剩纸 4 kg；改造后同口径五天平均 3 kg；两周课程安排不同，仍需延长观察才能归因。",
+    "analysis": "合理的示例或真实数据均可，需区分观察变化和因果解释。"
+  }
+]

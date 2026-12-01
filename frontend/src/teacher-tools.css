@@ -36,6 +36,8 @@
 [data-theme="dark"] .teaching-modes button[aria-pressed="true"] { color: var(--brand); }
 .teaching-form fieldset { padding: 20px 0 0; border: 0; margin: 0; display: grid; gap: 15px; min-width: 0; }
 .teaching-form .teaching-asks { margin: 0; }
+.teaching-tools .teaching-course { display: flex; align-items: center; gap: 10px; margin-top: 16px; width: fit-content; max-width: 100%; font-size: .88rem; }
+.teaching-course select { width: auto; min-width: 10rem; max-width: 70vw; }
 .teaching-tools label { color: var(--ink-2); }
 .teaching-form textarea { min-height: 80px; }
 .teaching-tools textarea, .teaching-tools select, .teaching-tools input { border-radius: 9px; }

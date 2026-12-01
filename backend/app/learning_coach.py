@@ -1,8 +1,9 @@
-"""Short, resumable mathematics assessments and the student's personal learning cycle."""
+"""Short, resumable curriculum assessments and the student's personal learning cycle."""
 from __future__ import annotations
 
 import json
 import random
+import re
 import sqlite3
 import unicodedata
 from contextlib import closing
@@ -10,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from uuid import uuid4
 
+from app.curriculum_data import load_catalog
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
@@ -34,6 +36,46 @@ LESSONS = {
 class ProfileInput(BaseModel):
     grade: str
     book: str
+
+
+def stage_for(grade):
+    if grade in ("7", "8", "9"):
+        return "初中"
+    if grade in ("10", "11", "12"):
+        return "高中"
+    return ""
+
+
+def course_for(book):
+    return next((c for c in load_catalog()["courses"] if c["id"] == book), None)
+
+
+def course_questions(course_id):
+    return [q for q in load_catalog()["questions"] if q["course_id"] == course_id]
+
+
+def grading_mode(question):
+    if question["options"]:
+        if re.fullmatch("[A-H]", question["answer"]):
+            return "choice"
+        if re.fullmatch(r"[A-H](?:[、,，\s]*[A-H])+", question["answer"]):
+            return "multiple"
+    return "reference"
+
+
+def catalog_quiz(pool, topic, seen, rng):
+    candidates = [q for q in pool if not topic or q["topic"] == topic]
+    if not candidates:
+        raise HTTPException(422, "这个考点暂时没有练习")
+    rng.shuffle(candidates)
+    candidates.sort(key=lambda q: q["stem"] in seen)
+    first = candidates[0]
+    others = sorted(candidates[1:], key=lambda q: (q["stem"] in seen, q["topic"] == first["topic"]))
+    return [{"id": uuid4().hex, "bank_id": q["id"], "topic": q["topic"], "stem": q["stem"],
+             "question_type": q["question_type"], "options": q["options"], "answer": q["answer"],
+             **({"listening": q["listening"]} if q.get("listening") else {}),
+             "grading": grading_mode(q),
+             "explanation": q["analysis"]} for q in [first, *others[:1]]]
 
 
 class QuizInput(BaseModel):
@@ -66,8 +108,9 @@ def _profile(db, tenant, student):
 
 
 def set_profile(path, tenant, student, payload):
-    if payload.grade not in TOPICS.get(payload.book, {}):
-        raise HTTPException(422, "请选择支持的年级和教材")
+    course = course_for(payload.book)
+    if payload.grade not in TOPICS.get(payload.book, {}) and (not course or course["stage"] != stage_for(payload.grade)):
+        raise HTTPException(422, "请选择该年级可用的课程")
     with closing(_db(path)) as db, db:
         db.execute("INSERT INTO coach_profiles VALUES (?,?,?,?) ON CONFLICT(tenant,student) DO UPDATE SET grade=excluded.grade,book=excluded.book",
                    (tenant, student, payload.grade, payload.book))
@@ -112,15 +155,30 @@ def _equals(value, expected):
         return False
 
 
+def _grade(q, value):
+    if q.get("grading") == "reference":
+        return None
+    if q.get("grading") == "choice":
+        return unicodedata.normalize("NFKC", value).strip().upper() == q["answer"]
+    if q.get("grading") == "multiple":
+        marks = re.sub(r"[、,，\s]", "", unicodedata.normalize("NFKC", value).upper())
+        return bool(re.fullmatch(r"[A-H]+", marks)) and set(marks) == set(re.findall("[A-H]", q["answer"]))
+    return _equals(value, q["answer"])
+
+
 def _public_quiz(row):
     questions = json.loads(row["questions"])
     answers = json.loads(row["answers"]) if row["answers"] else {}
     result = []
     for q in questions:
         item = {k: q[k] for k in ("id", "topic", "stem")}
+        item.update({k: q[k] for k in ("options", "grading", "question_type", "bank_id") if k in q})
+        if q.get("listening"):
+            media = q["listening"]
+            item["listening"] = media if row["submitted_at"] else {k: media[k] for k in ("lang", "audio")}
         if row["submitted_at"]:
             value = answers[q["id"]]
-            item.update(answer=q["answer"], explanation=q["explanation"], response=value, correct=_equals(value, q["answer"]))
+            item.update(answer=q["answer"], explanation=q["explanation"], response=value, correct=_grade(q, value))
         result.append(item)
     return {"id": row["id"], "kind": row["kind"], "date": row["submitted_at"], "questions": result}
 
@@ -130,9 +188,11 @@ def start(path, tenant, student, payload):
         db.execute("BEGIN IMMEDIATE")
         profile = _profile(db, tenant, student)
         if not profile:
-            raise HTTPException(409, "请先选择年级与教材")
+            raise HTTPException(409, "请先选择年级与课程")
         grade, book = profile["grade"], profile["book"]
-        topics = TOPICS[book][grade]
+        course = course_for(book)
+        pool = course_questions(book) if course else []
+        topics = list(dict.fromkeys(q["topic"] for q in pool)) if course else TOPICS[book][grade]
         kind, topic = payload.kind, payload.topic
         if kind not in {"diagnosis", "review", "practice"} or (kind == "practice" and topic not in topics):
             raise HTTPException(422, "请选择该年级的练习内容")
@@ -146,14 +206,17 @@ def start(path, tenant, student, payload):
             previous = db.execute("""SELECT questions FROM coach_quizzes WHERE tenant=? AND student=? AND grade=? AND book=?
                 AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 4""", args[:4]).fetchall()
             seen = {q["stem"] for old in previous for q in json.loads(old["questions"])}
-            questions = []
-            for target in targets:
-                for _ in range(40):
-                    question = _make_question(target, rng)
-                    if question["stem"] not in seen:
-                        break
-                seen.add(question["stem"])
-                questions.append(question)
+            if course:
+                questions = catalog_quiz(pool, topic, seen, rng)
+            else:
+                questions = []
+                for target in targets:
+                    for _ in range(40):
+                        question = _make_question(target, rng)
+                        if question["stem"] not in seen:
+                            break
+                    seen.add(question["stem"])
+                    questions.append(question)
             quiz_id = uuid4().hex
             db.execute("INSERT INTO coach_quizzes VALUES (?,?,?,?,?,?,?,?,NULL,NULL)",
                        (quiz_id, *args, json.dumps(questions, ensure_ascii=False)))
@@ -169,7 +232,7 @@ def submit(path, tenant, student, quiz_id, payload):
             raise HTTPException(404, "找不到本次测评")
         if not row["submitted_at"]:
             keys = {item["id"] for item in json.loads(row["questions"])}
-            if set(payload.answers) != keys or any(not v.strip() or len(v) > 64 for v in payload.answers.values()):
+            if set(payload.answers) != keys or any(not v.strip() or len(v) > 16000 for v in payload.answers.values()):
                 raise HTTPException(422, "请填写每一道题的答案")
             db.execute("UPDATE coach_quizzes SET submitted_at=?,answers=? WHERE id=?",
                        (datetime.now(timezone.utc).isoformat(), json.dumps(payload.answers), quiz_id))
@@ -184,23 +247,41 @@ def report(path, tenant, student):
                              ORDER BY submitted_at DESC""", (tenant, student)).fetchall()
     relevant = [r for r in rows if profile and r["grade"] == profile["grade"] and r["book"] == profile["book"]]
     recent, latest, history = [], {}, []
+    by_subject = {}
+    courses = {c["id"]: c for c in load_catalog()["courses"]}
     for row in rows:
         quiz = _public_quiz(row)
+        subject = courses.get(row["book"], {}).get("subject", "数学")
+        counts = by_subject.setdefault(subject, {"subject": subject, "total": 0, "graded": 0, "correct": 0})
         for q in quiz["questions"]:
-            history.append({"answer_record_id": q["id"], "bank_question_id": q["id"], "question_type": "填空题",
+            counts["total"] += 1
+            counts["graded"] += int(q["correct"] is not None)
+            counts["correct"] += int(q["correct"] is True)
+            history.append({"answer_record_id": q["id"], "bank_question_id": q.get("bank_id", q["id"]), "question_type": q.get("question_type", "填空题"),
                 "content_preview": q["stem"], "knowledge_point_ids": [q["topic"]], "mastery_snapshot": [],
-                "topic": q["topic"], "answer_text": q["response"], "is_correct": q["correct"], "created_at": quiz["date"], "used_seconds": 0})
+                "topic": q["topic"], "subject_name": subject, "answer_text": q["response"], "is_correct": q["correct"], "created_at": quiz["date"], "used_seconds": 0})
         if profile and row["grade"] == profile["grade"] and row["book"] == profile["book"]:
-            for topic in dict.fromkeys(q["topic"] for q in quiz["questions"]):
-                latest.setdefault(topic, all(q["correct"] for q in quiz["questions"] if q["topic"] == topic))
+            graded = [q for q in quiz["questions"] if q["correct"] is not None]
+            for topic in dict.fromkeys(q["topic"] for q in graded):
+                latest.setdefault(topic, all(q["correct"] for q in graded if q["topic"] == topic))
             if len(recent) < 12:
                 recent.append({"id": quiz["id"], "kind": quiz["kind"], "date": quiz["date"],
-                    "correct": sum(q["correct"] for q in quiz["questions"]), "total": len(quiz["questions"]),
-                    "topics": list(dict.fromkeys(q["topic"] for q in quiz["questions"] if not q["correct"]))})
+                    "correct": sum(q["correct"] for q in graded), "total": len(quiz["questions"]), "graded": len(graded),
+                    "topics": list(dict.fromkeys(q["topic"] for q in graded if not q["correct"]))})
     last = next((r["submitted_at"] for r in relevant if r["kind"] in {"diagnosis", "review"}), None)
     due = (datetime.fromisoformat(last) + timedelta(days=7)).isoformat() if last else None
-    state = {"profile": profile, "books": list(TOPICS), "grades": list(TOPICS["人教版"]), "recent": recent, "next_review": due,
+    catalog = load_catalog()
+    course = course_for(profile["book"]) if profile else None
+    if course:
+        worked = {q["topic"]: q for q in course_questions(course["id"])}
+        lessons = [{"topic": topic, "method": example["stem"] + ("\n" + "\n".join(example["options"]) if example["options"] else ""),
+                    **({"listening": example["listening"]} if example.get("listening") else {}),
+                    "example": example["answer"] + "　" + example["analysis"]} for topic, example in worked.items()]
+    else:
+        lessons = [{"topic": t, "method": LESSONS[t][0], "example": LESSONS[t][1]}
+                   for t in TOPICS[profile["book"]][profile["grade"]]] if profile else []
+    state = {"profile": profile, "books": list(TOPICS), "grades": [str(i) for i in range(7, 13)],
+             "courses": [{k: c[k] for k in ("id", "subject", "stage", "topics", "question_types")} for c in catalog["courses"]], "recent": recent, "next_review": due,
              "weak": [topic for topic, correct in latest.items() if not correct],
-             "lessons": [{"topic": t, "method": LESSONS[t][0], "example": LESSONS[t][1]}
-                         for t in TOPICS[profile["book"]][profile["grade"]]] if profile else []}
+             "lessons": lessons, "by_subject": list(by_subject.values())}
     return state, history

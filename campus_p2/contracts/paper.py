@@ -1,11 +1,11 @@
 ﻿from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
 
-QuestionType = Literal["single_choice", "multiple_choice", "blank", "solution"]
+QuestionType = Annotated[str, Field(min_length=1, max_length=64)]
 Stage = Literal["junior_high", "senior_high"]
 
 
@@ -57,7 +57,7 @@ class NormalizedPaper(BaseModel):
     schema_version: Literal["paper.v0.1"]
     paper_id: str
     source: PaperSource
-    subject: Literal["math"] = "math"
+    subject: str = "math"
     stage: Stage = "senior_high"
     grade: str
     questions: list[NormalizedQuestion]

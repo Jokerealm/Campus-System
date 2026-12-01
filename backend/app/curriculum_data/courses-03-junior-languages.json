@@ -1,0 +1,114 @@
+[
+  {
+    "id": "junior-japanese",
+    "stage": "初中",
+    "subject": "日语",
+    "assessment": "外语课程练习 · 阅读、表达与交际",
+    "source_ids": [
+      "junior-cs-6",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-japanese-01",
+        "topic": "时间与地点",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "「図書館は午後五時に閉まります。今日は四時に図書館の前で会いましょう。」两人约几点见面？",
+        "options": [
+          "A. 四点",
+          "B. 五点",
+          "C. 三点",
+          "D. 六点"
+        ],
+        "answer": "A",
+        "analysis": "「四時に…会いましょう」是约定，五点是闭馆时间。"
+      },
+      {
+        "id": "junior-japanese-02",
+        "topic": "语言运用",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "选择合适的助词补全回答：「どこで勉強しますか。」「図書館（　）勉強します。」",
+        "answer": "で",
+        "analysis": "动作发生的场所用助词「で」。"
+      },
+      {
+        "id": "junior-japanese-03",
+        "topic": "书面表达",
+        "question_type": "写作题",
+        "points": 5,
+        "stem": "用日语写两句话，介绍一种爱好，并邀请同伴周末同行。",
+        "answer": "示例：私は写真を撮るのが好きです。週末、一緒に公園で写真を撮りませんか。",
+        "analysis": "表达爱好和作出邀请各 2 分；语言连贯 1 分。"
+      },
+      {
+        "id": "junior-japanese-04",
+        "topic": "阅读信息",
+        "question_type": "阅读理解",
+        "points": 3,
+        "stem": "「月曜日は雨でした。だから、バスで学校へ行きました。」请用中文说明该生坐公交的原因。",
+        "answer": "星期一下雨了。",
+        "analysis": "「だから」连接原因和结果。"
+      }
+    ]
+  },
+  {
+    "id": "junior-russian",
+    "stage": "初中",
+    "subject": "俄语",
+    "assessment": "外语课程练习 · 阅读、表达与交际",
+    "source_ids": [
+      "junior-cs-7",
+      "junior-plan",
+      "revision",
+      "junior"
+    ],
+    "questions": [
+      {
+        "id": "junior-russian-01",
+        "topic": "阅读信息",
+        "question_type": "单项选择",
+        "points": 2,
+        "stem": "«Сегодня Анна идёт в библиотеку. Завтра она идёт в парк.» 安娜明天去哪儿？",
+        "options": [
+          "A. 去图书馆",
+          "B. 去车站",
+          "C. 去公园",
+          "D. 去博物馆"
+        ],
+        "answer": "C",
+        "analysis": "Завтра 表示明天，第二句的目的地为 в парк。"
+      },
+      {
+        "id": "junior-russian-02",
+        "topic": "语言运用",
+        "question_type": "填空题",
+        "points": 2,
+        "stem": "用 читать 的适当形式填空：Я каждый вечер ____ книгу.",
+        "answer": "читаю",
+        "analysis": "主语 я 要用单数第一人称，表示经常发生的动作。"
+      },
+      {
+        "id": "junior-russian-03",
+        "topic": "情境交际",
+        "question_type": "口语任务",
+        "points": 4,
+        "stem": "你想向同学借一支笔。用俄语提出请求，并在对方同意后表示感谢。",
+        "answer": "示例：Можно взять твою ручку? Спасибо!",
+        "analysis": "请求语义正确且用语礼貌，借到之后有恰当回应。"
+      },
+      {
+        "id": "junior-russian-04",
+        "topic": "书面表达",
+        "question_type": "写作题",
+        "points": 5,
+        "stem": "用俄语写两至三句话介绍你的朋友，说出姓名和一项爱好。",
+        "answer": "示例：Это мой друг Иван. Он любит читать книги.",
+        "analysis": "姓名与爱好信息各 2 分，句子连贯 1 分。"
+      }
+    ]
+  }
+]
