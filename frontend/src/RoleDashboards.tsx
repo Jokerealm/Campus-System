@@ -1,4 +1,4 @@
-import { subjectNames } from "./subjects";
+import { gradeLabel, subjectLabel } from "./subjects";
 import React from "react";
 import { BookOpenCheck, CalendarDays, ClipboardList, FileStack, GraduationCap, Layers3, RefreshCw, Target } from "lucide-react";
 import "./role-dashboards.css";
@@ -60,7 +60,6 @@ function Metric({ title, value, icon: Icon }: { title: string; value: string | n
   return <div className="rd-metric metric"><div><span>{title}</span><Icon size={16} aria-hidden="true" /></div><strong>{value}</strong></div>;
 }
 
-const gradeNames: Record<string, string> = { junior_high: "初中", senior_high: "高中" };
 const pct = (rate: number) => `${Math.round(rate * 100)}%`;
 type Source = { apiBase: string; headers: Headers; revision: number };
 
@@ -83,7 +82,7 @@ function SchoolSummary({ apiBase, headers, revision }: Source) {
     <section className="rd-panel"><h2>考试明细</h2><div className="rd-table-wrap"><table>
       <thead><tr>{["考试", "考试日期", "班级", "题目数", "得分率"].map(text => <th scope="col" key={text}>{text}</th>)}</tr></thead>
       <tbody>{term.exams.map(exam => <tr key={exam.id}>
-        <td><strong>{exam.name}</strong><small>{[gradeNames[exam.grade] || exam.grade, subjectNames[exam.subject] || exam.subject].filter(Boolean).join(" · ")}</small></td>
+        <td><strong>{exam.name}</strong><small>{[gradeLabel(exam.grade), subjectLabel(exam.subject)].filter(Boolean).join(" · ")}</small></td>
         <td>{exam.date || "待补充"}</td><td>{exam.classes.join("、") || "—"}</td>
         <td>{exam.question_count || "—"}</td><td>{exam.score_rate == null ? <span className="rd-muted">待分析</span> : <strong className="rd-rate">{pct(exam.score_rate)}</strong>}</td>
       </tr>)}</tbody>
@@ -111,7 +110,7 @@ function ChildReport({ apiBase, headers, revision, child }: Source & { child: Ch
       <Metric title="累计作答次数" value={summary.answer_count} icon={ClipboardList} />
       <Metric title="答题正确率" value={(summary.graded_count ?? summary.answer_count) ? pct(summary.accuracy_rate) : "—"} icon={Target} />
     </div>
-    {data.coach && (data.coach.profile || Boolean(data.coach.notebook_attempts)) && <section className="rd-panel"><h2>陪跑学习记录</h2><CoachProgress data={data.coach}/></section>}
+    {data.coach && (data.coach.profile || Boolean(data.coach.notebook_attempts || data.coach.by_subject?.length)) && <section className="rd-panel"><h2>陪跑学习记录</h2><CoachProgress data={data.coach}/></section>}
     <div className="rd-columns">
       <section className="rd-panel"><h2>学情诊断</h2><strong className="rd-diagnosis">{diagnostic[summary.report_level] || "学情评估"}</strong>
         <div className="rd-wrong"><span>待复习错题 <b>{summary.active_wrong_question_count}</b></span><span>已掌握错题 <b>{summary.mastered_wrong_question_count}</b></span></div>

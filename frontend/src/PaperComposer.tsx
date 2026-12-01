@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, Download, FileText, History, ListPlus, Plus, Trash2 } from "lucide-react";
 import { MathContent } from "./MathContent";
 import { ListeningPlayer, type Listening } from "./ListeningPlayer";
+import { subjectLabel } from "./subjects";
 import "./paper-composer.css";
 
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
@@ -97,14 +98,14 @@ function PaperHistory({ request, downloadWord }: { request: Request; downloadWor
     {error && <p role="alert" className="teaching-error">{error} {!items && <button type="button" onClick={() => setVersion(v => v + 1)}>重新加载</button>}</p>}
     {record ? <>
       <button type="button" className="paper-back" onClick={() => { setRecord(null); setError(""); }}><ArrowLeft size={15}/>历史列表</button>
-      <div className="paper-history-heading"><div><h3>{record.title}</h3><span>{record.stage} · {record.subject} · {record.question_count} 题 · {record.total_points} 分</span></div>
+      <div className="paper-history-heading"><div><h3>{record.title}</h3><span>{record.stage} · {subjectLabel(record.subject)} · {record.question_count} 题 · {record.total_points} 分</span></div>
         <WordExport disabled={busy} onExport={exportRecord}/></div>
       <ol className="paper-record-items">{record.items.map((q, i) => <li key={q.id}>
         <p className="paper-meta">{i + 1}. {q.question_type} · {q.topic} · {q.points} 分</p><QuestionBody question={q}/>
       </li>)}</ol><SourceLinks sources={record.sources}/>
     </> : items ? items.length ? <div className="paper-history-list">{items.map(item =>
       <button type="button" key={item.id} disabled={busy} onClick={() => void open(item)}>
-        <FileText size={18}/><span><strong>{item.title}</strong><small>{item.stage} · {item.subject} · {item.question_count} 题 · {item.total_points} 分</small></span>
+        <FileText size={18}/><span><strong>{item.title}</strong><small>{item.stage} · {subjectLabel(item.subject)} · {item.question_count} 题 · {item.total_points} 分</small></span>
         <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleDateString("zh-CN")}</time>
       </button>)}</div> : <p className="paper-empty">还没有保存的试卷。</p> : !error && <p role="status">正在读取组卷历史…</p>}
   </div>;

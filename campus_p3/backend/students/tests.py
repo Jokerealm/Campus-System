@@ -98,6 +98,25 @@ class StudentApiTests(TestCase):
         self.assertEqual(response.status_code, 403)
         self.assertEqual(response.json()["code"], "FORBIDDEN")
 
+    def test_notebook_limits_new_uploads_and_groups_old_politics_records(self):
+        url = "/api/student/v1/wrong-questions"
+        for grade, subject in (("1", "math"), ("9", "music")):
+            payload = {**self._upload_payload(), "grade": grade, "subject": subject}
+            response = self.client.post(url, payload, format="multipart", **self.student_headers)
+            self.assertEqual(response.status_code, 400)
+        legacy = self._create_confirmed_wrong_question()
+        legacy.subject = "morality"
+        legacy.save(update_fields=["subject"])
+        payload = {**self._upload_payload(), "grade": "初一", "subject": "思想政治"}
+        response = self.client.post(url, payload, format="multipart", **self.student_headers)
+        self.assertEqual(response.status_code, 200)
+        new = WrongQuestion.objects.get(wrong_question_id=response.json()["data"]["wrong_question_id"])
+        self.assertEqual((new.subject, new.grade), ("politics", "7"))
+        for subject in ("politics", "morality"):
+            results = self.client.get(url, {"subject": subject}, **self.student_headers)
+            self.assertEqual({r["wrong_question_id"] for r in results.json()["data"]["items"]},
+                             {legacy.wrong_question_id, new.wrong_question_id})
+
     def test_student_id_must_match_header(self):
         payload = self._upload_payload()
         payload["student_id"] = "stu_other"

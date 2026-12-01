@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, BookOpen, Camera, Check, ChevronRight, CirclePlay, ClipboardCheck, RotateCcw, Sparkles, Target, TrendingUp } from "lucide-react";
 import { LessonLibrary, RelatedLessonVideo } from "./lesson-videos/LessonVideo";
 import { MathContent } from "./MathContent";
+import { gradeNames } from "./subjects";
 import { ListeningPlayer, type Listening } from "./ListeningPlayer";
 import { openTutorWithQuestion, tutorHistoryKey } from "./tutor-session";
 import "./learning-coach.css";
@@ -23,7 +24,6 @@ type Quiz = { id: string; kind: QuizKind; date: string | null; questions: {
   id: string; topic: string; stem: string; grading?: "choice" | "multiple" | "reference"; options?: string[]; correct?: boolean | null; answer?: string; response?: string; explanation?: string; listening?: Listening;
 }[] };
 type Request = <T>(path: string, studentId: string, init?: RequestInit) => Promise<T>;
-const gradeName: Record<string, string> = { "7": "七年级", "8": "八年级", "9": "九年级", "10": "高一", "11": "高二", "12": "高三" };
 function quizScore(correct: number, total: number, graded = total) {
   return [graded ? `答对 ${correct} / ${graded} 题` : "", total > graded ? `参考要点自评 ${total - graded} 题` : ""].filter(Boolean).join(" · ");
 }
@@ -32,7 +32,7 @@ const formatDate = (s: string) => new Date(s).toLocaleDateString("zh-CN", { mont
 const json = (method: string, data: unknown) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 
 export function CoachProgress({ data }: { data: CoachReport }) {
-  if (!data.recent.length && !data.notebook_attempts && !data.week?.answered) return <p className="coach-muted">完成基础诊断后，这里会记录每次测评的结果。</p>;
+  if (!data.recent.length && !data.by_subject?.length && !data.notebook_attempts && !data.week?.answered) return <p className="coach-muted">完成基础诊断后，这里会记录每次测评的结果。</p>;
   return <div className="coach-progress">
     {data.week && <p>近七天陪跑练习 <b>{data.week.answered} 题次，答对 {data.week.correct} 题次{data.week.reference ? `，另有 ${data.week.reference} 题次对照要点自评` : ""}</b>
       {data.week.previous_answered > 0 && <small>前七天作答 {data.week.previous_answered} 题次</small>}</p>}
@@ -137,7 +137,7 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
   const practiceCourse = selectedCourse || subjects.find(c => c.subject === "数学") || subjects[0];
   const practicePoint = practiceCourse?.topics.includes(practiceTopic) ? practiceTopic : practiceCourse?.topics[0] || "";
   const subject = selectedCourse?.subject || "数学";
-  const subjectLabel = (g: string, b: string) => state?.courses?.find(c => c.id === b)?.subject || ("数学 · " + b);
+  const profileCourseName = (b: string) => state?.courses.find(c => c.id === b)?.subject || (state?.books.includes(b) ? "数学 · " + b : b);
   function changeGrade(next: string) {
     const nextCourse = stageCourses(next).find(c => c.subject === subject);
     setGrade(next);
@@ -153,13 +153,13 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
   return <section id={practiceOnly ? "practice-topics" : "coach"} className="learning-coach" aria-label={practiceOnly ? "按学科与考点练习" : "AI 陪跑"}>
     {!practiceOnly && <div className="coach-intro"><div className="coach-title"><Sparkles size={25} /><h2>AI 陪跑</h2></div>
       {state?.profile && !edit && <button className="coach-profile" disabled={busy} onClick={() => setEdit(true)}>
-        {gradeName[state.profile.grade]} · {subjectLabel(state.profile.grade, state.profile.book)} <ChevronRight size={15} /></button>}</div>}
+        {gradeNames[state.profile.grade]} · {profileCourseName(state.profile.book)} <ChevronRight size={15} /></button>}</div>}
     {error && <div role="alert" className="alert error">{error} {!state && <button onClick={reload}>重试</button>}</div>}
     {!state && !error && <p role="status">正在读取学习进度…</p>}
     {state && practiceOnly && <form className="coach-card" onSubmit={e => { e.preventDefault(); begin("practice", practicePoint); }}>
       <div className="coach-pickers">
         <label>年级<select disabled={busy} value={grade} onChange={e => { resetPractice(); changeGrade(e.target.value); }}>
-          {["初中", "高中"].map(stage => <optgroup key={stage} label={stage}>{state.grades.filter(g => stageOf(g) === stage).map(g => <option key={g} value={g}>{gradeName[g]}</option>)}</optgroup>)}
+          {Object.entries(gradeNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select></label>
         <label>学科<select disabled={busy} value={practiceCourse?.id || ""} onChange={e => { resetPractice(); setBook(e.target.value); }}>
           {subjects.map(c => <option value={c.id} key={c.id}>{c.subject}</option>)}
@@ -175,7 +175,7 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
         <div className="coach-next">
           <h3>{edit ? "选择学习课程" : choosing ? "从一次小测开始" : measured ? (state.weak.length ? "接着练薄弱知识点" : "检验这周的掌握情况") : "做一次基础诊断"}</h3>
           {choosing ? <div className="coach-pickers">
-            <label>年级<select aria-label="年级" disabled={busy} value={grade} onChange={e => changeGrade(e.target.value)}>{state.grades.map(g => <option key={g} value={g}>{gradeName[g]}</option>)}</select></label>
+            <label>年级<select aria-label="年级" disabled={busy} value={grade} onChange={e => changeGrade(e.target.value)}>{Object.entries(gradeNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></label>
             <label>学科<select aria-label="学科" disabled={busy} value={selectedCourse?.id || subjects.find(c => c.subject === "数学")?.id || ""} onChange={e => changeSubject(e.target.value)}>{subjects.map(c => <option key={c.id} value={c.id}>{c.subject}</option>)}</select></label>
             {subject === "数学" && Number(grade) <= 9 && <label>练习范围<select disabled={busy} value={book} onChange={e => setBook(e.target.value)}>{state.books.map(b => <option key={b}>{b}</option>)}<option value={subjects.find(c => c.subject === "数学")?.id}>初中课标综合</option></select></label>}
           </div> : <p>{measured ? (state.weak.join("、") || "复测结果会记入学情报告。") : "从本门课程的练习开始，看看哪里值得多练。"}</p>}

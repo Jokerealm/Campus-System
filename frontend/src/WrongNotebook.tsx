@@ -1,5 +1,5 @@
 import type { CourseProfile } from "./LearningCoach";
-import { subjectNames as subjects, subjectsFor } from "./subjects";
+import { gradeNames, normalizeGrade, subjectLabel, subjectsFor } from "./subjects";
 import React from "react";
 import { Download, ImagePlus } from "lucide-react";
 import { NotebookCoach } from "./NotebookCoach";
@@ -50,7 +50,10 @@ export function WrongNotebook({ studentId, courses, defaultGrade, apiBase, heade
   const [revision, reload] = React.useReducer((i) => i + 1, 0);
   const [selected, select] = React.useState("");
   const [detail, setDetail] = React.useState<Detail | null>(null);
-  const editCourse = detail && courses?.find(c => c.subject === subjects[detail.subject] && c.stage === (Number(detail.grade) >= 10 ? "高中" : "初中"));
+  const detailGrade = normalizeGrade(detail?.grade);
+  const editCourse = detail && detailGrade ? courses?.find(c =>
+    c.subject === subjectLabel(detail.subject) && c.stage === (Number(detailGrade) >= 10 ? "高中" : "初中")
+  ) : undefined;
   const solved = detail?.question.needs_review ? detail.question.solved_classification : undefined;
   const showClassification = React.useCallback((id: string, name: string, kind: string) => {
     setDetail(current => {
@@ -67,7 +70,7 @@ export function WrongNotebook({ studentId, courses, defaultGrade, apiBase, heade
   const [questionType, setQuestionType] = React.useState("");
   const [editing, setEditing] = React.useState(false);
   const [gradeOverride, setGrade] = React.useState<string>();
-  const grade = gradeOverride || defaultGrade || "8";
+  const grade = gradeOverride || normalizeGrade(defaultGrade || "") || "8";
   const [subject, setSubject] = React.useState("math");
   const [file, setFile] = React.useState<File | null>(null);
   const [photo, setPhoto] = React.useState("");
@@ -254,9 +257,9 @@ export function WrongNotebook({ studentId, courses, defaultGrade, apiBase, heade
             onChange={e => { setFile(e.target.files?.[0] || null); setMessage(""); }} />
         </label>
         <div className="notebook-fields"><label>学科<select value={subject} disabled={busy} onChange={e => setSubject(e.target.value)}>
-          {subjectsFor(Number(grade) > 9 ? "高中" : "初中").map(s => <option key={s.code} value={s.code}>{s.name}</option>)}</select></label>
-          <label>年级<select value={grade} disabled={busy} onChange={e => { const g = e.target.value; setGrade(g); if (!subjectsFor(Number(g) > 9 ? "高中" : "初中").some(s => s.code === subject)) setSubject("math"); }}>
-            {Array.from({length: 12}, (_,i) => i+1).map(n => <option key={n} value={n}>{n <= 9 ? n + " 年级" : ["高一","高二","高三"][n-10]}</option>)}</select></label></div>
+          {subjectsFor().map(s => <option key={s.code} value={s.code}>{s.name}</option>)}</select></label>
+          <label>年级<select value={grade} disabled={busy} onChange={e => setGrade(e.target.value)}>
+            {Object.entries(gradeNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></label></div>
         <button className="primary" disabled={!file || busy} onClick={upload}>{busy ? "正在整理…" : "上传并生成 Word"}</button>
       </aside>
       <div className="notebook-list"><h3>错题记录</h3>
@@ -264,7 +267,7 @@ export function WrongNotebook({ studentId, courses, defaultGrade, apiBase, heade
           <input type="search" aria-label="搜索题干或知识点" placeholder="搜索题干或知识点" value={searchText}
             maxLength={160} onChange={event => setSearchText(event.target.value)} />
           <select aria-label="按学科筛选错题" value={filterSubject} onChange={event => {setFilterSubject(event.target.value); setOffset(0);}}>
-            <option value="">全部学科</option>{Object.entries(subjects).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+            <option value="">全部学科</option>{subjectsFor().map(s => <option key={s.code} value={s.code}>{s.name}</option>)}
           </select>
         </div>
         {listError ? <p role="alert">{listError} <button onClick={reload}>重试</button></p> : !rows.length
@@ -272,7 +275,7 @@ export function WrongNotebook({ studentId, courses, defaultGrade, apiBase, heade
           <button key={row.wrong_question_id} className={selected === row.wrong_question_id ? "selected" : ""} aria-pressed={selected === row.wrong_question_id} disabled={busy}
             onClick={() => {select(row.wrong_question_id); setMessage("");}}>
             <strong><MathContent as="span" preview text={row.stem || "错题照片"} /></strong>
-            <small><MathContent as="span" text={[subjects[row.subject], row.topic, new Date(row.created_at).toLocaleDateString("zh-CN")].filter(Boolean).join(" · ")} /></small>
+            <small><MathContent as="span" text={[subjectLabel(row.subject), row.topic, new Date(row.created_at).toLocaleDateString("zh-CN")].filter(Boolean).join(" · ")} /></small>
             <em className={filed(row.status) ? "filed" : "pending"}>{statuses[row.status] || row.status}</em></button>))}
         {total > pageSize && <nav aria-label="错题分页"><button disabled={!offset || loading} onClick={() => setOffset(offset-pageSize)}>上一页</button>
           <span>{offset/pageSize+1} / {Math.ceil(total/pageSize)}</span><button disabled={offset+pageSize>=total || loading} onClick={() => setOffset(offset+pageSize)}>下一页</button></nav>}
@@ -295,7 +298,7 @@ export function WrongNotebook({ studentId, courses, defaultGrade, apiBase, heade
             <label>原题解析<textarea value={referenceAnalysis} rows={3} maxLength={30000} onChange={e=>setReferenceAnalysis(e.target.value)} /></label>
           </details>
           <button className="primary" disabled={busy || !draft.trim()} onClick={save}>{busy ? "正在保存…" : "保存修改"}</button>
-        </div> : <div className="notebook-editor"><small><MathContent as="span" text={[subjects[detail.subject], solved?.topic || detail.topic,
+        </div> : <div className="notebook-editor"><small><MathContent as="span" text={[subjectLabel(detail.subject), solved?.topic || detail.topic,
           solved?.question_type || detail.question.question_type, detail.question.error_type].filter(Boolean).join(" · ")} /></small>
           {detail.question.photo_parts && detail.question.photo_parts > 1 ? <small>原图第 {detail.question.photo_part} 道，共 {detail.question.photo_parts} 道</small> : null}
           {detail.question.review_note && <p>{detail.question.review_note}</p>}

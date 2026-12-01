@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.curriculum_data import load_catalog
 from app.notebook_docx import clean, setup_print_document
 from app.persistence import P2SQLiteStore
+from campus_p3.backend.core.subjects import subject_name
 
 
 class PaperItem(BaseModel):
@@ -78,12 +79,13 @@ def assemble(store: P2SQLiteStore, tenant: str, teacher: str, draft: PaperInput)
 
 def export_word(paper: dict, *, answers: bool) -> bytes:
     doc = Document()
-    setup_print_document(doc, f"{paper['stage']}{paper['subject']} · {'教师卷' if answers else '学生卷'}")
+    subject = subject_name(paper["subject"])
+    setup_print_document(doc, f"{paper['stage']}{subject} · {'教师卷' if answers else '学生卷'}")
     title = paper["title"]
     doc.core_properties.title = title
     doc.add_paragraph(title, style="Title").alignment = WD_ALIGN_PARAGRAPH.CENTER
     meta = doc.add_paragraph(
-        f"{paper['stage']}{paper['subject']}    共 {paper['question_count']} 题    满分 {paper['total_points']:g} 分"
+        f"{paper['stage']}{subject}    共 {paper['question_count']} 题    满分 {paper['total_points']:g} 分"
     )
     meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
     doc.add_paragraph("班级 __________________    姓名 __________________    得分 __________")

@@ -5,12 +5,14 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
+from campus_p3.backend.core.subjects import SUBJECT_NAMES, normalize_subject
+
 _DATA = Path(__file__).parent
 
 
-@lru_cache(maxsize=1)
-def load_catalog() -> dict:
-    """Read the bundled, offline catalogue. Callers must treat it as read-only."""
+@lru_cache(maxsize=2)
+def load_catalog(*, include_archived: bool = False) -> dict:
+    """Read active courses, optionally including retired courses for historical lookup."""
     sources = json.loads((_DATA / "sources.json").read_text(encoding="utf-8"))
     source_ids = {item["id"] for item in sources}
     courses = []
@@ -27,6 +29,11 @@ def load_catalog() -> dict:
                 raise ValueError(f"Duplicate course or missing source: {course_id}")
             seen.add(course_id)
             items = course.pop("questions") + extras.pop(course_id, [])
+            subject = normalize_subject(course["subject"])
+            if subject not in SUBJECT_NAMES and not include_archived:
+                continue
+            if subject in SUBJECT_NAMES:
+                course["subject"] = SUBJECT_NAMES[subject]
             if not items:
                 raise ValueError(f"Empty course: {course_id}")
             for item in items:
@@ -49,4 +56,7 @@ def load_catalog() -> dict:
             courses.append(course)
     if extras:
         raise ValueError(f"Unknown courses in extra questions: {sorted(extras)}")
-    return {"sources": sources, "courses": courses, "questions": questions}
+    order = {name: i for i, name in enumerate(SUBJECT_NAMES.values())}
+    courses.sort(key=lambda c: (c["stage"] != "初中", order.get(c["subject"], len(order))))
+    used_sources = {sid for c in courses for sid in c["source_ids"]}
+    return {"sources": [s for s in sources if s["id"] in used_sources], "courses": courses, "questions": questions}

@@ -3,7 +3,7 @@ from hashlib import sha256
 from html import escape
 
 from campus_p2.contracts.p2 import PracticeRecommendationGroup, QuestionRecommendation
-from campus_p3.backend.core.subjects import SUBJECT_NAMES
+from campus_p3.backend.core.subjects import subject_name
 
 
 def topic_code(course_id: str, topic: str) -> str:
@@ -24,7 +24,7 @@ def _html(text: str) -> str:
 
 def curriculum_groups(analysis, catalog: dict) -> list[PracticeRecommendationGroup]:
     stage = stage_for_grade(analysis.grade)
-    subject = SUBJECT_NAMES.get(analysis.subject, analysis.subject)
+    subject = subject_name(analysis.subject)
     courses = [c for c in catalog["courses"] if c["subject"] == subject and (not stage or c["stage"] == stage)]
     groups = []
     for diagnostic in analysis.knowledge_diagnostics:

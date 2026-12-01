@@ -67,6 +67,11 @@ def check(db_path):
         with patch.object(main, "STORE", P2SQLiteStore(db_path)):
             overview = client.get(bank).json()["data"]
             assert overview["courses"] and overview["sources"] and overview["questions"] == []
+            expected = ["语文", "数学", "英语", "历史", "政治", "物理", "化学", "生物", "地理"]
+            for stage in ("初中", "高中"):
+                assert [c["subject"] for c in overview["courses"] if c["stage"] == stage] == expected
+            assert len(overview["courses"]) == 18
+            assert client.get(bank, params={"course_id": "senior-french"}).status_code == 404
             course = next(c for c in overview["courses"] if c["stage"] == "初中" and c["subject"] == "数学")
             rows = client.get(bank, params={"course_id": course["id"]}).json()["data"]["questions"]
             assert len(rows) >= 2 and all(q["course_id"] == course["id"] for q in rows)

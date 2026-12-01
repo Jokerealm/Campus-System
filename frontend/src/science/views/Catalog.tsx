@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ArrowRight, Atom, FlaskConical, GraduationCap } from 'lucide-react';
 import type { SimDef, Subject } from '../lib/types';
-import { SIMS, stats } from '../registry';
+import { normalizeChapterGrade, SIMS, stats } from '../registry';
 import { ThumbCanvas } from '../shell/ThumbCanvas';
 
 interface Props {
@@ -18,7 +18,7 @@ export function Catalog({ theme, subject, grade, query, onOpen, onSubject, onGra
   const s = stats();
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeChapterGrade(query.trim().toLowerCase());
     return SIMS.filter((sim) => {
       if (sim.subject !== subject) return false;
       if (grade !== 'all' && sim.grade !== grade) return false;
@@ -56,7 +56,7 @@ export function Catalog({ theme, subject, grade, query, onOpen, onSubject, onGra
           <span className="muted mx-1 h-4 w-px bg-[var(--border)]" />
           {(
             [
-              ['all', '全部年级'],
+              ['all', '全部学段'],
               ['junior', '初中'],
               ['senior', '高中'],
             ] as const

@@ -30,6 +30,7 @@ from core.exceptions import (
 )
 from core.permissions import IsStudent
 from core.responses import api_response
+from core.subjects import normalize_grade, normalize_subject
 from resources.models import KnowledgePoint, QuestionBankItem
 from resources.services import get_knowledge_points_by_public_ids
 
@@ -59,6 +60,11 @@ from .services import (
 
 
 WRONG_QUESTION_FILE_TOKEN_SALT = "students.wrong-question-file.v1"
+
+
+def _stored_subject_codes(value):
+    code = normalize_subject(value)
+    return ("politics", "morality") if code == "politics" else (code,)
 
 
 def _html_preview(value, limit=120):
@@ -157,7 +163,7 @@ class WrongQuestionUploadView(StudentAPIView):
         subject = request.query_params.get("subject", "").strip()
         term = request.query_params.get("q", "").strip()
         if subject:
-            questions = questions.filter(subject=subject)
+            questions = questions.filter(subject__in=_stored_subject_codes(subject))
         if term:
             questions = questions.filter(
                 Q(question__stem_text__icontains=term) | Q(question__stem_html__icontains=term)
@@ -228,6 +234,7 @@ class WrongQuestionUploadView(StudentAPIView):
             self._validate_idempotency_replay(
                 wrong_question,
                 idempotency_fingerprint,
+                payload, file_digest,
             )
 
         created = False
@@ -263,6 +270,7 @@ class WrongQuestionUploadView(StudentAPIView):
                 self._validate_idempotency_replay(
                     wrong_question,
                     idempotency_fingerprint,
+                    payload, file_digest,
                 )
             else:
                 wrong_question = candidate
@@ -316,12 +324,17 @@ class WrongQuestionUploadView(StudentAPIView):
         return hashlib.sha256(encoded).hexdigest()
 
     @staticmethod
-    def _validate_idempotency_replay(wrong_question, fingerprint):
+    def _validate_idempotency_replay(wrong_question, fingerprint, payload, file_digest):
         if (
             wrong_question is not None
             and wrong_question.idempotency_fingerprint
             and wrong_question.idempotency_fingerprint != fingerprint
         ):
+            # Previous clients recorded the junior politics subject as "morality".
+            if normalize_subject(wrong_question.subject) == payload["subject"] and normalize_grade(wrong_question.grade) == payload["grade"]:
+                old_payload = {**payload, "subject": wrong_question.subject, "grade": wrong_question.grade}
+                if wrong_question.idempotency_fingerprint == WrongQuestionUploadView._upload_fingerprint(payload=old_payload, file_digest=file_digest):
+                    return
             raise ConflictError(
                 "Idempotency-Key has already been used with a different upload"
             )
@@ -470,7 +483,7 @@ class WrongQuestionDetailView(StudentAPIView):
         detail["knowledge_candidates"] = [
             item for item in candidates
             if (point := known.get(item.get("knowledge_point_id"))) and point.enabled
-            and point.subject == wrong_question.subject
+            and normalize_subject(point.subject) == normalize_subject(wrong_question.subject)
             and (not point.grade_range or str(wrong_question.grade) in map(str, point.grade_range))
         ]
         return api_response(request, data=detail)
@@ -608,7 +621,7 @@ def _save_photo_topic(row, candidates):
     )
     for candidate in candidates:
         point = points.get(candidate.get("knowledge_point_id")) if isinstance(candidate, dict) else None
-        if point and point.enabled and point.subject == row.subject and (
+        if point and point.enabled and normalize_subject(point.subject) == normalize_subject(row.subject) and (
             not point.grade_range or str(row.grade) in map(str, point.grade_range)
         ):
             row.confirmed_knowledge_points.set([point])
@@ -695,7 +708,7 @@ class WrongQuestionConfirmView(StudentAPIView):
                 point_ids = []
             if payload.get("topic"):
                 points = KnowledgePoint.objects.filter(
-                    name=payload["topic"], subject=wrong_question.subject,
+                    name=payload["topic"], subject__in=_stored_subject_codes(wrong_question.subject),
                     version=wrong_question.knowledge_point_version, enabled=True,
                 )
                 matches = [point.knowledge_point_id for point in points if
@@ -714,7 +727,7 @@ class WrongQuestionConfirmView(StudentAPIView):
             incompatible_ids = [
                 item_id
                 for item_id, item in knowledge_point_map.items()
-                if item.subject != wrong_question.subject
+                if normalize_subject(item.subject) != normalize_subject(wrong_question.subject)
                 or (
                     item.grade_range
                     and str(wrong_question.grade)

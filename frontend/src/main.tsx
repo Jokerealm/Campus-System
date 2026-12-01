@@ -1,4 +1,4 @@
-import { subjectsFor } from "./subjects";
+import { gradeNames, subjectsFor } from "./subjects";
 import React from "react";
 import { MathContent } from "./MathContent";
 import { MathMarkdown } from "./MathMarkdown";
@@ -27,7 +27,6 @@ const CLIENT_CONTEXT = {
 
 type Severity = "critical" | "weak" | "watch" | "stable";
 type QuestionFilter = Severity | "priority" | "all";
-type Stage = "senior_high" | "junior_high";
 type TeacherNavSection = "teacher-tools" | "workspace" | "review" | "questions" | "knowledge" | "practice" | "report";
 
 type CalibrationNavState = {
@@ -1378,10 +1377,8 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   });
   const [className, setClassName] = React.useState("");
-  const [stage, setStage] = React.useState<Stage>("senior_high");
-  const [subjectChoice, setSubject] = React.useState("math");
-  const examSubjects = subjectsFor(stage === "junior_high" ? "初中" : "高中");
-  const examSubject = examSubjects.some(s => s.code === subjectChoice) ? subjectChoice : "math";
+  const [examGrade, setExamGrade] = React.useState("10");
+  const [examSubject, setSubject] = React.useState("math");
   const [questionFilter, setQuestionFilter] = React.useState<QuestionFilter>("priority");
   const [selectedQuestionNo, setSelectedQuestionNo] = React.useState("");
   const [questionDraft, setQuestionDraft] = React.useState<QuestionDraft | null>(null);
@@ -1996,7 +1993,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
         body: JSON.stringify({
           name: examName,
           subject: examSubject,
-          grade: stage === "junior_high" ? "junior_high" : "senior_high",
+          grade: examGrade,
           class_ids: classLabel ? [classLabel] : [],
           exam_date: examDate,
           teacher_id: CLIENT_CONTEXT.teacherId,
@@ -2485,26 +2482,13 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                 <span>考试日期</span>
                 <input type="date" required value={examDate} onChange={event => setExamDate(event.target.value)} />
               </label>
-              <label><span>学科</span><select value={examSubject} onChange={e => setSubject(e.target.value)}>{examSubjects.map(s => <option key={s.code} value={s.code}>{s.name}</option>)}</select></label>
-              <div className="stage-field">
-                <span>学段</span>
-                <div className="mini-segmented" role="group" aria-label="学段">
-                  <button
-                    type="button"
-                    className={stage === "senior_high" ? "active" : ""}
-                    onClick={() => setStage("senior_high")}
-                  >
-                    高中
-                  </button>
-                  <button
-                    type="button"
-                    className={stage === "junior_high" ? "active" : ""}
-                    onClick={() => setStage("junior_high")}
-                  >
-                    初中
-                  </button>
-                </div>
-              </div>
+              <label><span>学科</span><select aria-label="考试学科" value={examSubject} onChange={e => setSubject(e.target.value)}>{subjectsFor().map(s => <option key={s.code} value={s.code}>{s.name}</option>)}</select></label>
+              <label>
+                <span>年级</span>
+                <select aria-label="考试年级" value={examGrade} onChange={e => setExamGrade(e.target.value)}>
+                  {Object.entries(gradeNames).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                </select>
+              </label>
             </div>
 
             <div className="actions">

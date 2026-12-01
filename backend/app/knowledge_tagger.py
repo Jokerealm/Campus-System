@@ -10,7 +10,7 @@ from typing import Any
 import httpx
 from campus_p2.p2_teacher.curriculum_practice import stage_for_grade, topic_code
 
-from campus_p3.backend.core.subjects import SUBJECT_NAMES
+from campus_p3.backend.core.subjects import subject_name
 
 from campus_p2.p2_teacher.analyzer import FALLBACK_KNOWLEDGE_RULES
 
@@ -169,7 +169,7 @@ def _load_knowledge_catalog(
         stage = stage_for_grade(grade)
         items = {}
         for course in load_catalog()["courses"]:
-            if course["subject"] != SUBJECT_NAMES.get(subject, subject) or (stage and course["stage"] != stage):
+            if course["subject"] != subject_name(subject) or (stage and course["stage"] != stage):
                 continue
             for topic in course["topics"]:
                 code = topic_code(course["id"], topic)

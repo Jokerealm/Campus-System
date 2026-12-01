@@ -1,4 +1,5 @@
 import type { SimDef } from './lib/types';
+import { gradeLabel } from '../subjects';
 
 
 import { dispersion } from './modules/physics/junior/dispersion';
@@ -44,6 +45,10 @@ import { titration } from './modules/chemistry/senior/titration';
 import { moleculeSdf } from './modules/chemistry/senior/molecule-sdf';
 import { electronShell } from './modules/chemistry/senior/electron-shell';
 
+export function normalizeChapterGrade(text: string) {
+  return text.replace(/[七八九]年级/g, year => gradeLabel(year));
+}
+
 export const SIMS: SimDef[] = [
   dispersion,
   refraction,
@@ -87,7 +92,7 @@ export const SIMS: SimDef[] = [
   titration,
   moleculeSdf,
   electronShell,
-];
+].map(sim => ({ ...sim, chapter: normalizeChapterGrade(sim.chapter) }));
 
 const gradeOrder: Record<string, number> = { junior: 0, senior: 1 };
 

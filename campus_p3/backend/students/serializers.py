@@ -3,7 +3,7 @@ from pathlib import Path
 from django.conf import settings
 from rest_framework import serializers
 
-from core.subjects import SUBJECT_NAMES
+from core.subjects import SUBJECT_NAMES, normalize_grade, normalize_subject
 from core.exceptions import FileTooLargeError, UnsupportedFileTypeError
 
 
@@ -25,9 +25,21 @@ IMAGE_EXTENSIONS = {
 
 class WrongQuestionUploadSerializer(serializers.Serializer):
     student_id = serializers.CharField(allow_blank=False, max_length=64)
-    subject = serializers.ChoiceField(choices=tuple(SUBJECT_NAMES))
+    subject = serializers.CharField(max_length=32)
     grade = serializers.CharField(allow_blank=False, max_length=16)
     image = serializers.FileField(allow_empty_file=False)
+
+    def validate_subject(self, value):
+        code = normalize_subject(value)
+        if code not in SUBJECT_NAMES:
+            raise serializers.ValidationError("请选择支持的学科。")
+        return code
+
+    def validate_grade(self, value):
+        code = normalize_grade(value)
+        if not code:
+            raise serializers.ValidationError("请选择初一至高三的年级。")
+        return code
 
     def validate_image(self, uploaded_file):
         max_size = getattr(settings, "WRONG_QUESTION_MAX_FILE_SIZE", 10 * 1024 * 1024)

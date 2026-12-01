@@ -14,7 +14,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from campus_p3.backend.core.subjects import SUBJECT_NAMES
+from campus_p3.backend.core.subjects import grade_name, subject_name
 
 DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
@@ -129,7 +129,7 @@ def write_notebook(student_id, entries, read_photo, read_coach, variant_image):
     subject = None
     original_numbers = {}
     for number, entry in enumerate(entries, 1):
-        name = SUBJECT_NAMES.get(entry["subject"], entry["subject"])
+        name = subject_name(entry["subject"])
         if name != subject:
             document.add_heading(clean(name), level=1)
             subject = name
@@ -139,7 +139,7 @@ def write_notebook(student_id, entries, read_photo, read_coach, variant_image):
         topic = clean(solved.get("topic") or entry.get("topic") or q.get("topic"))
         document.add_heading(f"第 {number} 题" + (f"    {topic}" if topic else ""), level=2)
         part = f"原图第 {q.get('photo_part')} 道，共 {q['photo_parts']} 道" if q.get("photo_parts", 1) > 1 else ""
-        info = [f"{clean(entry.get('grade'))} 年级", clean(entry.get("created_at"))[:10],
+        info = [grade_name(entry.get("grade")), clean(entry.get("created_at"))[:10],
                 clean(solved.get("question_type") or q.get("question_type")), clean(q.get("error_type")), part]
         metadata = document.add_paragraph("    ·    ".join(value for value in info if value))
         metadata.paragraph_format.keep_with_next = True

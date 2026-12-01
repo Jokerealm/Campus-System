@@ -18,7 +18,7 @@ PAPERS = Path(__file__).resolve().parents[2] / "campus_p1/web_app/backend/papers
 ASSET_PREFIX = "/api/assets/campus_p1/web_app/backend/papers/"
 from app.curriculum_data import load_catalog
 from campus_p2.p2_teacher.curriculum_practice import stage_for_grade
-from campus_p3.backend.core.subjects import SUBJECT_NAMES
+from campus_p3.backend.core.subjects import subject_name
 
 
 @lru_cache(maxsize=1)
@@ -271,7 +271,7 @@ def matched_bank(topic, kind, original, seen, seed, require_diagram):
 def matched_course(ctx, topic, kind, seen, seed):
     catalog = load_catalog()
     stage = stage_for_grade(ctx["grade"])
-    courses = {c["id"] for c in catalog["courses"] if c["subject"] == SUBJECT_NAMES.get(ctx["subject"])
+    courses = {c["id"] for c in catalog["courses"] if c["subject"] == subject_name(ctx["subject"])
                and c["stage"] == stage}
     candidates = []
     for q in catalog["questions"]:

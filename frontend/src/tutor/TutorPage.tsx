@@ -1,4 +1,5 @@
 import { MathMarkdown } from "../MathMarkdown";
+import { subjectLabel, subjectsFor } from "../subjects";
 import { MathContent } from "../MathContent";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -82,7 +83,9 @@ function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { histor
       .catch(() => {});
     return () => controller.abort();
   }, []);
-  const suggested = sampleSubject ? examples.filter(q => q.subject === sampleSubject).map(q => ({
+  const exampleSubjects = new Set(examples.map(q => subjectLabel(q.subject)));
+  const visibleSubjects = subjectsFor().filter(s => exampleSubjects.has(s.name));
+  const suggested = sampleSubject ? examples.filter(q => subjectLabel(q.subject) === sampleSubject).map(q => ({
     label: q.stage + " · " + q.label, text: q.text,
   })) : SAMPLES;
   const [text, setText] = useState(seedText ?? (seedSim ? `${seedSim.title}：${seedSim.blurb}` : ''));
@@ -456,8 +459,8 @@ function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { histor
             </div>
 
             <div className="mt-3 border-t pt-2 hairline">
-              <div className="tutor-suggestions-head"><span>猜你想问</span>{examples.length > 0 && <select className="field" aria-label="答疑示例学科" value={sampleSubject} onChange={e => setSampleSubject(e.target.value)}>
-                <option value="">推荐示例</option>{Array.from(new Set(examples.map(x => x.subject))).map(s => <option key={s}>{s}</option>)}</select>}</div>
+              <div className="tutor-suggestions-head"><span>猜你想问</span>{visibleSubjects.length > 0 && <select className="field" aria-label="答疑示例学科" value={sampleSubject} onChange={e => setSampleSubject(e.target.value)}>
+                <option value="">推荐示例</option>{visibleSubjects.map(s => <option key={s.code}>{s.name}</option>)}</select>}</div>
               <div className="flex flex-wrap gap-1.5">
                 {suggested.map((s) => (
                   <button

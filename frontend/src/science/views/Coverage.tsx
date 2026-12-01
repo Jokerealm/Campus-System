@@ -153,7 +153,7 @@ export function Coverage({ onOpen, onClose }: { onOpen: (sim: SimDef) => void; o
             <span>
               说明：本平台的 32 个交互实验按"覆盖主干、可深挖"取舍，不是把 176 个实验逐个复刻。未覆盖章节已在
               <code className="mx-1">docs/教材覆盖对照.md</code>
-              中列出补齐顺序；化学 10 个模块为新增（7 个参考仓库均无化学仿真），对应人教版九年级 + 选择性必修。
+              中列出补齐顺序；化学 10 个模块为新增（7 个参考仓库均无化学仿真），对应人教版初三及高中选择性必修内容。
             </span>
           </div>
         </div>

@@ -12,6 +12,7 @@ from decimal import Decimal, InvalidOperation
 from uuid import uuid4
 
 from app.curriculum_data import load_catalog
+from campus_p3.backend.core.subjects import GRADE_NAMES, normalize_grade
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
@@ -104,16 +105,28 @@ def _db(path):
 
 def _profile(db, tenant, student):
     row = db.execute("SELECT grade, book FROM coach_profiles WHERE tenant=? AND student=?", (tenant, student)).fetchone()
-    return dict(row) if row else None
+    if not row:
+        return None
+    grade, book = normalize_grade(row["grade"]), row["book"]
+    if not _supported_profile(grade, book):
+        return None
+    return {"grade": grade, "book": book}
+
+
+def _supported_profile(grade, book):
+    if grade in TOPICS.get(book, {}):
+        return True
+    course = course_for(book)
+    return bool(grade and course and course["stage"] == stage_for(grade))
 
 
 def set_profile(path, tenant, student, payload):
-    course = course_for(payload.book)
-    if payload.grade not in TOPICS.get(payload.book, {}) and (not course or course["stage"] != stage_for(payload.grade)):
+    grade = normalize_grade(payload.grade)
+    if not _supported_profile(grade, payload.book):
         raise HTTPException(422, "请选择该年级可用的课程")
     with closing(_db(path)) as db, db:
         db.execute("INSERT INTO coach_profiles VALUES (?,?,?,?) ON CONFLICT(tenant,student) DO UPDATE SET grade=excluded.grade,book=excluded.book",
-                   (tenant, student, payload.grade, payload.book))
+                   (tenant, student, grade, payload.book))
 
 
 def _make_question(topic, rng):
@@ -248,10 +261,10 @@ def report(path, tenant, student):
     relevant = [r for r in rows if profile and r["grade"] == profile["grade"] and r["book"] == profile["book"]]
     recent, latest, history = [], {}, []
     by_subject = {}
-    courses = {c["id"]: c for c in load_catalog()["courses"]}
+    courses = {c["id"]: c for c in load_catalog(include_archived=True)["courses"]}
     for row in rows:
         quiz = _public_quiz(row)
-        subject = courses.get(row["book"], {}).get("subject", "数学")
+        subject = "数学" if row["book"] in TOPICS else courses.get(row["book"], {}).get("subject", row["book"])
         counts = by_subject.setdefault(subject, {"subject": subject, "total": 0, "graded": 0, "correct": 0})
         for q in quiz["questions"]:
             counts["total"] += 1
@@ -280,7 +293,7 @@ def report(path, tenant, student):
     else:
         lessons = [{"topic": t, "method": LESSONS[t][0], "example": LESSONS[t][1]}
                    for t in TOPICS[profile["book"]][profile["grade"]]] if profile else []
-    state = {"profile": profile, "books": list(TOPICS), "grades": [str(i) for i in range(7, 13)],
+    state = {"profile": profile, "books": list(TOPICS), "grades": list(GRADE_NAMES),
              "courses": [{k: c[k] for k in ("id", "subject", "stage", "topics", "question_types")} for c in catalog["courses"]], "recent": recent, "next_review": due,
              "weak": [topic for topic, correct in latest.items() if not correct],
              "lessons": lessons, "by_subject": list(by_subject.values())}

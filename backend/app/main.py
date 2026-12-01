@@ -31,6 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from campus_p3.backend.core.subjects import SUBJECT_NAMES, normalize_grade, normalize_subject
 from campus_p2.contracts.p2 import KnowledgeDiagnostic, P2ExamAnalysis, P3SearchRequest, QuestionAnalysis
 from campus_p2.p1_input.word_cutter import cut_docx_to_paper
 from campus_p2.p2_teacher.analyzer import analyze_exam
@@ -1161,6 +1162,10 @@ def upload_student_wrong_question(
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
     resolved_student_id = _student_workspace_id(actor, student_id)
+    subject = _supported_subject(subject)
+    grade = normalize_grade(grade)
+    if not grade:
+        raise HTTPException(422, detail={"message": "请选择初一至高三的年级。"})
     file_bytes = image.file.read(10 * 1024 * 1024 + 1)
     if len(file_bytes) > 10 * 1024 * 1024:
         raise HTTPException(status_code=413, detail={"message": "照片须小于或等于 10 MB"})
@@ -1176,8 +1181,8 @@ def upload_student_wrong_question(
             tenant_id=actor.tenant_id,
             data={
                 "student_id": resolved_student_id,
-                "subject": subject or "math",
-                "grade": grade or "8",
+                "subject": subject,
+                "grade": grade,
             },
             file_field="image",
             file_name=image.filename or "wrong-question.png",
@@ -1434,11 +1439,24 @@ def submit_student_practice_answer(
         raise HTTPException(503, detail={"message": "暂时无法确认作答是否已保存，请保留答案并重试。"}) from exc
 
 
+def _supported_subject(value: str) -> str:
+    code = normalize_subject(value)
+    if code not in SUBJECT_NAMES:
+        raise HTTPException(422, detail={"message": "请选择九个教学科目中的一科。"})
+    return code
+
+
 @app.post("/exams")
 def create_exam(payload: CreateExamRequest, actor: ActorContext = Depends(actor_context)) -> dict:
     _require_teacher_workspace(actor, "创建考试")
     exam_id = f"exam_{uuid4().hex[:8]}"
     exam_payload = payload.model_dump()
+    exam_payload["subject"] = _supported_subject(payload.subject)
+    # Older clients can specify the stage alone when registering an exam.
+    if payload.grade and payload.grade not in {"junior_high", "senior_high", "初中", "高中"}:
+        exam_payload["grade"] = normalize_grade(payload.grade)
+        if not exam_payload["grade"]:
+            raise HTTPException(422, detail={"message": "请选择初一至高三的年级。"})
     exam_payload["teacher_id"] = payload.teacher_id or actor.actor_id
     exam_payload["tenant_id"] = actor.tenant_id
     EXAMS[exam_id] = {
@@ -2878,7 +2896,7 @@ def _configured_max_upload_bytes(env_name: str, default: int) -> int:
 
 def _normalize_stage(stage: str) -> str:
     normalized = (stage or "").strip().lower()
-    if normalized in {"junior_high", "junior", "middle", "初中", "初三"}:
+    if normalize_grade(normalized) in {"7", "8", "9"} or normalized in {"junior_high", "junior", "middle", "初中"}:
         return "junior_high"
     return "senior_high"
 
@@ -2890,6 +2908,9 @@ def _default_grade(stage: str) -> str:
 def _stage_from_exam_payload(payload: dict) -> str:
     grade = str(payload.get("grade") or "")
     subject_stage = str(payload.get("stage") or "")
+    grade_code = normalize_grade(grade)
+    if grade_code:
+        return _normalize_stage(grade_code)
     text = f"{grade} {subject_stage}".lower()
     if "junior" in text or "middle" in text or "初" in text or "中考" in text:
         return "junior_high"
