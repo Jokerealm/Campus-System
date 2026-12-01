@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     ExplanationNextView,
+    NotebookEntriesView,
     PersonalReportView,
     PracticeAnswerHistoryView,
     PracticeAnswerView,
@@ -16,6 +17,7 @@ from .views import (
 
 
 urlpatterns = [
+    path("notebook/entries", NotebookEntriesView.as_view(), name="student-notebook-entries"),
     path("wrong-questions/<str:wrong_question_id>/photo", WrongQuestionPhotoView.as_view(), name="wrong-question-photo"),
     path(
         "wrong-question-files/<str:token>",

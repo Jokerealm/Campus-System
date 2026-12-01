@@ -20,6 +20,9 @@ import { ask, fileToImage, health, type AskImage, type Effort, type TutorHealth 
 import { inferSpec, requestDemoSpec } from '../ai/demoSpec';
 import type { DemoSpec } from '../demo/types';
 import { DemoStage } from './DemoStage';
+import { LESSON_VIDEOS, matchLessonVideo } from '../../lesson-videos/catalogue';
+import { RelatedLessonVideo } from '../../lesson-videos/LessonVideo';
+import { takeTutorQuestion, tutorHistoryKey } from '../../tutor-session';
 
 interface Props {
   theme: 'light' | 'dark';
@@ -35,11 +38,12 @@ interface HistoryItem {
   images: number;
   answer: string;
   engine: 'llm' | 'local';
+  followUp?: string;
 }
 
-const HISTORY_KEY = 'csl.tutor.history.v1';
-
 const SAMPLES: { label: string; text: string }[] = [
+  ...LESSON_VIDEOS.map(lesson => ({ label: lesson.title, text: lesson.problem })),
+  { label: '英语 · 现在完成时', text: '在 I have lived here since 2020. 中，为什么用现在完成时？怎样区分 since 和 for？' },
   {
     label: '双轨弹簧 · 三问综合',
     text:
@@ -50,17 +54,30 @@ const SAMPLES: { label: string; text: string }[] = [
       '(2) 若发生碰撞后小球 D 不再与 A 碰撞，求每根弹簧所具有的最大弹性势能；\n' +
       '(3) 要使弹簧第一次恢复原长时，小球 D 与 A 恰好再次发生碰撞，求 m/M 的值。',
   },
-  { label: '平抛 + 能量', text: '质量 m=0.5 kg 的小球以 v0=10 m/s 水平抛出，抛出点高 h=20 m，求落地时间、水平射程与落地速度（g=10 m/s²）。' },
   { label: '电磁感应双杆', text: '两平行导轨间距 L=0.5 m，处在 B=0.4 T 的匀强磁场中，导体棒质量 m=0.2 kg、电阻 R=0.5 Ω，以 v0=4 m/s 初速滑行，求它停下来前通过的位移与产生的焦耳热。' },
   { label: '化学 · 溶液与滴定', text: '取 20.00 mL 未知浓度的盐酸，用 0.1000 mol/L NaOH 滴定，终点消耗 18.60 mL，求盐酸的物质的量浓度与 pH=7 时的溶液组成。' },
 ];
 
-export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
+export function TutorPage(props: Props) {
+  const [historyKey, setHistoryKey] = useState(tutorHistoryKey);
+  useEffect(() => {
+    const update = () => setHistoryKey(tutorHistoryKey());
+    window.addEventListener('storage', update);
+    return () => window.removeEventListener('storage', update);
+  }, []);
+  return <TutorSession key={historyKey ?? 'guest'} {...props} historyKey={historyKey} />;
+}
+
+function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props & { historyKey: string | null }) {
   const [text, setText] = useState(seedText ?? (seedSim ? `${seedSim.title}：${seedSim.blurb}` : ''));
   const [images, setImages] = useState<AskImage[]>([]);
   const [model, setModel] = useState('deepseek-flash');
   const [effort, setEffort] = useState<Effort>('high');
   const [answer, setAnswer] = useState('');
+  const [answeredQuestion, setAnsweredQuestion] = useState('');
+  const [answeredImages, setAnsweredImages] = useState<AskImage[]>([]);
+  const [answerImageCount, setAnswerImageCount] = useState(0);
+  const [followUpText, setFollowUpText] = useState('');
   const [reasoning, setReasoning] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -85,12 +102,16 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
       if (info?.model) setModel(info.model);
     });
     try {
-      const raw = localStorage.getItem(HISTORY_KEY);
-      if (raw) setHistory(JSON.parse(raw));
+      const raw = historyKey && localStorage.getItem(historyKey);
+      if (raw) {
+        const entries = JSON.parse(raw);
+        if (Array.isArray(entries)) setHistory(entries.filter(entry => entry && typeof entry.text === 'string' && typeof entry.answer === 'string').slice(0, 12));
+      }
     } catch {
       /* noop */
     }
-  }, []);
+    return () => ctrlRef.current?.abort();
+  }, [historyKey]);
 
   useEffect(() => {
     if (!seedText && !seedSim) return;
@@ -129,7 +150,7 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
 
   const generateDemo = useCallback(
     async (answerText: string, question = text, local = false) => {
-      if (!answerText.trim()) return;
+      if (!answerText.trim() || inferSpec(question || answerText).template === 'generic') return;
       setDemoLoading(true);
       setDemoErr('');
       try {
@@ -150,8 +171,14 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
     [text, model, effort],
   );
 
-  const start = async () => {
-    if (busy || (!text.trim() && images.length === 0)) return;
+  const start = async (question = text, attached = images, followUp = '') => {
+    if (busy || (!question.trim() && attached.length === 0)) return;
+    setText(question);
+    setImages(attached);
+    setAnsweredQuestion(question);
+    setAnsweredImages(attached);
+    setAnswerImageCount(attached.length);
+    setFollowUpText(followUp);
     setBusy(true);
     setErr('');
     setAnswer('');
@@ -181,8 +208,8 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
     try {
       const res = await ask(
         {
-          text,
-          images,
+          text: followUp ? `原题：${question}\n追问：${followUp}` : question,
+          images: attached,
           model,
           effort,
           signal: ctrl.signal,
@@ -192,7 +219,15 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
         catalog,
       );
       window.clearInterval(timer);
-      setAnswer(res.content);
+      if (ctrl.signal.aborted) return;
+      const video = attached.length ? null : matchLessonVideo(question);
+      let content = res.content;
+      if (res.engine === 'local' && video?.exact) {
+        const steps = video.lesson.steps;
+        content = followUp === '先提示第一步' ? steps[0] : followUp === '怎样检验结果？' ? steps[steps.length - 1] :
+          steps.map((step, index) => `${index + 1}. ${step}`).join('\n\n');
+      }
+      setAnswer(content);
       setReasoning(res.reasoning);
       setEngine(res.engine);
       setUsedModel(res.model ?? '');
@@ -200,16 +235,19 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
       const item: HistoryItem = {
         id: String(Date.now()),
         time: Date.now(),
-        text: text.slice(0, 400),
-        images: images.length,
-        answer: res.content.slice(0, 20000),
+        text: question.slice(0, 400),
+        images: attached.length,
+        answer: content.slice(0, 20000),
+        followUp,
         engine: res.engine,
       };
       const next = [item, ...history].slice(0, 12);
       setHistory(next);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+      if (historyKey) {
+        try { localStorage.setItem(historyKey, JSON.stringify(next)); } catch { /* Keep this session available when storage is full. */ }
+      }
       requestAnimationFrame(() => answerRef.current?.scrollTo({ top: 0 }));
-      void generateDemo(res.content, text, res.engine === 'local');
+      if (!video) void generateDemo(content, question, res.engine === 'local');
     } catch (e: any) {
       window.clearInterval(timer);
       if (e?.name !== 'AbortError') setErr(String(e?.message || e));
@@ -222,8 +260,16 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
 
   const stop = () => {
     ctrlRef.current?.abort();
-    setBusy(false);
   };
+
+  useEffect(() => {
+    // Consume only after mount settles so React's development setup/cleanup cycle cannot submit twice.
+    const timer = window.setTimeout(() => {
+      const question = takeTutorQuestion(historyKey);
+      if (question) void start(question, []);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [historyKey]);
 
   const copy = async () => {
     try {
@@ -236,7 +282,7 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
   };
 
   const download = () => {
-    const md = `# 题目帮帮我 · 解题记录\n\n## 题目\n\n${text}\n\n${images.length ? `（含 ${images.length} 张图片）\n\n` : ''}## 解答\n\n${cleanAnswer}\n\n${reasoning ? `## 思考过程\n\n${reasoning}\n` : ''}`;
+    const md = `# 题目帮帮我 · 解题记录\n\n## 题目\n\n${answeredQuestion}\n\n${answeredImages.length ? `（含 ${answeredImages.length} 张图片）\n\n` : ''}${followUpText ? `追问：${followUpText}\n\n` : ''}## 解答\n\n${cleanAnswer}\n\n${reasoning ? `## 思考过程\n\n${reasoning}\n` : ''}`;
     const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -247,11 +293,17 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
 
   const restore = (h: HistoryItem) => {
     setText(h.text);
+    setImages([]);
+    setAnsweredQuestion(h.text);
+    setAnsweredImages([]);
+    setAnswerImageCount(h.images);
+    setFollowUpText(h.followUp || '');
     setAnswer(h.answer);
     setReasoning('');
     setEngine(h.engine);
     // 回看历史时也把动态演示补上（编排只要几秒，不用重新解题）
-    void generateDemo(h.answer, h.text, h.engine === 'local');
+    setDemo(null);
+    if (!matchLessonVideo(h.text)) void generateDemo(h.answer, h.text, h.engine === 'local');
   };
 
   return (
@@ -305,7 +357,7 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
                   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void start();
                 }}
                 rows={9}
-                placeholder={'把题目贴进来，例如：\n物体以 20 m/s 平抛，落差 45 m，求落地时间与水平射程。\n\n也可以直接截图后 Ctrl+V 粘贴，或把图片拖到这里。'}
+                placeholder={'输入题目和卡住的步骤，或粘贴、拖入题目照片。\n例如：已知两个点，怎样求一次函数的解析式？'}
                 className="field !border-0 !bg-transparent resize-none !p-2"
               />
             </div>
@@ -370,17 +422,14 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
             </div>
 
             <div className="mt-3 border-t pt-2 hairline">
-              <div className="muted mb-1 text-[10.5px]">试试这些：</div>
+              <div className="muted mb-1 text-[11.5px]">猜你想问</div>
               <div className="flex flex-wrap gap-1.5">
                 {SAMPLES.map((s) => (
                   <button
                     key={s.label}
                     className="chip"
-                    onClick={() => {
-                      setText(s.text);
-                      setImages([]);
-                      setAnswer('');
-                    }}
+                    disabled={busy}
+                    onClick={() => void start(s.text, [])}
                   >
                     {s.label}
                   </button>
@@ -395,6 +444,7 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
                   {history.map((h) => (
                     <button
                       key={h.id}
+                      disabled={busy}
                       onClick={() => restore(h)}
                       className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[11.5px] transition-colors hover:bg-[var(--panel-2)]"
                     >
@@ -461,13 +511,22 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
                 </div>
               )}
               {cleanAnswer ? (
-                <Markdown text={cleanAnswer} />
+                <>
+                  {followUpText && <p className="mb-2 font-medium">{followUpText}</p>}
+                  <Markdown text={cleanAnswer} />
+                  {!busy && <RelatedLessonVideo problem={answerImageCount ? '' : answeredQuestion}
+                    topic={answerImageCount ? [answeredQuestion, engine === 'llm' ? cleanAnswer.slice(0, 600) : ''].join(' ') : ''} />}
+                  {!busy && (answeredQuestion || answeredImages.length > 0) && <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="muted text-[11.5px]">继续追问</span>
+                    {['先提示第一步', '怎样检验结果？'].map(prompt => <button key={prompt} className="chip"
+                      onClick={() => void start(answeredQuestion, answeredImages, prompt)}>{prompt}</button>)}
+                  </div>}
+                </>
               ) : (
                 !busy && (
                   <div className="muted flex h-full flex-col items-center justify-center gap-2 py-10 text-center text-[12px]">
                     <Sparkles size={22} className="opacity-40" />
                     贴一道题，右侧会出现完整分步解答
-                    <span className="text-[11px] opacity-70">支持多过程题：碰撞、弹簧、电磁感应、滴定曲线…</span>
                   </div>
                 )
               )}
@@ -495,7 +554,7 @@ export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
         )}
 
         <p className="muted mt-3 text-[10.5px] leading-relaxed">
-          隐私与成本：图片与题干只发送到你自己配置的模型端点（默认同源代理 → DeepSeek），不落库；历史记录仅存在本机浏览器 localStorage。
+          {historyKey ? '答疑记录保存在此浏览器的当前学校与账号下。' : '从已选身份的空间进入，可在本机保存该账号的答疑记录。'}
         </p>
       </div>
     </div>

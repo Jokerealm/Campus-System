@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BookOpen, ClipboardCheck, Files, SlidersHorizontal, Split, WandSparkles } from "lucide-react";
+import { BookOpen, ClipboardCheck, Files, SlidersHorizontal, Sparkles, Split, WandSparkles } from "lucide-react";
 import "./teacher-tools.css";
 
 type Analysis = {
@@ -72,8 +72,7 @@ function TaskForm({ kind, analysis, request }: { kind: Kind; analysis: Analysis 
     if (question.full_score > 0) setScore(String(question.full_score));
   }
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
+  async function generate(input = material, standard = reference, response = studentAnswer, mode = gradingMode) {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -83,12 +82,12 @@ function TaskForm({ kind, analysis, request }: { kind: Kind; analysis: Analysis 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind,
-          material: material.trim(),
+          material: input.trim(),
           class_context: canUseDiagnosis && includeDiagnosis ? diagnostics : "",
-          student_answer: studentAnswer.trim(),
-          answer_key: reference.trim(),
+          student_answer: response.trim(),
+          answer_key: standard.trim(),
           max_score: Number(score),
-          grading_mode: gradingMode,
+          grading_mode: mode,
           count: Number(count),
         }),
       });
@@ -101,9 +100,42 @@ function TaskForm({ kind, analysis, request }: { kind: Kind; analysis: Analysis 
     }
   }
 
+  const weakest = analysis?.knowledge_diagnostics.slice().sort((a, b) => a.score_rate - b.score_rate)[0];
+  const topic = weakest?.name || "一次函数";
+  const source = analysis?.question_analysis.find(q => !q.images?.length && (q.stem_text || q.stem_markdown)
+    && (!weakest || weakest.related_question_nos.includes(q.question_no)));
+  const sourceText = source ? [source.stem_text || source.stem_markdown, ...(source.options || []).map(o => o.label + ". " + o.text)].join("\n") : "直线经过点 (0, 2) 和 (3, 8)，求这条直线的函数表达式。";
+  const presets: Record<Kind, [string, string][]> = {
+    lesson: [[`帮我备一节${topic}课`, `用一课时讲解${topic}，给出引入问题、例题和随堂检查。`],
+      ["设计一道课堂导入题", `为${topic}设计一段五分钟课堂导入，附提问顺序和预期回答。`]],
+    variants: [[source ? `围绕第 ${source.question_no} 题出变式` : "用一次函数例题出变式", sourceText]],
+    paper: [[`出一份${topic}小测`, `围绕${topic}出一套由易到难的小测，每题附评分点。`],
+      ["给我一份课后巩固卷", `以${topic}为范围设计课后巩固练习，包括基础题和应用题。`]],
+    grade: [["试批一道方程示例", "解方程 3x + 4 = 19，写出计算过程。"]],
+    adjust: diagnostics ? [["按本班失分点安排下一课", diagnostics + "\n请按本班失分分布安排下节课的讲练顺序。"]]
+      : [["设计一次函数复习方案", "请设计一次函数单元的复习方案，包含快速诊断、分层练习和离堂小测。"]],
+  };
+  const ownMaterial = Boolean(typedMaterial?.trim()) && (kind !== "grade" || Boolean(reference.trim() && studentAnswer.trim()));
+  const askWithMaterial: Record<Kind, string> = {
+    lesson: "按我的课题备课", variants: "照我这道题出变式", paper: "按我的范围组卷",
+    grade: "按评分点批改这份作答", adjust: "分析我填写的班级情况",
+  };
+  function ask(input: string) {
+    setMaterial(input);
+    if (kind === "grade") {
+      const key = "等式两边减 4 得 3x = 15，再除以 3 得 x = 5。";
+      const response = "两边减 4，得到 3x = 15，所以 x = 15。";
+      setReference(key); setStudentAnswer(response); setGradingMode("rubric");
+      void generate(input, key, response, "rubric");
+    } else void generate(input);
+  }
+
   return <>
-    <form onSubmit={submit} className="teaching-form">
+    <form onSubmit={event => { event.preventDefault(); void generate(); }} className="teaching-form">
       <fieldset disabled={busy}>
+        <div className="coach-asks teaching-asks"><h3><Sparkles size={15}/>猜你想问</h3>
+          <div>{ownMaterial && <button type="button" onClick={() => void generate()}>{askWithMaterial[kind]}</button>}
+            {presets[kind].map(([text, input]) => <button key={text} type="button" onClick={() => ask(input)}>{text}</button>)}</div></div>
         {canUseQuestion && <label>从本场考试选题
           <select value="" onChange={e => useQuestion(e.target.value)}>
             <option value="">选择题目</option>

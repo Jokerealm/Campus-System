@@ -1,0 +1,57 @@
+.learning-coach { min-width: 0; color: var(--ink); }
+.coach-intro, .coach-title, .coach-lesson-head, .coach-asks h3, .coach-card h3, .coach-progress p, .coach-today { display: flex; align-items: center; gap: 10px; }
+.coach-intro, .coach-lesson-head { justify-content: space-between; flex-wrap: wrap; }
+.coach-intro { margin: 0 0 18px; }
+.coach-title > svg, .coach-asks svg, .coach-card h3 svg { color: var(--brand); }
+.coach-title h2, .coach-next h3, .coach-card h3, .coach-card h4, .coach-asks h3 { margin: 0; }
+.coach-title h2 { font-size: clamp(1.45rem,2.6vw,2rem); letter-spacing: -.03em; }
+.learning-coach button, .coach-card button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.learning-coach button.primary, .learning-coach button.primary:hover { color: white; background: linear-gradient(135deg,#1f62ab,#2371b7); }
+[data-theme="dark"] .learning-coach button.primary, [data-theme="dark"] .learning-coach button.primary:hover { background: linear-gradient(135deg,#6eb5ff,#94c9ff); color: #112944; }
+.learning-coach .coach-cancel { margin-left: 8px; }
+.learning-coach .coach-profile { color: var(--ink-2); font-size: .85rem; border-radius: 30px; }
+.coach-start { display: grid; grid-template-columns: 1.45fr 1fr; gap: clamp(20px,4vw,52px); padding: clamp(22px,3vw,42px); border-radius: var(--radius-lg); border: 1px solid var(--line); background: linear-gradient(118deg,var(--brand-soft),var(--panel) 66%); backdrop-filter: var(--glass); }
+.coach-next { align-self: center; }
+.coach-next h3 { font-size: clamp(1.5rem,3vw,2.5rem); line-height: 1.25; letter-spacing: -.04em; font-weight: 600; }
+.coach-next p, .coach-muted { color: var(--ink-2); }
+.coach-next p, .coach-pickers { margin: 16px 0 20px; }
+.coach-pickers { display: flex; gap: 12px; flex-wrap: wrap; }
+.coach-pickers label { display: grid; gap: 4px; min-width: 115px; font-size: .82rem; color: var(--ink-2); }
+.coach-pickers select, .coach-lesson-head select { width: auto; max-width: 100%; background: var(--panel-solid); color: var(--ink); }
+.coach-tools { display: grid; align-content: center; }
+.coach-tools a, .coach-tools button { display: grid; grid-template-columns: 22px 1fr 16px; gap: 14px; align-items: center; text-align: left; padding: 15px 4px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--ink); box-shadow: none; font-size: 1rem; }
+.coach-tools > :last-child { border-bottom: 0; }
+.coach-tools svg { width: 20px; color: var(--brand); }
+.coach-tools svg:last-child { width: 15px; color: var(--ink-3); }
+.coach-tools :is(a,button):hover, .coach-asks :is(a,button):hover { color: var(--brand); }
+.coach-asks { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; row-gap: 12px; margin: 20px 0; }
+.coach-composer { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 6px; border: 1px solid var(--line-2); background: var(--panel); border-radius: 12px; }
+.coach-composer:focus-within { border-color: var(--brand); }
+.coach-composer input { flex: 1; min-width: 0; width: auto; border: 0; background: transparent; padding: 8px 10px; box-shadow: none; }
+.coach-composer button { flex-shrink: 0; }
+.coach-asks h3 { font-size: .88rem; font-weight: 550; color: var(--ink-2); }
+.coach-asks div { display: flex; gap: 7px; flex-wrap: wrap; }
+.coach-asks div :is(a,button) { display: inline-flex; align-items: center; padding: 7px 13px; min-height: 34px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); border-radius: 24px; box-shadow: none; font-size: .86rem; }
+.coach-card, .coach-today { padding: clamp(18px,2.6vw,34px); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.coach-card h4 { margin-top: 20px; }
+.coach-card h3 { font-size: 1.2rem; }
+.coach-card p, .coach-card blockquote { line-height: 1.8; }
+.coach-card blockquote { margin: 12px 0 18px; border-left: 3px solid var(--brand); background: var(--soft); padding: 9px 16px; }
+.learning-coach .coach-question { padding: 18px 0; border-top: 1px solid var(--line-2); }
+.learning-coach .coach-question:first-of-type, .learning-coach .coach-lesson-head + .coach-question { margin-top: 14px; }
+.learning-coach .coach-question label { display: block; color: var(--ink); line-height: 1.7; }
+.learning-coach .coach-question input { max-width: 200px; margin-top: 8px; }
+.learning-coach .coach-question p { margin: 3px 0; }
+.coach-correct, .coach-feedback { padding-top: 8px; color: var(--ink-2); }
+.coach-correct strong { color: var(--brand); }
+.coach-progress ul { padding: 0; list-style: none; margin: 14px 0; }
+.coach-progress li { display: grid; grid-template-columns: 5.5em 5em 3em minmax(0,1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line-2); align-items: center; }
+.coach-progress small, .coach-progress time, .coach-progress p { color: var(--ink-2); }
+.coach-today { flex-wrap: wrap; padding-block: 13px; }
+.coach-today button { margin-left: auto; }
+@media (max-width: 700px) {
+  .coach-start { grid-template-columns: 1fr; gap: 12px; }
+  .coach-tools :is(a,button) { padding-block: 10px; }
+  .coach-progress li { grid-template-columns: 4.7em 4.3em 1fr; gap: 5px; }
+  .coach-progress small { grid-column: 2 / -1; }
+}

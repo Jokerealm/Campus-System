@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor, wait
+from datetime import datetime, timedelta, timezone
 import hashlib
 from html import unescape
 from io import BytesIO
 import json
+import logging
 import os
 from pathlib import Path
 import re
 import sqlite3
 import sys
+from threading import RLock
 from tempfile import TemporaryDirectory
 from typing import Any
 from uuid import uuid4
@@ -41,6 +44,7 @@ from campus_p2.p2_teacher.p3_adapter import (
 from campus_p2.p2_teacher.report_exporter import analysis_to_markdown, export_analysis_docx
 from campus_p2.p2_teacher.score_loader import load_score_records
 from app.knowledge_tagger import tag_knowledge_questions
+from app.notebook_docx import DOCX_MEDIA_TYPE, write_notebook
 from app.p1_demo_ai import (
     create_wrong_question_recognition,
     generate_question_variants,
@@ -50,7 +54,9 @@ from app.p1_demo_ai import (
 )
 from app.persistence import P2SQLiteStore
 from app.teacher_tools import TeachingTask, generate_teaching_draft
+from app import notebook_coach
 from app.school_reports import summarize_semesters
+from app import learning_coach
 
 
 app = FastAPI(title="campus-system-p2 API", version="1.0.0")
@@ -89,6 +95,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Notebook-Preparation"],
 )
 app.mount(
     "/api/assets/data/p1_parse_outputs",
@@ -318,6 +325,8 @@ class StudentWrongQuestionConfirmRequest(BaseModel):
     stem_text: str | None = Field(default=None, max_length=30000)
     topic: str | None = Field(default=None, max_length=120)
     error_type: str | None = Field(default=None, max_length=64)
+    answer_text: str | None = Field(default=None, max_length=30000)
+    analysis_text: str | None = Field(default=None, max_length=30000)
 
 
 class StudentExplanationNextRequest(BaseModel):
@@ -809,12 +818,7 @@ def parent_children(actor: ActorContext = Depends(actor_context)) -> dict:
 def parent_report(student_id: str, actor: ActorContext = Depends(actor_context)) -> dict:
     if student_id not in {child["id"] for child in _linked_children(actor)}:
         raise HTTPException(status_code=403, detail={"message": "该学生未关联到当前家长账号"})
-    try:
-        report = _p3_student_get("/api/student/v1/reports/personal", student_id=student_id,
-                                 tenant_id=actor.tenant_id, params={"student_id": student_id, "recent_limit": 5})
-    except (httpx.HTTPError, ValueError, RuntimeError) as exc:
-        raise HTTPException(status_code=503, detail={"message": "学生学情服务暂时无法连接，请稍后重试"}) from exc
-    return ok(report)
+    return ok(_personal_report_data(actor.tenant_id, student_id, 5))
 
 
 def _student_workspace_id(actor: ActorContext, student_id: str) -> str:
@@ -826,6 +830,87 @@ def _student_workspace_id(actor: ActorContext, student_id: str) -> str:
     if not target:
         raise HTTPException(status_code=400, detail={"message": "学生账号不能为空"})
     return target
+
+
+@app.get("/student/coach")
+def student_coach(actor: ActorContext = Depends(actor_context), student_id: str = ""):
+    owner = _student_workspace_id(actor, student_id)
+    return ok(_coach_learning(actor.tenant_id, owner)[0])
+
+
+@app.put("/student/coach/profile")
+def coach_profile(payload: learning_coach.ProfileInput, actor: ActorContext = Depends(actor_context), student_id: str = ""):
+    owner = _student_workspace_id(actor, student_id)
+    learning_coach.set_profile(P2_DB_PATH, actor.tenant_id, owner, payload)
+    return ok(_coach_learning(actor.tenant_id, owner)[0])
+
+
+@app.post("/student/coach/quizzes")
+def coach_quiz(payload: learning_coach.QuizInput, actor: ActorContext = Depends(actor_context), student_id: str = ""):
+    return ok(learning_coach.start(P2_DB_PATH, actor.tenant_id, _student_workspace_id(actor, student_id), payload))
+
+
+@app.post("/student/coach/quizzes/{quiz_id}")
+def coach_grade(quiz_id: str, payload: learning_coach.Submission, actor: ActorContext = Depends(actor_context), student_id: str = ""):
+    return ok(learning_coach.submit(P2_DB_PATH, actor.tenant_id, _student_workspace_id(actor, student_id), quiz_id, payload))
+
+
+def _coach_learning(tenant, student):
+    from app.coach_records import coach_attempts
+    state, rows = learning_coach.report(P2_DB_PATH, tenant, student)
+    notebook_rows = coach_attempts(P2_DB_PATH, tenant, student)
+    state["notebook_attempts"] = len(notebook_rows)
+    notebook_topics = {}
+    for item in notebook_rows:
+        topic = item.get("topic")
+        if topic:
+            counts = notebook_topics.setdefault(topic, {"topic": topic, "correct": 0, "total": 0})
+            counts["total"] += 1
+            counts["correct"] += int(item["is_correct"])
+    state["notebook_topics"] = sorted(notebook_topics.values(), key=lambda r: (r["correct"]/r["total"], -r["total"]))[:8]
+    activity = rows + notebook_rows
+    local_tz = timezone(timedelta(hours=8))
+    today = datetime.now(local_tz).date()
+    week = {"answered": 0, "correct": 0, "previous_answered": 0}
+    for item in activity:
+        local_date = datetime.fromisoformat(item["created_at"]).astimezone(local_tz).date()
+        age = (today - local_date).days
+        if 0 <= age < 7:
+            week["answered"] += 1
+            week["correct"] += int(item["is_correct"])
+        elif 7 <= age < 14:
+            week["previous_answered"] += 1
+    state["week"] = week
+    return state, activity
+
+
+def _sort_answers(rows):
+    return sorted(rows, key=lambda r: (datetime.fromisoformat(str(r["created_at"]).replace("Z", "+00:00")),
+                                       r["answer_record_id"]), reverse=True)
+
+
+def _include_coach_report(report, tenant, student, limit):
+    state, rows = _coach_learning(tenant, student)
+    report["coach"] = state
+    if not rows:
+        return report
+    summary = report["summary"]
+    total = summary["answer_count"] + len(rows)
+    correct = summary["correct_count"] + sum(int(r["is_correct"]) for r in rows)
+    summary.update(answer_count=total, correct_count=correct, accuracy_rate=round(correct/total, 4),
+                   completed_question_count=summary.get("completed_question_count", 0) + len({r["bank_question_id"] for r in rows}))
+    rate = correct / total
+    mastery = summary.get("average_mastery_rate", 0) if summary.get("mastery_count") else rate
+    pending = summary.get("active_wrong_question_count", 0)
+    if rate < 0.55 or mastery < 0.45 or pending >= 3:
+        summary["report_level"] = "needs_attention"
+    elif rate >= 0.8 and mastery >= 0.65 and pending <= 1 and not state["weak"]:
+        summary["report_level"] = "solid"
+    else:
+        summary["report_level"] = "progressing"
+    report["next_actions"] = [item for item in report["next_actions"] if item["action_type"] != "start_first_practice"]
+    report["recent_answers"] = _sort_answers(report["recent_answers"] + rows)[:limit]
+    return report
 
 
 @app.get("/student/practice/recommendations")
@@ -914,26 +999,31 @@ def student_practice_history(
         params["knowledge_point_id"] = knowledge_point_id.strip()
     if is_correct is not None:
         params["is_correct"] = str(is_correct).lower()
+    _, extra = _coach_learning(actor.tenant_id, resolved_student_id)
+    if knowledge_point_id.strip():
+        extra = [r for r in extra if knowledge_point_id.strip() in r["knowledge_point_ids"]]
+    if is_correct is not None:
+        extra = [r for r in extra if r["is_correct"] == is_correct]
+    size, skip = params["limit"], params["offset"]
+    base = max(0, skip - len(extra))
+    cursor = base
+    remote_total = 0
+    items = []
+    source = "p3-http"
     try:
-        data = _p3_student_get(
-            "/api/student/v1/practice/answers/history",
-            student_id=resolved_student_id,
-            tenant_id=actor.tenant_id,
-            params=params,
-        )
-        return ok({"student_id": resolved_student_id, "source": "p3-http", **data})
-    except Exception as exc:
-        return ok(
-            {
-                "student_id": resolved_student_id,
-                "source": "local-fallback",
-                "total_count": 0,
-                "limit": params["limit"],
-                "offset": params["offset"],
-                "items": [],
-                "detail": f"P3 student answer history is unavailable; using empty fallback: {exc}",
-            }
-        )
+        while cursor < skip + size:
+            page = _p3_student_get("/api/student/v1/practice/answers/history", student_id=resolved_student_id,
+                tenant_id=actor.tenant_id, params={**params, "offset": cursor, "limit": min(100, skip + size - cursor)})
+            remote_total = page["total_count"]
+            items.extend(page["items"])
+            cursor += len(page["items"])
+            if not page["items"] or cursor >= remote_total:
+                break
+    except (httpx.HTTPError, ValueError, RuntimeError):
+        source, items, remote_total, base = "local-fallback", [], 0, 0
+    merged = _sort_answers(items + extra)
+    return ok({"student_id": resolved_student_id, "source": source, "total_count": remote_total + len(extra),
+               "limit": size, "offset": skip, "items": merged[skip-base:skip-base+size]})
 
 
 @app.get("/student/reports/personal")
@@ -944,47 +1034,99 @@ def student_personal_report(
 ) -> dict:
     resolved_student_id = _student_workspace_id(actor, student_id)
     recent_limit = max(1, min(recent_limit, 20))
+    return ok(_personal_report_data(actor.tenant_id, resolved_student_id, recent_limit))
+
+
+def _personal_report_data(tenant_id, resolved_student_id, recent_limit):
     try:
         data = _p3_student_get(
             "/api/student/v1/reports/personal",
             student_id=resolved_student_id,
-            tenant_id=actor.tenant_id,
+            tenant_id=tenant_id,
             params={"student_id": resolved_student_id, "recent_limit": recent_limit},
         )
-        return ok({"student_id": resolved_student_id, "source": "p3-http", **data})
-    except Exception as exc:
-        return ok(
-            {
-                "student_id": resolved_student_id,
-                "source": "local-fallback",
-                "generated_at": datetime.now(timezone.utc).isoformat(),
-                "summary": {
-                    "answer_count": 0,
-                    "correct_count": 0,
-                    "accuracy_rate": 0.0,
-                    "wrong_question_count": 0,
-                    "active_wrong_question_count": 0,
-                    "mastered_wrong_question_count": 0,
-                    "mastery_count": 0,
-                    "average_mastery_rate": 0.0,
-                    "report_level": "offline",
-                },
-                "mastery": {"weak": [], "strong": []},
-                "wrong_question_status": {},
-                "recent_wrong_questions": [],
-                "recent_answers": [],
-                "recommended_question_ids": [],
-                "next_actions": [
-                    {
-                        "action_type": "connect_p3",
-                        "title": "connect_p3",
-                        "detail": f"P3 personal report is unavailable: {exc}",
-                        "priority": "medium",
-                        "knowledge_point_ids": [],
-                    }
-                ],
-            }
-        )
+        result = {"student_id": resolved_student_id, "source": "p3-http", **data}
+    except (httpx.HTTPError, ValueError, RuntimeError):
+        result = {
+            "student_id": resolved_student_id,
+            "source": "local-fallback",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "summary": {
+                "answer_count": 0,
+                "correct_count": 0,
+                "completed_question_count": 0,
+                "accuracy_rate": 0.0,
+                "wrong_question_count": 0,
+                "active_wrong_question_count": 0,
+                "mastered_wrong_question_count": 0,
+                "mastery_count": 0,
+                "average_mastery_rate": 0.0,
+                "report_level": "offline",
+            },
+            "mastery": {"weak": [], "strong": []},
+            "wrong_question_status": {},
+            "recent_wrong_questions": [],
+            "recent_answers": [],
+            "recommended_question_ids": [],
+            "next_actions": [
+                {
+                    "action_type": "connect_p3",
+                    "title": "connect_p3",
+                    "detail": "题库暂时无法连接，刷新可重新同步。",
+                    "priority": "medium",
+                    "knowledge_point_ids": [],
+                }
+            ],
+        }
+    return _include_coach_report(result, tenant_id, resolved_student_id, recent_limit)
+
+
+_notebook_workers = ThreadPoolExecutor(max_workers=2, thread_name_prefix="notebook-practice")
+_notebook_jobs = {}
+_notebook_jobs_lock = RLock()
+
+
+def _prepare_notebook_entry(tenant_id, student_id, wrong_id, detail=None, revision=""):
+    """Schedule once locally; the coach's persistent lease also coordinates multiple servers."""
+    key = tenant_id, student_id, wrong_id, revision
+    def prepare():
+        path = "/api/student/v1/wrong-questions/" + quote(wrong_id, safe="")
+        with httpx.Client(base_url=_p3_base_url_or_raise(), headers=_p3_student_headers(student_id, tenant_id),
+                          timeout=15) as client:
+            def photo():
+                response = client.get(path + "/photo")
+                response.raise_for_status()
+                return response.content, response.headers.get("content-type", "image/jpeg")
+            entry = detail
+            if entry is None:
+                response = client.get(path)
+                response.raise_for_status()
+                entry = _p3_envelope_data(response.json())
+            result = notebook_coach.ensure_initial_coaching(P2_DB_PATH, tenant_id, student_id, wrong_id, entry, photo)
+            q = entry.get("question") or {}
+            if q.get("needs_review") and result.get("analysis"):
+                scope = notebook_coach.scope_for(tenant_id, student_id, wrong_id, entry)
+                analysis = notebook_coach.find(P2_DB_PATH, scope, "analysis", "current") or {}
+                classification = {k: analysis[k] for k in ("topic", "question_type") if analysis.get(k)}
+                if classification and classification != q.get("solved_classification"):
+                    response = client.patch(path, json={**classification, "revision": entry["updated_at"]})
+                    response.raise_for_status()
+            return result
+
+    def finished(future):
+        if error := future.exception():
+            logging.getLogger(__name__).warning("Notebook practice preparation failed (%s)", type(error).__name__)
+        with _notebook_jobs_lock:
+            if _notebook_jobs.get(key) is future:
+                _notebook_jobs.pop(key)
+
+    with _notebook_jobs_lock:
+        if key in _notebook_jobs:
+            return _notebook_jobs[key]
+        future = _notebook_workers.submit(prepare)
+        _notebook_jobs[key] = future
+        future.add_done_callback(finished)
+        return future
 
 
 @app.post("/student/wrong-questions")
@@ -1021,6 +1163,8 @@ def upload_student_wrong_question(
             content_type=image.content_type or "application/octet-stream",
             idempotency_key=upload_key,
         )
+        for identifier in data.get("archived_question_ids", []):
+            _prepare_notebook_entry(actor.tenant_id, resolved_student_id, identifier)
         return ok({"student_id": resolved_student_id, "source": "p3-http", **data})
     except httpx.HTTPStatusError as exc:
         messages = {400: "请检查照片和年级信息", 413: "照片须小于或等于 10 MB",
@@ -1046,6 +1190,68 @@ def list_student_wrong_questions(student_id: str = "", limit: int = 12, offset: 
                                   tenant_id=actor.tenant_id, params={"limit": limit, "offset": offset, "q": q, "subject": subject}))
     except (httpx.HTTPError, RuntimeError) as exc:
         raise HTTPException(status_code=503, detail={"message": "错题本暂时无法加载"}) from exc
+
+
+@app.get("/student/notebook.docx")
+def download_student_notebook(student_id: str = "", prepare_for: str = "", wait_for_variants: bool = False,
+                              actor: ActorContext = Depends(actor_context)):
+    from app.notebook_coach import coach_export, diagram_png
+
+    owner = _student_workspace_id(actor, student_id)
+    try:
+        with httpx.Client(base_url=_p3_base_url_or_raise(), headers=_p3_student_headers(owner, actor.tenant_id),
+                          timeout=90) as client:
+            manifest = client.get("/api/student/v1/notebook/entries")
+            manifest.raise_for_status()
+            entries = _p3_envelope_data(manifest.json())["items"]
+            requested = set(prepare_for.split(",")) if prepare_for else set()
+            ready = [e for e in reversed(entries) if e["status"] in {"confirmed", "learning", "mastered"}]
+            priority = [e for e in ready if e["wrong_question_id"] in requested] if requested else ready[:2]
+            jobs = {e["wrong_question_id"]: _prepare_notebook_entry(actor.tenant_id, owner, e["wrong_question_id"], e)
+                    for e in priority}
+            if requested and jobs:
+                wait(jobs.values(), timeout=6)
+            snapshots = {}
+
+            def coaching(entry):
+                identifier = entry["wrong_question_id"]
+                if identifier not in snapshots:
+                    info = coach_export(P2_DB_PATH, actor.tenant_id, owner, identifier, entry)
+                    lease = info.get("preparation") or {}
+                    job = jobs.get(identifier)
+                    info["preparing"] = bool((lease and "errors" not in lease and not lease.get("complete"))
+                                              or (not lease and job is not None and not job.done()))
+                    snapshots[identifier] = info
+                return snapshots[identifier]
+
+            if wait_for_variants and any(coaching(e)["preparing"] for e in priority):
+                return Response(status_code=202, headers={"X-Notebook-Preparation": "pending", "Cache-Control": "no-store"})
+
+            def original_photo(entry):
+                identifier = quote(entry["wrong_question_id"], safe="")
+                photo = client.get(f"/api/student/v1/wrong-questions/{identifier}/photo")
+                if photo.status_code == 404:
+                    return None
+                photo.raise_for_status()
+                return photo.content
+
+            stream = write_notebook(owner, entries, original_photo, coaching, diagram_png)
+            preparation = "pending" if any(s["preparing"] for s in snapshots.values()) else "settled"
+    except (httpx.HTTPError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail={"message": "错题本暂时无法导出，请稍后重试。"}) from exc
+
+    def download():
+        try:
+            while chunk := stream.read(65536):
+                yield chunk
+        finally:
+            stream.close()
+
+    return StreamingResponse(download(), media_type=DOCX_MEDIA_TYPE, headers={
+        "Content-Disposition": f"attachment; filename=notebook.docx; filename*=UTF-8''{quote('个人错题本.docx')}",
+        "Cache-Control": "private, no-store",
+        "X-Notebook-Preparation": preparation,
+    })
 
 
 @app.get("/student/wrong-questions/{wrong_question_id}/photo")
@@ -1079,9 +1285,60 @@ def get_student_wrong_question(
             tenant_id=actor.tenant_id,
             params={},
         )
+        if data.get("status") in {"confirmed", "learning", "mastered"}:
+            _prepare_notebook_entry(actor.tenant_id, resolved_student_id, wrong_question_id, data)
         return ok({"student_id": resolved_student_id, "source": "p3-http", **data})
     except Exception as exc:
         raise HTTPException(status_code=503, detail={"message": f"P3 wrong-question detail is unavailable: {exc}"}) from exc
+
+
+def _coach_scope(wrong_question_id: str, student_id: str, actor: ActorContext):
+    if actor.role != "student":
+        raise HTTPException(403, detail={"message":"请使用学生账号进入错题辅导。"})
+    owner = _student_workspace_id(actor, student_id)
+    try:
+        detail = _p3_student_get(
+            f"/api/student/v1/wrong-questions/{quote(wrong_question_id, safe='')}",
+            student_id=owner, tenant_id=actor.tenant_id, params={})
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(exc.response.status_code, detail={"message":"无法访问这道错题。"}) from exc
+    except (httpx.HTTPError, RuntimeError, ValueError) as exc:
+        raise HTTPException(503, detail={"message":"错题本暂时无法连接，请稍后重试。"}) from exc
+    if detail.get("student_id") != owner or detail.get("wrong_question_id") != wrong_question_id:
+        raise HTTPException(404,detail={"message":"未找到这道错题。"})
+    if detail.get("status") not in {"confirmed","learning","mastered"}:
+        raise HTTPException(409,detail={"message":"请先核对题干并保存到错题本。"})
+    return notebook_coach.scope_for(actor.tenant_id,owner,wrong_question_id,detail), notebook_coach.context_of(detail)
+
+
+@app.get("/student/wrong-questions/{wrong_question_id}/coach")
+def notebook_coach_state(wrong_question_id: str, student_id: str = "", actor: ActorContext = Depends(actor_context)):
+    scope, _ = _coach_scope(wrong_question_id, student_id, actor)
+    state = notebook_coach.state(P2_DB_PATH, scope)
+    if state["preparation"] == "idle" and (not state["analysis"] or not state["variants"]):
+        _prepare_notebook_entry(*scope[:3])
+        state["preparation"] = "processing"
+    return ok(state)
+
+
+@app.post("/student/wrong-questions/{wrong_question_id}/coach")
+def notebook_coach_action(wrong_question_id: str, payload: notebook_coach.CoachRequest,
+                          student_id: str = "", actor: ActorContext = Depends(actor_context)):
+    scope, ctx = _coach_scope(wrong_question_id,student_id,actor)
+    def original_photo():
+        response = get_student_wrong_photo(wrong_question_id, scope[1], actor)
+        return response.body, response.media_type
+    result = notebook_coach.run(P2_DB_PATH,scope,ctx,payload,original_photo)
+    if payload.action == "analyze":
+        _prepare_notebook_entry(actor.tenant_id, scope[1], wrong_question_id)
+    return ok(result)
+
+
+@app.get("/student/wrong-questions/{wrong_question_id}/matches")
+def search_photographed_question(wrong_question_id: str, student_id: str = "", actor: ActorContext = Depends(actor_context)):
+    from app.photo_search import matches
+    _, context = _coach_scope(wrong_question_id, student_id, actor)
+    return ok({"matches": matches(context)})
 
 
 @app.put("/student/wrong-questions/{wrong_question_id}/confirm")
@@ -1100,6 +1357,8 @@ def confirm_student_wrong_question(
             tenant_id=actor.tenant_id,
             payload=request_payload,
         )
+        revision = hashlib.sha256(json.dumps(request_payload, sort_keys=True).encode()).hexdigest()
+        _prepare_notebook_entry(actor.tenant_id, resolved_student_id, wrong_question_id, revision=revision)
         return ok({"student_id": resolved_student_id, "source": "p3-http", **data})
     except Exception as exc:
         raise HTTPException(status_code=503, detail={"message": f"P3 wrong-question confirmation is unavailable: {exc}"}) from exc
@@ -2276,7 +2535,7 @@ def _p3_student_upload(
         data=data,
         files={file_field: (file_name, file_bytes, content_type)},
         headers=headers,
-        timeout=float(os.getenv("CAMPUS_P3_TIMEOUT_SECONDS", "5")),
+        timeout=max(90, float(os.getenv("CAMPUS_P3_TIMEOUT_SECONDS", "5"))),
     )
     response.raise_for_status()
     return _p3_envelope_data(response.json())

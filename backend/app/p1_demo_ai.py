@@ -19,6 +19,9 @@ def create_wrong_question_recognition(payload: dict[str, Any], background_tasks=
     job_id = f"job_wrong_{uuid4().hex[:16]}"
     if not str(payload["file"].get("storage_uri", "")).startswith("local://"):
         P1_DEMO_JOBS[job_id] = _job_payload(job_id=job_id, job_type="wrong_question_recognition", status="running")
+        if payload.get("options", {}).get("return_result"):
+            _recognize_uploaded_photo(job_id, payload)
+            return {"job_id": job_id, **get_wrong_question_result(job_id)}
         if background_tasks is None:
             _recognize_uploaded_photo(job_id, payload)
         else:

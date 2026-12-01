@@ -101,13 +101,14 @@ class P1HTTPClient:
                 "file": dict(file),
                 "options": dict(options),
             },
+            timeout=max(self.timeout_seconds, 75) if options.get("return_result") else None,
             request_id=request_id,
             tenant_id=tenant_id,
         )
         job_id = data.get("job_id")
         if not isinstance(job_id, str) or not job_id or len(job_id) > 128:
             raise AIServiceUnavailableError("AI service returned an invalid job ID")
-        return {"job_id": job_id}
+        return data
 
     def get_wrong_question_result(
         self,
@@ -198,6 +199,7 @@ class P1HTTPClient:
         path: str,
         *,
         payload: Mapping[str, Any] | None = None,
+        timeout: float | None = None,
         request_id: str | None = None,
         tenant_id: str | None = None,
     ) -> dict[str, Any]:
@@ -222,7 +224,7 @@ class P1HTTPClient:
             method=method,
         )
         try:
-            with urlopen(request, timeout=self.timeout_seconds) as response:
+            with urlopen(request, timeout=timeout or self.timeout_seconds) as response:
                 response_body = response.read()
         except HTTPError as exc:
             raise AIServiceUnavailableError(

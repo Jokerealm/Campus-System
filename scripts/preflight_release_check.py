@@ -66,6 +66,8 @@ def main() -> None:
         ("llm env script smoke", "llm_env_script_smoke"),
         ("llm dotenv parser smoke", "llm_dotenv_parser_smoke"),
         ("p2 smoke", [sys.executable, "scripts/p2_smoke_test.py"]),
+        ("learning coach smoke", [sys.executable, "scripts/learning_coach_smoke.py"]),
+        ("notebook coach smoke", [sys.executable, "scripts/notebook_coach_smoke.py"]),
         ("p3 sqlite smoke", [sys.executable, "scripts/p3_sqlite_smoke.py"]),
         ("knowledge bank audit", [sys.executable, "scripts/audit_knowledge_bank.py"]),
         (

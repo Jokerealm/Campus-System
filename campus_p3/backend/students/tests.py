@@ -123,7 +123,8 @@ class StudentApiTests(TestCase):
         )
         self.assertEqual(detail_response.status_code, 200)
         detail = detail_response.json()["data"]
-        self.assertEqual(detail["status"], WrongQuestion.Status.RECOGNIZED)
+        self.assertEqual(detail["status"], WrongQuestion.Status.CONFIRMED)
+        self.assertEqual(detail["confirmed_knowledge_point_ids"], [self.triangle_sides.knowledge_point_id])
         self.assertIn("不能围成三角形", detail["question"]["stem_html"])
         self.assertEqual(
             detail["knowledge_candidates"][0]["knowledge_point_id"],
@@ -315,7 +316,10 @@ class StudentApiTests(TestCase):
             **headers,
         )
 
-        self.assertEqual(failed.status_code, 503)
+        self.assertEqual(failed.status_code, 200)
+        self.assertEqual(failed.json()["data"]["status"], "recognition_failed")
+        archived = self.client.get("/api/student/v1/notebook/entries", **self.student_headers).json()["data"]["items"]
+        self.assertEqual(archived[0]["wrong_question_id"], failed.json()["data"]["wrong_question_id"])
         wrong_question = WrongQuestion.objects.get()
         self.assertEqual(
             wrong_question.status,
@@ -339,6 +343,70 @@ class StudentApiTests(TestCase):
             "job_retry_001",
         )
         self.assertEqual(WrongQuestion.objects.count(), 1)
+
+    @patch("students.views.get_p1_client")
+    def test_inline_photo_archives_each_question_once_and_exports_whole_student_scope(self, get_client):
+        def part(text):
+            return {"question": {"stem_text": text, "answer_text": "4"}, "knowledge_candidates": []}
+        parts = [part(f"连续题号 {i}") for i in range(1, 9)]
+        get_client.return_value.recognize_wrong_question.return_value = {
+            "job_id": "multi", "status": "succeeded", "result": {**parts[0], "additional_questions": parts[1:]},
+        }
+        def post():
+            raw = SimpleUploadedFile("mobile-photo", b"\x89PNG\r\n\x1a\nexample", content_type="application/octet-stream")
+            return self.client.post("/api/student/v1/wrong-questions", self._upload_payload(raw), format="multipart",
+                                    HTTP_IDEMPOTENCY_KEY="photo-01", **self.student_headers)
+        upload = post()
+        self.assertEqual(upload.status_code, 200)
+        ids = upload.json()["data"]["archived_question_ids"]
+        self.assertEqual(len(ids), 8)
+        self.assertEqual(post().json()["data"]["archived_question_ids"], ids)
+        self.assertEqual(WrongQuestion.objects.values_list("file", flat=True).distinct().count(), 1)
+        get_client.return_value.recognize_wrong_question.assert_called_once()
+        collection = "/api/student/v1/notebook/entries"
+        records = self.client.get(collection, **self.student_headers).json()["data"]["items"]
+        self.assertEqual([item["wrong_question_id"] for item in records], ids)
+        self.assertEqual(records[-1]["question"]["stem_text"], "连续题号 8")
+        self.assertEqual(self.client.get(collection, HTTP_X_STUDENT_ID="other").json()["data"]["items"], [])
+        self.assertEqual(self.client.get(collection, HTTP_X_TENANT_ID="other", **self.student_headers).json()["data"]["items"], [])
+
+    @patch("students.views.get_p1_client")
+    def test_uncertain_photo_and_invalid_provider_result_keep_originals(self, get_client):
+        recognize = get_client.return_value.recognize_wrong_question
+        recognize.side_effect = [
+            {"job_id": "uncertain", "status": "succeeded", "result": {
+                "question": {"stem_text": "第1题和第3题的文字", "check_split": True}, "knowledge_candidates": [],
+            }},
+            {"job_id": "bad-result", "status": "succeeded", "result": {"invalid": True}},
+        ]
+        mixed = self._upload_wrong_question().json()["data"]
+        self.assertEqual(mixed["status"], WrongQuestion.Status.RECOGNIZED)
+        failed = self._upload_wrong_question().json()["data"]
+        self.assertEqual(failed["status"], WrongQuestion.Status.RECOGNITION_FAILED)
+        items = self.client.get("/api/student/v1/notebook/entries", **self.student_headers).json()["data"]["items"]
+        self.assertEqual({e["wrong_question_id"] for e in items}, {mixed["wrong_question_id"], failed["wrong_question_id"]})
+        for row in items:
+            response = self.client.get(f"/api/student/v1/wrong-questions/{row['wrong_question_id']}/photo", **self.student_headers)
+            self.assertEqual(b"".join(response.streaming_content), b"\x89PNG\r\n\x1a\nmock-image")
+
+    def test_solved_photo_is_searchable_and_late_analysis_preserves_manual_correction(self):
+        row = self._create_confirmed_wrong_question()
+        row.question = {"stem_text": "题目原文", "topic": "初步分类", "needs_review": True}
+        row.save()
+        url = f"/api/student/v1/wrong-questions/{row.wrong_question_id}"
+        item = self.client.get(url, **self.student_headers).json()["data"]
+        solution = {"topic": "勾股定理", "question_type": "填空题", "revision": item["updated_at"]}
+        self.assertEqual(self.client.patch(url, solution, format="json", **self.student_headers).status_code, 200)
+        page = self.client.get("/api/student/v1/wrong-questions", {"q": "勾股定理"}, **self.student_headers).json()["data"]
+        self.assertEqual([entry["topic"] for entry in page["items"]], ["勾股定理"])
+        self.assertEqual(self.client.get(url, **self.student_headers).json()["data"]["topic"], "初步分类")
+        changed = self.client.put(url + "/confirm", {"stem_html":"<p>订正题干</p>", "topic":"人工核对",
+            "knowledge_point_ids":[], "question_type":"证明题"}, format="json", **self.student_headers)
+        self.assertEqual(changed.status_code, 200)
+        self.client.patch(url, solution, format="json", **self.student_headers)
+        latest = self.client.get(url, **self.student_headers).json()["data"]
+        self.assertEqual((latest["topic"], latest["question"]["question_type"]), ("人工核对", "证明题"))
+        self.assertNotIn("solved_classification", latest["question"])
 
     @patch("students.views.get_p1_client")
     def test_failed_async_job_moves_wrong_question_to_failed_state(self, get_client):

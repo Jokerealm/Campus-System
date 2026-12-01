@@ -9,6 +9,7 @@ import { RoleDashboard } from "./RoleDashboards";
 import TeacherTools from "./TeacherTools";
 import TeacherHero from "./TeacherHero";
 import StudentAnswer from "./StudentAnswer";
+import LearningCoach, { type CoachReport } from "./LearningCoach";
 import { UserRound } from "lucide-react";
 
 const CLIENT_CONTEXT = {
@@ -440,6 +441,7 @@ type StudentPersonalReportAction = {
 };
 
 type StudentPersonalReport = {
+  coach?: CoachReport;
   student_id: string;
   source: string;
   generated_at: string;
@@ -1342,7 +1344,7 @@ async function apiEnvelopeRequest<T>(path: string, init?: RequestInit): Promise<
     let message = "请求失败";
     try {
       const payload = await response.json();
-      message = payload?.detail?.message || payload?.message || message;
+      message = payload?.detail?.message || (typeof payload?.detail === "string" ? payload.detail : payload?.message) || message;
     } catch {
       message = response.statusText || message;
     }
@@ -1387,7 +1389,7 @@ async function apiStudentEnvelopeRequest<T>(path: string, studentId: string, ini
     let message = path;
     try {
       const payload = await response.json();
-      message = payload?.detail?.message || payload?.message || message;
+      message = payload?.detail?.message || (typeof payload?.detail === "string" ? payload.detail : payload?.message) || message;
     } catch {
       message = response.statusText || message;
     }
@@ -3630,11 +3632,13 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
 }
 
 const studentTabs = [
+  ["coach", "AI 陪跑"],
   ["student-report", "学习诊断"], ["notebook", "错题本"], ["student-practice", "专项练习"], ["student-history", "作答记录"],
 ] as const;
 
 function currentStudentTab() {
-  return studentTabs.find(([id]) => "#" + id === window.location.hash)?.[0] || "student-report";
+  if (window.location.hash.startsWith("#coach?")) return "coach";
+  return studentTabs.find(([id]) => "#" + id === window.location.hash)?.[0] || "coach";
 }
 
 function StudentPracticeApp() {
@@ -3659,6 +3663,8 @@ function StudentPracticeApp() {
 
   const selected = items.find((item) => item.bank_question_id === selectedId) || items[0] || null;
   const reportWeak = report?.mastery.weak ?? [];
+  const coachWeak = (report?.coach?.weak ?? []).filter(topic => !reportWeak.some(p => p.knowledge_point_name === topic));
+  const weakCount = reportWeak.length + coachWeak.length;
   const reportActions = report?.next_actions ?? [];
   const historyItems = history?.items ?? [];
 
@@ -3690,7 +3696,6 @@ function StudentPracticeApp() {
       setItems(data.items);
       setSource(data.source);
       setSelectedId(data.items[0]?.bank_question_id || "");
-      setMessage(data.source === "local-fallback" ? "题库服务暂时离线，恢复连接后可保存作答。" : "");
     } catch (err) {
       setItems([]);
       setSource("");
@@ -3758,17 +3763,19 @@ function StudentPracticeApp() {
     <main className="student-page">
       <header className="workspace-heading">
         <h1>我的学习空间</h1>
-        <button onClick={() => void loadRecommendations()} disabled={busy}>{busy ? "加载中" : "刷新学习记录"}</button>
+        {tab !== "coach" && tab !== "notebook" && <button onClick={() => void loadRecommendations()} disabled={busy}>{busy ? "加载中" : "刷新学习记录"}</button>}
       </header>
       <nav className="campus-section-nav" aria-label="学生学习">
         {studentTabs.map(([id, title]) => <a key={id} href={`#${id}`} aria-current={tab === id ? "page" : undefined}>{title}</a>)}
         <a href={scienceUrl("student", "#tutor")}>AI 答疑 ↗</a>
       </nav>
 
-      {(message || error) && (
+      {tab !== "coach" && tab !== "notebook" && (message || error) && (
         <div className={error ? "alert error" : "alert"}>{error || message}</div>
       )}
 
+      {tab === "coach" && <LearningCoach studentId={studentId} request={apiStudentEnvelopeRequest} tutorUrl={scienceUrl("student", "#tutor")}
+        onSaved={() => { void loadReport(studentId, true); void loadHistory(studentId, historyFilter, true); }}/>}
       <section hidden={tab !== "student-report"} id="student-report" className="student-report-shell" aria-label="个人学习报告">
         <article className="student-report-card primary-report">
           <div className="student-card-head">
@@ -3779,7 +3786,7 @@ function StudentPracticeApp() {
             <strong>{report ? studentReportLevelText(report.summary.report_level) : "等待数据"}</strong>
             <span>
               {report
-                ? (report.summary.answer_count ? `正确率 ${pct(report.summary.accuracy_rate)} · 平均掌握度 ${pct(report.summary.average_mastery_rate)}` : "完成练习后查看正确率与掌握度")
+                ? (report.summary.answer_count ? `正确率 ${pct(report.summary.accuracy_rate)}${report.summary.mastery_count ? " · 平均掌握度 " + pct(report.summary.average_mastery_rate) : ""}` : "完成练习后查看正确率与掌握度")
                 : "刷新后生成学生学习画像"}
             </span>
           </div>
@@ -3794,7 +3801,7 @@ function StudentPracticeApp() {
             </div>
             <div>
               <span>待强化</span>
-              <strong>{reportWeak.length}</strong>
+              <strong>{weakCount}</strong>
             </div>
           </div>
           <button onClick={() => void loadReport()} disabled={busy}>
@@ -3805,9 +3812,9 @@ function StudentPracticeApp() {
         <article className="student-report-card">
           <div className="student-panel-head">
             <span>薄弱知识点</span>
-            <strong>{reportWeak.length} 项</strong>
+            <strong>{weakCount} 项</strong>
           </div>
-          {reportWeak.length ? (
+          {weakCount ? (
             <div className="student-report-list">
               {reportWeak.map((item) => (
                 <button key={item.knowledge_point_id} type="button" className="student-report-row student-point-link"
@@ -3816,6 +3823,8 @@ function StudentPracticeApp() {
                   <strong>{pct(item.mastery_rate)} · 练习 →</strong>
                 </button>
               ))}
+              {coachWeak.map(topic => <a className="student-report-row student-point-link" key={topic} href={`#coach?topic=${encodeURIComponent(topic)}`}>
+                <span>{topic}</span><strong>同步复习 →</strong></a>)}
             </div>
           ) : (
             <p className="student-muted">完成练习或确认错题后，系统会给出薄弱项。</p>
@@ -3841,7 +3850,7 @@ function StudentPracticeApp() {
         </article>
       </section>
 
-      <div hidden={tab !== "notebook"}><WrongNotebook key={studentId} studentId={studentId.trim() || CLIENT_CONTEXT.studentId}
+      <div hidden={tab !== "notebook"}><WrongNotebook key={studentId} studentId={studentId.trim() || CLIENT_CONTEXT.studentId} defaultGrade={report?.coach?.profile?.grade}
         apiBase={API_BASE} headers={studentHeaders} request={apiStudentEnvelopeRequest}
         onFiled={() => { void loadRecommendations(); }} /></div>
 
@@ -3880,13 +3889,13 @@ function StudentPracticeApp() {
             {historyItems.map((item) => (
               <article key={item.answer_record_id} className={item.is_correct ? "student-history-row correct" : "student-history-row"}>
                 <div>
-                  <span>{item.bank_question_id}</span>
+                  <span>{new Date(item.created_at).toLocaleDateString("zh-CN")} · {questionTypeText(item.question_type) || "练习"}</span>
                   <strong>{item.content_preview || item.question_type}</strong>
                   <em>{item.knowledge_point_ids.slice(0, 3).join(" · ") || "未绑定知识点"}</em>
                 </div>
                 <div>
                   <strong>{item.is_correct ? "正确" : "待订正"}</strong>
-                  <span>{item.answer_text || "未填写"} · {item.used_seconds}s</span>
+                  <span>{item.answer_text || "未填写"}{item.used_seconds > 0 ? ` · ${item.used_seconds} 秒` : ""}</span>
                 </div>
               </article>
             ))}

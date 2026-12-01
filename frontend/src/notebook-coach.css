@@ -1,0 +1,102 @@
+.notebook-coach {
+  margin-top: 18px;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line-2);
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.notebook-coach h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.notebook-coach p,
+.notebook-coach li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.coach-head,
+.coach-actions,
+.coach-picker,
+.coach-qa form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.coach-head {
+  justify-content: space-between;
+}
+.notebook-coach button {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+}
+.coach-picker button[aria-pressed="true"] {
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+.notebook-coach .coach-question,
+.notebook-coach .coach-solution,
+.notebook-coach .coach-turn {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 15px;
+  display: grid;
+  gap: 8px;
+}
+.coach-qa,
+.coach-answer {
+  display: grid;
+  gap: 9px;
+}
+.coach-qa form {
+  flex-wrap: nowrap;
+}
+.coach-qa form input {
+  flex: 1;
+}
+.coach-qa form button {
+  flex: none;
+}
+.notebook-coach > button {
+  justify-self: start;
+}
+.notebook-coach summary {
+  cursor: pointer;
+}
+.coach-solution ol {
+  padding-left: 22px;
+  margin: 4px 0;
+}
+.coach-error {
+  color: var(--red);
+}
+.coach-figure {
+  width: min(360px, 100%);
+  height: auto;
+  background: #fff;
+  border-radius: 8px;
+}
+.coach-figure text {
+  fill: #192e48;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+.coach-bank-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.coach-bank-images figure {
+  margin: 0;
+  max-width: 100%;
+}
+.coach-bank-images img {
+  max-width: 100%;
+  max-height: 280px;
+  background: white;
+}

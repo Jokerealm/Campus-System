@@ -1,0 +1,19 @@
+.lesson-library, .related-lesson {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line-2, var(--border));
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 16px;
+}
+.related-lesson { margin-top: 14px; }
+.related-lesson > summary { display: flex; align-items: center; gap: 8px; color: var(--brand-deep, var(--primary)); font-weight: 550; }
+.related-lesson summary, .lesson-player summary { cursor: pointer; }
+.related-lesson > summary > svg { flex-shrink: 0; }
+.lesson-library label { display: grid; gap: 6px; font-size: .86rem; }
+.lesson-library select { max-width: 100%; width: 100%; font: inherit; }
+.lesson-player { display: grid; gap: 12px; margin-top: 12px; }
+.lesson-player p { margin: 0; color: var(--ink-2, var(--text)); line-height: 1.7; }
+.lesson-player video { width: 100%; height: auto; max-height: 65vh; display: block; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 9px; background: #101b2b; }
+.lesson-player ol { display: grid; gap: 7px; margin: 9px 0 0; padding-left: 20px; list-style: decimal; }
+.lesson-player details { font-size: .88rem; }

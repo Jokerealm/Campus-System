@@ -162,6 +162,7 @@ class WrongQuestionUploadView(StudentAPIView):
             questions = questions.filter(
                 Q(question__stem_text__icontains=term) | Q(question__stem_html__icontains=term)
                 | Q(question__topic__icontains=term) | Q(confirmed_knowledge_points__name__icontains=term)
+                | Q(question__needs_review=True, question__solved_classification__topic__icontains=term)
             ).distinct()
         items = []
         for record in questions[offset:offset + limit]:
@@ -169,7 +170,8 @@ class WrongQuestionUploadView(StudentAPIView):
             items.append({
                 "wrong_question_id": record.wrong_question_id, "status": record.status,
                 "stem": unescape(_html_preview(question.get("stem_html"))) or question.get("stem_text", "")[:120],
-                "topic": notebook_topic(record), "subject": record.subject,
+                "topic": (question.get("solved_classification", {}).get("topic") if question.get("needs_review") else None)
+                         or notebook_topic(record), "subject": record.subject,
                 "created_at": record.created_at,
             })
         return api_response(request, data={"items": items, "total": questions.count()})
@@ -280,6 +282,10 @@ class WrongQuestionUploadView(StudentAPIView):
                 "wrong_question_id": wrong_question.wrong_question_id,
                 "recognition_job_id": wrong_question.recognition_job_id,
                 "status": wrong_question.status,
+                "archived_question_ids": list(WrongQuestion.objects.filter(
+                    student_id=wrong_question.student_id, tenant_id=wrong_question.tenant_id,
+                    file=wrong_question.file.name,
+                ).order_by("created_at", "pk").values_list("wrong_question_id", flat=True)),
             },
         )
 
@@ -364,6 +370,7 @@ class WrongQuestionUploadView(StudentAPIView):
                     "subject": wrong_question.subject,
                     "grade": wrong_question.grade,
                     "detect_handwriting": True,
+                    "return_result": True,
                 },
                 request_id=getattr(request, "request_id", None),
                 tenant_id=wrong_question.tenant_id,
@@ -380,11 +387,7 @@ class WrongQuestionUploadView(StudentAPIView):
                 updated_at=timezone.now(),
             )
             wrong_question.refresh_from_db()
-            if isinstance(exc, AIServiceUnavailableError):
-                raise
-            raise AIServiceUnavailableError(
-                "AI service client configuration is invalid"
-            ) from exc
+            return
         WrongQuestion.objects.filter(
             pk=wrong_question.pk,
             status=WrongQuestion.Status.RECOGNIZING,
@@ -396,6 +399,13 @@ class WrongQuestionUploadView(StudentAPIView):
             updated_at=timezone.now(),
         )
         wrong_question.refresh_from_db()
+        if response.get("status") in {"succeeded", "failed"}:
+            try:
+                WrongQuestionDetailView._finish_recognition(wrong_question, response)
+            except AIServiceUnavailableError:
+                # The malformed recognition result was recorded; the original remains archived.
+                pass
+            wrong_question.refresh_from_db()
 
     @staticmethod
     def _signed_file_uri(request, wrong_question):
@@ -414,6 +424,18 @@ class WrongQuestionUploadView(StudentAPIView):
 
 
 class WrongQuestionDetailView(StudentAPIView):
+    def patch(self, request, wrong_question_id):
+        record = get_owned_wrong_question(wrong_question_id=wrong_question_id, tenant_id=request.user.tenant_id,
+                                          student_id=request.user.identifier)
+        revision = serializers.DateTimeField().run_validation(request.data.get("revision"))
+        classification = {k: serializers.CharField(max_length=120).run_validation(request.data[k])
+                          for k in ("topic", "question_type") if k in request.data}
+        if classification and record.question.get("needs_review") and record.updated_at == revision:
+            # A manual correction changes updated_at and clears needs_review. Never replace its classification.
+            WrongQuestion.objects.filter(pk=record.pk, updated_at=revision, question__needs_review=True).update(
+                question={**record.question, "solved_classification": classification})
+        return api_response(request, data={})
+
     @extend_schema(
         responses=inline_serializer(
             name="WrongQuestionDetailResponse",
@@ -499,6 +521,11 @@ class WrongQuestionDetailView(StudentAPIView):
             request_id=request_id,
             tenant_id=wrong_question.tenant_id,
         )
+        WrongQuestionDetailView._finish_recognition(wrong_question, response)
+
+    @staticmethod
+    def _finish_recognition(wrong_question, response):
+        recognition_job_id = wrong_question.recognition_job_id
         status = response.get("status")
         if status in {"queued", "running"}:
             return
@@ -540,17 +567,68 @@ class WrongQuestionDetailView(StudentAPIView):
             )
             raise AIServiceUnavailableError("recognition result is invalid")
 
-        WrongQuestion.objects.filter(
-            pk=wrong_question.pk,
-            status=WrongQuestion.Status.RECOGNIZING,
-            recognition_job_id=recognition_job_id,
-        ).update(
-            question=question,
-            knowledge_candidates=candidates,
-            recognition_error="",
-            status=WrongQuestion.Status.RECOGNIZED,
-            updated_at=timezone.now(),
-        )
+        def archive_status(item):
+            if not (item.get("stem_text") or _html_preview(item.get("stem_html"))):
+                return WrongQuestion.Status.RECOGNITION_FAILED
+            return WrongQuestion.Status.RECOGNIZED if item.get("check_split") else WrongQuestion.Status.CONFIRMED
+
+        first_status = archive_status(question)
+        with transaction.atomic():
+            updated = WrongQuestion.objects.filter(
+                pk=wrong_question.pk, status=WrongQuestion.Status.RECOGNIZING,
+                recognition_job_id=recognition_job_id,
+            ).update(
+                question=question, knowledge_candidates=candidates, recognition_error="",
+                status=first_status,
+                updated_at=timezone.now(),
+            )
+            if not updated:
+                return
+            if first_status == WrongQuestion.Status.CONFIRMED:
+                _save_photo_topic(wrong_question, candidates)
+            # One immutable upload can contain several separately searchable questions.
+            for part in result.get("additional_questions") or []:
+                if not isinstance(part, dict) or not isinstance(part.get("question"), dict):
+                    continue
+                extra = WrongQuestion.objects.create(
+                    wrong_question_id=generate_wrong_question_id(), tenant_id=wrong_question.tenant_id,
+                    student_id=wrong_question.student_id, subject=wrong_question.subject, grade=wrong_question.grade,
+                    file=wrong_question.file.name, knowledge_point_version=wrong_question.knowledge_point_version,
+                    status=archive_status(part["question"]),
+                    question=part["question"],
+                    knowledge_candidates=part.get("knowledge_candidates") or [],
+                )
+                _save_photo_topic(extra, extra.knowledge_candidates)
+
+
+def _save_photo_topic(row, candidates):
+    points, _ = get_knowledge_points_by_public_ids(
+        [c["knowledge_point_id"] for c in candidates if isinstance(c, dict) and c.get("knowledge_point_id")],
+        row.knowledge_point_version,
+    )
+    for candidate in candidates:
+        point = points.get(candidate.get("knowledge_point_id")) if isinstance(candidate, dict) else None
+        if point and point.enabled and point.subject == row.subject and (
+            not point.grade_range or str(row.grade) in map(str, point.grade_range)
+        ):
+            row.confirmed_knowledge_points.set([point])
+            return
+
+
+class NotebookEntriesView(StudentAPIView):
+    def get(self, request):
+        rows = WrongQuestion.objects.filter(
+            tenant_id=request.user.tenant_id, student_id=request.user.identifier,
+        ).prefetch_related("confirmed_knowledge_points").order_by("subject", "created_at", "pk")
+        # Finishing an asynchronous recognition job can add siblings. Read the manifest after it settles.
+        for row in rows.filter(status=WrongQuestion.Status.RECOGNIZING):
+            try:
+                WrongQuestionDetailView._refresh_recognition(request, row)
+            except AIServiceUnavailableError:
+                pass
+        items = [{**serialize_wrong_question(row), "photo_group": hashlib.sha256(row.file.name.encode()).hexdigest()}
+                 for row in rows.iterator(chunk_size=100)]
+        return api_response(request, data={"items": items})
 
 
 class WrongQuestionPhotoView(StudentAPIView):
@@ -660,7 +738,13 @@ class WrongQuestionConfirmView(StudentAPIView):
 
             question = dict(wrong_question.question)
             question["stem_html"] = payload["stem_html"]
-            for key in ("stem_text", "topic", "error_type"):
+            if "stem_text" not in payload:
+                question.pop("stem_text", None)
+            question["needs_review"] = False
+            question.pop("solved_classification", None)
+            question["check_split"] = False
+            question.pop("review_note", None)
+            for key in ("stem_text", "topic", "error_type", "answer_text", "analysis_text"):
                 if key in payload:
                     question[key] = payload[key]
             if "question_type" in payload:

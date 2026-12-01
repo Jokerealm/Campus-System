@@ -1,6 +1,7 @@
 import React from "react";
 import { BookOpenCheck, CalendarDays, ClipboardList, FileStack, GraduationCap, Layers3, RefreshCw, Target } from "lucide-react";
 import "./role-dashboards.css";
+import { CoachProgress, type CoachReport } from "./LearningCoach";
 
 type Mode = "school" | "parent";
 type Props = { mode: Mode; apiBase: string; tenantId: string; authToken: string; actorId?: string };
@@ -11,6 +12,8 @@ type Semester = {
 type Child = { id: string; name: string };
 type Mastery = { knowledge_point_id: string; knowledge_point_name: string; mastery_rate: number };
 type Report = {
+  source?: string;
+  coach?: CoachReport;
   summary: { completed_question_count?: number; answer_count: number; correct_count: number; accuracy_rate: number;
     active_wrong_question_count: number; mastered_wrong_question_count: number; report_level: string };
   mastery: { weak: Mastery[]; strong: Mastery[] };
@@ -102,11 +105,13 @@ function ChildReport({ apiBase, headers, revision, child }: Source & { child: Ch
   const points = Array.from(new Map([...mastery.weak, ...mastery.strong].map(item => [item.knowledge_point_id, item])).values())
     .sort((left, right) => left.mastery_rate - right.mastery_rate);
   return <>
+    {data.source === "local-fallback" && <p className="rd-muted" role="status">题库记录暂未同步，当前显示陪跑学习记录。</p>}
     <div className="metric-grid rd-metrics">
       <Metric title="已完成题目（去重）" value={summary.completed_question_count ?? "—"} icon={BookOpenCheck} />
       <Metric title="累计作答次数" value={summary.answer_count} icon={ClipboardList} />
       <Metric title="答题正确率" value={summary.answer_count ? pct(summary.accuracy_rate) : "—"} icon={Target} />
     </div>
+    {data.coach && (data.coach.profile || Boolean(data.coach.notebook_attempts)) && <section className="rd-panel"><h2>陪跑学习记录</h2><CoachProgress data={data.coach}/></section>}
     <div className="rd-columns">
       <section className="rd-panel"><h2>学情诊断</h2><strong className="rd-diagnosis">{diagnostic[summary.report_level] || "学情评估"}</strong>
         <div className="rd-wrong"><span>待复习错题 <b>{summary.active_wrong_question_count}</b></span><span>已掌握错题 <b>{summary.mastered_wrong_question_count}</b></span></div>

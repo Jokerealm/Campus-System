@@ -97,3 +97,7 @@
 @media (max-width: 700px) {
   .notebook-layout, .notebook-review { grid-template-columns: minmax(0,1fr); }
 }
+.notebook-export { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.notebook-export button { display: inline-flex; align-items: center; gap: 6px; }
+.notebook-editor details label { display: grid; gap: 5px; margin-top: 8px; }
+@media(max-width:520px) { .notebook-heading { align-items: flex-start; flex-wrap: wrap; } }

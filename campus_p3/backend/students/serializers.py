@@ -17,7 +17,7 @@ IMAGE_SIGNATURES = {
 }
 IMAGE_EXTENSIONS = {
     "image/png": {".png"},
-    "image/jpeg": {".jpg", ".jpeg"},
+    "image/jpeg": {".jpg", ".jpeg", ".jfif", ".jpe"},
     "image/webp": {".webp"},
 }
 
@@ -42,17 +42,8 @@ class WrongQuestionUploadSerializer(serializers.Serializer):
                 ["image/jpeg", "image/png", "image/webp"],
             )
         )
-        content_type = getattr(uploaded_file, "content_type", "")
-        if content_type not in allowed_types:
-            raise UnsupportedFileTypeError(
-                f"unsupported wrong-question image type: {content_type or 'unknown'}"
-            )
-        suffix = Path(uploaded_file.name).suffix.lower()
-        if suffix not in IMAGE_EXTENSIONS.get(content_type, set()):
-            raise UnsupportedFileTypeError(
-                "wrong-question file extension does not match its declared image type"
-            )
-        signature_validator = IMAGE_SIGNATURES.get(content_type)
+        content_type = (getattr(uploaded_file, "content_type", "") or "").partition(";")[0].strip().lower()
+        content_type = {"image/jpg": "image/jpeg", "image/pjpeg": "image/jpeg", "image/x-png": "image/png"}.get(content_type, content_type)
         try:
             header = uploaded_file.read(16)
             uploaded_file.seek(0)
@@ -60,10 +51,17 @@ class WrongQuestionUploadSerializer(serializers.Serializer):
             raise UnsupportedFileTypeError(
                 "wrong-question image could not be inspected"
             ) from exc
-        if signature_validator is None or not signature_validator(header):
+        detected = next((mime for mime, valid in IMAGE_SIGNATURES.items() if valid(header)), None)
+        if detected not in allowed_types or content_type not in {detected, "", "application/octet-stream"}:
             raise UnsupportedFileTypeError(
                 "wrong-question file content does not match its declared image type"
             )
+        uploaded_file.content_type = detected
+        suffix = Path(uploaded_file.name).suffix.lower()
+        if not suffix:
+            uploaded_file.name += {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}[detected]
+        elif suffix not in IMAGE_EXTENSIONS[detected]:
+            raise UnsupportedFileTypeError("wrong-question filename does not match the image format")
         return uploaded_file
 
 
@@ -72,6 +70,8 @@ class WrongQuestionConfirmSerializer(serializers.Serializer):
     stem_text = serializers.CharField(required=False, allow_blank=False, max_length=30000)
     topic = serializers.CharField(required=False, allow_blank=True, max_length=120)
     error_type = serializers.CharField(required=False, allow_blank=True, max_length=64)
+    answer_text = serializers.CharField(required=False, allow_blank=True, max_length=30000)
+    analysis_text = serializers.CharField(required=False, allow_blank=True, max_length=30000)
     question_type = serializers.CharField(
         required=False,
         allow_blank=False,

@@ -94,7 +94,7 @@ export function CampusHome({loadReadiness}: {loadReadiness: () => Promise<{facts
     { label: "拍照收录错题", Icon: Camera, url: appUrl("student", "#notebook") },
     { label: "班级考试分析", Icon: ChartNoAxesCombined, url: appUrl("teacher", "#workspace") },
     { label: "孩子的学习诊断", Icon: CheckCheck, url: appUrl("parent") },
-    { label: "专项练习", Icon: BookOpen, url: appUrl("student", "#student-practice") },
+    { label: "学生 AI 陪跑", Icon: BookOpen, url: appUrl("student", "#coach") },
   ];
   return <main className="campus-home">
     <header className="teacher-hero campus-home-hero">
