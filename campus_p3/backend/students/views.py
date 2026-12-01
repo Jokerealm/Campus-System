@@ -1081,6 +1081,7 @@ class PracticeAnswerHistoryView(StudentAPIView):
             "bank_question_id": answer.question.bank_question_id,
             "question_type": answer.question.question_type,
             "content_preview": _html_preview(answer.question.content_html),
+            "content_html": answer.question.content_html,
             "answer_text": answer.answer_text,
             "is_correct": answer.is_correct,
             "used_seconds": answer.used_seconds,

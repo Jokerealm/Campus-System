@@ -26,6 +26,15 @@
 .student-page .student-point-link:hover { background: var(--brand-soft); transform: none; }
 .student-page .student-practice-layout { grid-template-columns: minmax(230px, .44fr) minmax(0,1fr); }
 .student-page .student-practice-list { align-content: start; padding: 18px; }
+.student-practice-list, .student-practice-item, .student-practice-card { grid-template-columns: minmax(0, 1fr); }
+.student-practice-item > strong { min-width: 0; }
+.student-practice-item .math-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.65;
+}
 .student-page #practice-focus { color: var(--ink); border-color: var(--line-2); background: var(--panel-solid); }
 .student-page .student-practice-item.active, .student-page .student-history-actions button.active {
   color: var(--ink);
@@ -33,7 +42,7 @@
   background: linear-gradient(120deg, var(--brand-soft-2), var(--brand-soft));
   box-shadow: 0 0 0 1px var(--brand-soft);
 }
-.student-page .student-practice-item.active em, .student-page .student-practice-item.active span { color: var(--ink-2); }
+.student-page .student-practice-item.active > em, .student-page .student-practice-item.active > span { color: var(--ink-2); }
 .student-page .student-practice-item.active strong { color: var(--ink); }
 .student-page .student-answer-result { margin: 16px 0; border-left: 3px solid var(--brand); border-top: 0; padding: 14px 18px; background: var(--brand-soft); border-radius: var(--radius-sm, 8px); }
 .student-page .student-answer-result summary { cursor: pointer; }

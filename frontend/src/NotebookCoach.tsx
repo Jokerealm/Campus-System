@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { API_BASE } from "./CampusWorkspace";
 import { PhotoMatches } from "./PhotoMatches";
+import { MathContent } from "./MathContent";
 import { RelatedLessonVideo } from "./lesson-videos/LessonVideo";
 import "./notebook-coach.css";
 
@@ -296,9 +297,9 @@ export function NotebookCoach({
       {variant && (
         <div className="coach-question">
           <small>
-            {variant.topic} · {variant.question_type} · {variant.source}
+            <MathContent as="span" text={variant.topic} /> · {variant.question_type} · {variant.source}
           </small>
-          <p>{variant.stem}</p>
+          <p><MathContent as="span" text={variant.stem} /></p>
           {variant.diagram && <Figure diagram={variant.diagram} />}
         </div>
       )}
@@ -315,21 +316,21 @@ export function NotebookCoach({
         >
           <summary>原题解析</summary>
           <small>
-            {saved.analysis.source} · {saved.analysis.topic}
+            {saved.analysis.source} · <MathContent as="span" text={saved.analysis.topic} />
           </small>
           <ol>
             {saved.analysis.steps.map((step, i) => (
-              <li key={i}>{step}</li>
+              <li key={i}><MathContent text={step} /></li>
             ))}
           </ol>
           <p>
             <b>答案　</b>
-            {saved.analysis.answer}
+            <MathContent as="span" text={saved.analysis.answer} />
           </p>
           {saved.analysis.pitfall && (
             <p>
               <b>易错点　</b>
-              {saved.analysis.pitfall}
+              <MathContent as="span" text={saved.analysis.pitfall} />
             </p>
           )}
         </details>
@@ -369,9 +370,9 @@ export function NotebookCoach({
         <div className="coach-solution">
           <p>
             <b>答案　</b>
-            {keyText.answer}
+            <MathContent as="span" text={keyText.answer} />
           </p>
-          <p>{keyText.solution}</p>
+          <p><MathContent as="span" text={keyText.solution} /></p>
         </div>
       )}
       {attempt && finished && (
@@ -390,12 +391,12 @@ export function NotebookCoach({
               重新作答
             </button>
           </div>
-          <p>你的作答　{attempt.answer_text}</p>
-          <p>{attempt.feedback}</p>
+          <p>你的作答　<MathContent as="span" text={attempt.answer_text} /></p>
+          <p><MathContent as="span" text={attempt.feedback} /></p>
           <details>
             <summary>参考答案与解析</summary>
-            <p>{attempt.answer}</p>
-            <p>{attempt.solution}</p>
+            <p><MathContent as="span" text={attempt.answer} /></p>
+            <p><MathContent as="span" text={attempt.solution} /></p>
           </details>
         </div>
       )}
@@ -410,8 +411,8 @@ export function NotebookCoach({
         </div>
         {chats.map((m, i) => (
           <div className="coach-turn" key={i}>
-            <strong>{m.message}</strong>
-            <p>{m.reply}</p>
+            <strong><MathContent as="span" text={m.message} /></strong>
+            <p><MathContent as="span" text={m.reply} /></p>
           </div>
         ))}
         <form

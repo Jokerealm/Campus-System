@@ -490,7 +490,7 @@ def run(path, scope, ctx, req, read_photo):
             else ctx["knowledge_point_ids"],
             "mastery_snapshot": [],
             "answer_record_id": "coach_" + uuid4().hex,
-            "content_preview": question["stem"][:180],
+            "content_preview": question["stem"],
             "answer_text": work,
             "is_correct": correct,
             "used_seconds": req.used_seconds,

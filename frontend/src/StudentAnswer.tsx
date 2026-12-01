@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { MathContent } from "./MathContent";
 import "./student-learning.css";
 
 type Result = {
@@ -81,8 +82,8 @@ export default function StudentAnswer({ active, online, studentId, questionId, b
     </label>
     {result && <div className="student-answer-result" role="status">
       <strong>{result.status === "needs_self_assessment" ? "核对后保存作答" : `${result.grading_method === "self" ? "自评" : "核对结果"} · ${result.is_correct ? "正确" : "待订正"} · 已保存`}</strong>
-      <p style={{ whiteSpace: "pre-wrap" }}>{result.reference_answer ? `参考答案　${result.reference_answer}` : "本题暂无参考答案，请按老师的讲评自评。"}</p>
-      {result.explanation && <details><summary>解题分析</summary><p style={{ whiteSpace: "pre-wrap" }}>{result.explanation}</p></details>}
+      <p>{result.reference_answer ? <>参考答案　<MathContent as="span" text={result.reference_answer} /></> : "本题暂无参考答案，请按老师的讲评自评。"}</p>
+      {result.explanation && <details><summary>解题分析</summary><MathContent text={result.explanation} /></details>}
       {!!result.updated_mastery?.length && <div className="mastery-grid">
         {result.updated_mastery.map(item => <div className="mastery-chip" key={item.knowledge_point_id}>
           <span>{item.knowledge_point_name || item.knowledge_point_id}</span><strong>{Math.round(item.mastery_rate * 100)}%</strong>

@@ -1,10 +1,13 @@
 import React from "react";
+import { MathContent } from "./MathContent";
+import { MathMarkdown } from "./MathMarkdown";
 import ReactDOM from "react-dom/client";
 import { WrongNotebook } from "./WrongNotebook";
 import "./styles.css";
 import { readStoredTheme, useCampusTheme } from "./theme";
 
-import { API_BASE, CampusHome, CampusShell, scienceUrl, type WorkspaceMode } from "./CampusWorkspace";
+import { API_BASE, CampusHome, CampusShell, type WorkspaceMode } from "./CampusWorkspace";
+import { tutorUrl } from "./campus-routes";
 import { RoleDashboard } from "./RoleDashboards";
 import TeacherTools from "./TeacherTools";
 import TeacherHero from "./TeacherHero";
@@ -420,6 +423,7 @@ type StudentRecentAnswer = {
 
 type StudentPracticeHistoryItem = StudentRecentAnswer & {
   content_preview: string;
+  content_html?: string;
 };
 
 type StudentPracticeHistory = {
@@ -568,156 +572,6 @@ function optionImages(images: QuestionImageRef[], label: string) {
   return images.filter((image) => isOptionImageRole(image.role || "", label));
 }
 
-function isMarkdownTableSeparator(line: string) {
-  return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line.trim());
-}
-
-function splitMarkdownTableRow(line: string) {
-  let text = line.trim();
-  if (text.startsWith("|")) text = text.slice(1);
-  if (text.endsWith("|")) text = text.slice(0, -1);
-  return text.split("|").map((cell) => cell.trim());
-}
-
-function isLikelyMarkdownTable(block: string[]) {
-  const rows = block.map((line) => line.trim()).filter(Boolean);
-  if (rows.length < 2) return false;
-  const splitRows = rows.filter((line) => !isMarkdownTableSeparator(line)).map(splitMarkdownTableRow);
-  if (!splitRows.length) return false;
-  const hasSeparator = rows.some(isMarkdownTableSeparator);
-  const enoughColumns = splitRows.filter((row) => row.length >= 3).length >= 2;
-  return hasSeparator || enoughColumns;
-}
-
-function renderMathCases(body: string) {
-  const rows = body
-    .split(/\\\\+/)
-    .map((row) => row.replace(/^\s*\$|\$\s*$/g, "").trim())
-    .filter(Boolean);
-  if (!rows.length) return "";
-  return `<span class="math-cases" aria-label="方程组或不等式组"><span class="math-cases-brace">{</span><span class="math-cases-rows">${rows
-    .map((row) => `<span>${renderInlineMath(row)}</span>`)
-    .join("")}</span></span>`;
-}
-
-function replaceMathCases(value: string) {
-  const renderedCases: string[] = [];
-  const stash = (_match: string, body: string) => {
-    const token = `MATHCASEPLACEHOLDER${renderedCases.length}END`;
-    renderedCases.push(renderMathCases(body));
-    return token;
-  };
-  const text = value
-    .replace(/\$?\\left\\\{\s*\\begin\{array\}\{[lcr]+\}([\s\S]*?)\\end\{array\}\s*\\right\.?\$?/g, stash)
-    .replace(/\$?\\left\\\{\s*\\begin\{cases\}([\s\S]*?)\\end\{cases\}\s*\\right\.?\$?/g, stash)
-    .replace(/\$?\\begin\{cases\}([\s\S]*?)\\end\{cases\}\$?/g, stash);
-  return { text, renderedCases };
-}
-
-function renderInlineMath(value: string) {
-  const { text, renderedCases } = replaceMathCases(value);
-  let htmlText = escapeHtml(text)
-    .replace(/\\times/g, "×")
-    .replace(/\\cdot/g, "·")
-    .replace(/\\leq/g, "≤")
-    .replace(/\\geq/g, "≥")
-    .replace(/\\neq/g, "≠")
-    .replace(/\\angle/g, "∠")
-    .replace(/\\triangle/g, "△")
-    .replace(/\\pi/g, "π")
-    .replace(/\\sqrt\{([^{}]+)\}/g, "√$1")
-    .replace(/\\overline\{([^{}]+)\}/g, '<span class="math-overline">$1</span>')
-    .replace(/\\bar\{([^{}]+)\}/g, '<span class="math-overline">$1</span>')
-    .replace(/\\vec\{([^{}]+)\}/g, '<span class="math-vector">$1</span>');
-
-  htmlText = htmlText.replace(
-    /\\frac\{([^{}]+)\}\{([^{}]+)\}/g,
-    (_match, numerator: string, denominator: string) =>
-      `<span class="math-frac"><span>${numerator}</span><span>${denominator}</span></span>`,
-  );
-  htmlText = htmlText
-    .replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>")
-    .replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>")
-    .replace(/\^([0-9A-Za-z+\-]+)/g, "<sup>$1</sup>")
-    .replace(/_([0-9A-Za-z+\-]+)/g, "<sub>$1</sub>")
-    .replace(/_{3,}/g, '<span class="math-blank" aria-label="填空"></span>')
-    .replace(/\$/g, "");
-  renderedCases.forEach((caseHtml, index) => {
-    htmlText = htmlText.replace(`MATHCASEPLACEHOLDER${index}END`, caseHtml);
-  });
-
-  return htmlText;
-}
-
-function renderMarkdownTable(block: string[]) {
-  const rows = block.filter((line) => !isMarkdownTableSeparator(line)).map(splitMarkdownTableRow);
-  const columnCount = Math.max(...rows.map((row) => row.length), 0);
-  if (!columnCount) return "";
-  const normalizedRows = rows.map((row) => [...row, ...Array(Math.max(0, columnCount - row.length)).fill("")]);
-  const [header, ...bodyRows] = normalizedRows;
-  const head = `<thead><tr>${header.map((cell) => `<th>${renderInlineMath(cell)}</th>`).join("")}</tr></thead>`;
-  const body = `<tbody>${bodyRows
-    .map((row) => `<tr>${row.map((cell) => `<td>${renderInlineMath(cell)}</td>`).join("")}</tr>`)
-    .join("")}</tbody>`;
-  return `<div class="render-table-wrap"><table>${head}${body}</table></div>`;
-}
-
-function renderQuestionImages(images: QuestionImageRef[], renderedPaths: Set<string> = new Set()) {
-  const safeImages = images.filter((image) => image.path && !renderedPaths.has(questionImageUrl(image.path)));
-  if (!safeImages.length) return "";
-  return `<div class="render-image-grid">${safeImages
-    .map((image) => {
-      const src = escapeHtml(questionImageUrl(image.path));
-      const caption = escapeHtml(image.role || image.image_id || "题图");
-      return `<figure><img src="${src}" alt="${caption}" /><figcaption>${caption}</figcaption></figure>`;
-    })
-    .join("")}</div>`;
-}
-
-function renderQuestionContent(value: string, images: QuestionImageRef[] = []) {
-  const hasStructuredImages = images.some((image) => image.path);
-  const renderedImagePaths = new Set<string>();
-  const lines = (value || "").replace(/\r\n/g, "\n").split("\n");
-  const parts: string[] = [];
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = hasStructuredImages ? stripInlineImageMarkers(lines[index]) : lines[index];
-    const trimmed = line.trim();
-    if (hasStructuredImages && (isStandaloneImageMarker(trimmed) || isMarkdownImageLine(trimmed))) {
-      continue;
-    }
-    if (!trimmed) {
-      parts.push('<div class="render-gap" aria-hidden="true"></div>');
-      continue;
-    }
-
-    if (trimmed.includes("|")) {
-      const block: string[] = [];
-      let cursor = index;
-      while (cursor < lines.length && lines[cursor].trim() && lines[cursor].includes("|")) {
-        block.push(lines[cursor]);
-        cursor += 1;
-      }
-      if (isLikelyMarkdownTable(block)) {
-        parts.push(renderMarkdownTable(block));
-        index = cursor - 1;
-        continue;
-      }
-    }
-
-    const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-    if (imageMatch) {
-      const src = escapeHtml(questionImageUrl(imageMatch[2]));
-      renderedImagePaths.add(questionImageUrl(imageMatch[2]));
-      const caption = escapeHtml(imageMatch[1] || "题图");
-      parts.push(`<figure class="render-inline-image"><img src="${src}" alt="${caption}" /><figcaption>${caption}</figcaption></figure>`);
-      continue;
-    }
-
-    parts.push(`<p>${renderInlineMath(trimmed)}</p>`);
-  }
-  return `${parts.join("")}${renderQuestionImages(images, renderedImagePaths)}` || '<p class="muted-text">待补充题干</p>';
-}
-
 function QuestionStemRenderer({
   text,
   images = [],
@@ -729,7 +583,8 @@ function QuestionStemRenderer({
   compact?: boolean;
   onClick?: () => void;
 }) {
-  const rendered = React.useMemo(() => renderQuestionContent(text, images), [text, images]);
+  const figures = images.filter(image => image.path);
+  const source = figures.length ? text.split("\n").filter(line => !isStandaloneImageMarker(line)).map(stripInlineImageMarkers).join("\n") : text;
   const interactiveProps = onClick
     ? {
         role: "button",
@@ -743,9 +598,15 @@ function QuestionStemRenderer({
   return (
     <div
       className={`question-rendered${compact ? " compact" : ""}${onClick ? " editable" : ""}`}
-      dangerouslySetInnerHTML={{ __html: rendered }}
       {...interactiveProps}
-    />
+    >
+      {source.trim() && <MathMarkdown text={source} imageUrl={questionImageUrl} hideImages={figures.length > 0}/>}
+      {figures.length > 0 && <div className="render-image-grid">{figures.map((image, index) => {
+        const caption = image.role || image.image_id || "题图";
+        return <figure key={index}><img src={questionImageUrl(image.path)} alt={caption}/><figcaption>{caption}</figcaption></figure>;
+      })}</div>}
+      {!source.trim() && !figures.length && <p className="muted-text">待补充题干</p>}
+    </div>
   );
 }
 
@@ -784,20 +645,6 @@ function QuestionOptionsRenderer({
       ))}
     </div>
   );
-}
-
-function htmlPreview(value: string, maxLength = 56) {
-  const text = value
-    .replace(/<br\s*\/?>/gi, " ")
-    .replace(/<\/p>/gi, " ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return text.length > maxLength ? `${text.slice(0, maxLength)}...` : text;
 }
 
 function htmlToEditableText(value: string) {
@@ -3234,7 +3081,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                     <details key={item.bank_question_id} className="recommendation-card">
                       <summary>
                         <span>{questionTypeText(item.question_type) || "练习题"}</span>
-                        <strong>{htmlPreview(item.content_html) || item.bank_question_id}</strong>
+                        <strong><MathContent as="span" html={item.content_html || item.bank_question_id} preview/></strong>
                         <span className={`match-chip ${recommendationMatchLabel(group, item) === "精准匹配" ? "exact" : "soft"}`}>
                           {recommendationMatchLabel(group, item)}
                         </span>
@@ -3327,20 +3174,20 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                         </div>
                       ) : (
                         <>
-                          <div className="recommendation-content" dangerouslySetInnerHTML={{ __html: item.content_html }} />
+                          <MathContent className="recommendation-content" assetBase={API_BASE} html={item.content_html}/>
                           {item.answer_html && (
                             <div className="recommendation-answer">
                               <span>答案</span>
-                              <div dangerouslySetInnerHTML={{ __html: item.answer_html }} />
+                              <MathContent assetBase={API_BASE} html={item.answer_html}/>
                             </div>
                           )}
                           {item.analysis_html && (
                             <div className="recommendation-answer">
                               <span>解析</span>
-                              <div dangerouslySetInnerHTML={{ __html: item.analysis_html }} />
+                              <MathContent assetBase={API_BASE} html={item.analysis_html}/>
                             </div>
                           )}
-                          {item.recommend_reason ? <p className="recommendation-reason">{item.recommend_reason}</p> : null}
+                          {item.recommend_reason ? <MathContent className="recommendation-reason" text={item.recommend_reason}/> : null}
                           <div className="recommendation-card-actions">
                             <button type="button" className="text-button" onClick={() => startRecommendationEdit(group, item)}>
                               编辑推荐题
@@ -3403,7 +3250,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                   <span>{studentFlow.questionType || "题目"}</span>
                   <em>{Math.round(studentFlow.parseConfidence * 100)}%</em>
                 </div>
-                <div dangerouslySetInnerHTML={{ __html: studentFlow.questionHtml }} />
+                <MathContent assetBase={API_BASE} html={studentFlow.questionHtml}/>
               </article>
 
               <article className="student-card">
@@ -3426,7 +3273,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                   <span>下一步讲解</span>
                   <em>Step {studentFlow.guided.step_index}</em>
                 </div>
-                <p>{studentFlow.guided.content}</p>
+                <MathContent text={studentFlow.guided.content}/>
               </article>
 
               <article className="student-card student-variants">
@@ -3449,14 +3296,14 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                         <span>变式 {index + 1}</span>
                         <em>难度 {Math.round(variant.difficulty * 100) / 100}</em>
                       </summary>
-                      <div dangerouslySetInnerHTML={{ __html: variant.content_html }} />
+                      <MathContent assetBase={API_BASE} html={variant.content_html}/>
                       <div className="recommendation-answer">
                         <span>答案</span>
-                        <div dangerouslySetInnerHTML={{ __html: variant.answer_html }} />
+                        <MathContent assetBase={API_BASE} html={variant.answer_html}/>
                       </div>
                       <div className="recommendation-answer">
                         <span>解析</span>
-                        <div dangerouslySetInnerHTML={{ __html: variant.analysis_html }} />
+                        <MathContent assetBase={API_BASE} html={variant.analysis_html}/>
                       </div>
                     </details>
                   ))}
@@ -3495,15 +3342,15 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                 <div className="audit-card-head">
                   <div>
                     <span>{item.question_type || "题目"}</span>
-                    <strong>{htmlPreview(item.content_html, 72) || item.generated_question_id}</strong>
+                    <strong><MathContent as="span" html={item.content_html || item.generated_question_id} preview/></strong>
                   </div>
                   <em>难度 {Math.round(item.difficulty * 100) / 100}</em>
                 </div>
-                <div className="audit-content" dangerouslySetInnerHTML={{ __html: item.content_html }} />
+                <MathContent className="audit-content" assetBase={API_BASE} html={item.content_html}/>
                 <details className="audit-detail">
                   <summary>答案与解析</summary>
-                  <div dangerouslySetInnerHTML={{ __html: item.answer_html }} />
-                  <div dangerouslySetInnerHTML={{ __html: item.analysis_html }} />
+                  <MathContent assetBase={API_BASE} html={item.answer_html}/>
+                  <MathContent assetBase={API_BASE} html={item.analysis_html}/>
                 </details>
                 <div className="audit-meta">
                   <span>{item.knowledge_point_ids.join(" · ")}</span>
@@ -3600,10 +3447,10 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
               </div>
               <em>{analysis.teaching_report.priority_question_nos.length} 道优先讲评题</em>
             </div>
-            <p>{analysis.teaching_report.summary}</p>
+            <p><MathContent as="span" text={analysis.teaching_report.summary}/></p>
             <details>
               <summary>查看完整正文</summary>
-              <pre>{analysis.teaching_report.markdown || ""}</pre>
+              <MathMarkdown text={analysis.teaching_report.markdown || ""}/>
             </details>
           </article>
         ) : (
@@ -3767,14 +3614,14 @@ function StudentPracticeApp() {
       </header>
       <nav className="campus-section-nav" aria-label="学生学习">
         {studentTabs.map(([id, title]) => <a key={id} href={`#${id}`} aria-current={tab === id ? "page" : undefined}>{title}</a>)}
-        <a href={scienceUrl("student", "#tutor")}>AI 答疑 ↗</a>
+        <a href={tutorUrl("student")}>AI 答疑 ↗</a>
       </nav>
 
       {tab !== "coach" && tab !== "notebook" && (message || error) && (
         <div className={error ? "alert error" : "alert"}>{error || message}</div>
       )}
 
-      {tab === "coach" && <LearningCoach studentId={studentId} request={apiStudentEnvelopeRequest} tutorUrl={scienceUrl("student", "#tutor")}
+      {tab === "coach" && <LearningCoach studentId={studentId} request={apiStudentEnvelopeRequest} tutorUrl={tutorUrl("student")}
         onSaved={() => { void loadReport(studentId, true); void loadHistory(studentId, historyFilter, true); }}/>}
       <section hidden={tab !== "student-report"} id="student-report" className="student-report-shell" aria-label="个人学习报告">
         <article className="student-report-card primary-report">
@@ -3890,12 +3737,12 @@ function StudentPracticeApp() {
               <article key={item.answer_record_id} className={item.is_correct ? "student-history-row correct" : "student-history-row"}>
                 <div>
                   <span>{new Date(item.created_at).toLocaleDateString("zh-CN")} · {questionTypeText(item.question_type) || "练习"}</span>
-                  <strong>{item.content_preview || item.question_type}</strong>
+                  <strong><MathContent as="span" text={item.content_preview || item.question_type} html={item.content_html} preview /></strong>
                   <em>{item.knowledge_point_ids.slice(0, 3).join(" · ") || "未绑定知识点"}</em>
                 </div>
                 <div>
                   <strong>{item.is_correct ? "正确" : "待订正"}</strong>
-                  <span>{item.answer_text || "未填写"}{item.used_seconds > 0 ? ` · ${item.used_seconds} 秒` : ""}</span>
+                  <span><MathContent as="span" text={item.answer_text || "未填写"} />{item.used_seconds > 0 ? ` · ${item.used_seconds} 秒` : ""}</span>
                 </div>
               </article>
             ))}
@@ -3928,7 +3775,7 @@ function StudentPracticeApp() {
                 onClick={() => setSelectedId(item.bank_question_id)}
               >
                 <span>练习 {index + 1}</span>
-                <strong>{htmlPreview(item.content_html, 54) || item.bank_question_id}</strong>
+                <strong><MathContent as="span" html={item.content_html || item.bank_question_id} preview /></strong>
                 <em>难度 {Math.round(item.difficulty * 100)}%</em>
               </button>
             ))
@@ -3944,7 +3791,7 @@ function StudentPracticeApp() {
                 <span>{selected.question_type || "练习题"}</span>
                 <em>{selected.bank_question_id}</em>
               </div>
-              <div className="student-question-body" dangerouslySetInnerHTML={{ __html: selected.content_html }} />
+              <MathContent className="student-question-body" html={selected.content_html} assetBase={API_BASE} />
               <div className="practice-diagrams">
                 {selected.images?.filter(img => img?.asset_url?.startsWith("/api/assets/") && (!img.role || img.role === "stem" || isOptionImageRole(img.role))).map((img, index) => {
                   const label = isOptionImageRole(img.role) ? `选项 ${img.role?.split("_").pop()}` : `题图 ${index + 1}`;
@@ -3953,7 +3800,7 @@ function StudentPracticeApp() {
               </div>
               <div className="student-reason">
                 <span>推荐依据</span>
-                <p>{selected.recommend_reason}</p>
+                <MathContent as="p" text={selected.recommend_reason} />
               </div>
               {items.map(item => <StudentAnswer key={item.bank_question_id}
                 active={tab === "student-practice" && selected.bank_question_id === item.bank_question_id} online={source === "p3-http"}

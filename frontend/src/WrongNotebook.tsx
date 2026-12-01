@@ -1,6 +1,7 @@
 import React from "react";
 import { Download, ImagePlus } from "lucide-react";
 import { NotebookCoach } from "./NotebookCoach";
+import { MathContent } from "./MathContent";
 import "./notebook.css";
 
 type Candidate = { knowledge_point_id: string; knowledge_point_name?: string };
@@ -267,7 +268,8 @@ export function WrongNotebook({ studentId, defaultGrade, apiBase, headers, reque
           ? <p className="student-muted">{loading ? "正在读取…" : filterText || filterSubject ? "没有匹配的错题。" : "还没有错题，上传照片后可在这里核对和复习。"}</p> : rows.map(row => (
           <button key={row.wrong_question_id} className={selected === row.wrong_question_id ? "selected" : ""} aria-pressed={selected === row.wrong_question_id} disabled={busy}
             onClick={() => {select(row.wrong_question_id); setMessage("");}}>
-            <strong>{row.stem || "错题照片"}</strong><small>{[subjects[row.subject], row.topic, new Date(row.created_at).toLocaleDateString("zh-CN")].filter(Boolean).join(" · ")}</small>
+            <strong><MathContent as="span" preview text={row.stem || "错题照片"} /></strong>
+            <small><MathContent as="span" text={[subjects[row.subject], row.topic, new Date(row.created_at).toLocaleDateString("zh-CN")].filter(Boolean).join(" · ")} /></small>
             <em className={filed(row.status) ? "filed" : "pending"}>{statuses[row.status] || row.status}</em></button>))}
         {total > pageSize && <nav aria-label="错题分页"><button disabled={!offset || loading} onClick={() => setOffset(offset-pageSize)}>上一页</button>
           <span>{offset/pageSize+1} / {Math.ceil(total/pageSize)}</span><button disabled={offset+pageSize>=total || loading} onClick={() => setOffset(offset+pageSize)}>下一页</button></nav>}
@@ -290,13 +292,15 @@ export function WrongNotebook({ studentId, defaultGrade, apiBase, headers, reque
             <label>原题解析<textarea value={referenceAnalysis} rows={3} maxLength={30000} onChange={e=>setReferenceAnalysis(e.target.value)} /></label>
           </details>
           <button className="primary" disabled={busy || !draft.trim()} onClick={save}>{busy ? "正在保存…" : "保存修改"}</button>
-        </div> : <div className="notebook-editor"><small>{[subjects[detail.subject], solved?.topic || detail.topic,
-          solved?.question_type || detail.question.question_type, detail.question.error_type].filter(Boolean).join(" · ")}</small>
+        </div> : <div className="notebook-editor"><small><MathContent as="span" text={[subjects[detail.subject], solved?.topic || detail.topic,
+          solved?.question_type || detail.question.question_type, detail.question.error_type].filter(Boolean).join(" · ")} /></small>
           {detail.question.photo_parts && detail.question.photo_parts > 1 ? <small>原图第 {detail.question.photo_part} 道，共 {detail.question.photo_parts} 道</small> : null}
           {detail.question.review_note && <p>{detail.question.review_note}</p>}
-          <p className="notebook-stem">{stemText(detail) || "原图已收录，文字未能识别。"}</p>
-          {detail.question.answer_text && <p className="notebook-stem"><strong>原题答案　</strong>{detail.question.answer_text}</p>}
-          {detail.question.analysis_text && <p className="notebook-stem"><strong>原题解析　</strong>{detail.question.analysis_text}</p>}
+          {detail.question.stem_html
+            ? <MathContent className="notebook-stem" html={detail.question.stem_html} assetBase={apiBase} />
+            : <MathContent className="notebook-stem" text={detail.question.stem_text || "原图已收录，文字未能识别。"} />}
+          {detail.question.answer_text && <p className="notebook-stem"><strong>原题答案　</strong><MathContent as="span" text={detail.question.answer_text} /></p>}
+          {detail.question.analysis_text && <p className="notebook-stem"><strong>原题解析　</strong><MathContent as="span" text={detail.question.analysis_text} /></p>}
           <div className="student-submit-row">
             <button disabled={busy} onClick={() => {
               if (solved?.topic) setTopic(solved.topic);

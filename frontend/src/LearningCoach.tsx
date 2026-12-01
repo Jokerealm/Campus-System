@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, BookOpen, Camera, Check, ChevronRight, CirclePlay, ClipboardCheck, RotateCcw, Sparkles, Target, TrendingUp } from "lucide-react";
 import { LessonLibrary, RelatedLessonVideo } from "./lesson-videos/LessonVideo";
+import { MathContent } from "./MathContent";
 import { openTutorWithQuestion, tutorHistoryKey } from "./tutor-session";
 import "./learning-coach.css";
 
@@ -28,13 +29,13 @@ export function CoachProgress({ data }: { data: CoachReport }) {
   return <div className="coach-progress">
     {data.week && <p>近七天陪跑练习 <b>{data.week.answered} 题次，答对 {data.week.correct} 题次</b>
       {data.week.previous_answered > 0 && <small>前七天作答 {data.week.previous_answered} 题次</small>}</p>}
-    {data.weak.length > 0 && <p><Target size={16} /> 建议巩固 <b>{data.weak.join("、")}</b></p>}
+    {data.weak.length > 0 && <p><Target size={16} /> 建议巩固 <b><MathContent as="span" text={data.weak.join("、")} /></b></p>}
     <ul>{data.recent.map(item => <li key={item.id}><time dateTime={item.date}>{formatDate(item.date)}</time>
       <span>{kindName[item.kind]}</span><strong>{item.correct} / {item.total}</strong>
-      <small>{item.topics.join("、") || "本次全部答对"}</small></li>)}</ul>
+      <small><MathContent as="span" text={item.topics.join("、") || "本次全部答对"} /></small></li>)}</ul>
     {data.next_review && <p>下次建议复测 <b>{formatDate(data.next_review)}</b></p>}
     {Boolean(data.notebook_attempts) && <div><p>错题与变式练习 <b>{data.notebook_attempts} 次</b></p>
-      {data.notebook_topics?.map(item => <p key={item.topic}>{item.topic} <b>答对 {item.correct} / {item.total} 次</b></p>)}</div>}
+      {data.notebook_topics?.map(item => <p key={item.topic}><MathContent as="span" text={item.topic} /> <b>答对 {item.correct} / {item.total} 次</b></p>)}</div>}
   </div>;
 }
 
@@ -152,7 +153,7 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl }:
     {composerError && <p role="alert">{composerError}</p>}
     {state && <>
       <div className="coach-asks"><h3><Sparkles size={16}/>猜你想问</h3><div>
-        {state.profile && !edit && <><button disabled={busy} onClick={() => readLesson()}>怎样学会{topic}？</button>
+        {state.profile && !edit && <><button disabled={busy} onClick={() => readLesson()}>怎样学会<MathContent as="span" text={topic} />？</button>
           <button disabled={busy} onClick={() => begin("practice")}>给我两道同知识点的题</button></>}
         <a href="#notebook">帮我看看这道错题</a>
       </div></div>
@@ -164,17 +165,18 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl }:
           {state.profile && <button disabled={busy} onClick={() => begin(measured ? "review" : "diagnosis")}><RotateCcw size={16}/>{measured ? "做一次阶段复测" : "开始基础诊断"}</button>}</div>}
         {panel === "lesson" && lesson && <div className="coach-card">
           <div className="coach-lesson-head"><h3><BookOpen size={20}/>同步学习</h3><select aria-label="选择知识点" value={topic} onChange={e => setTopic(e.target.value)}>{state.lessons.map(l => <option key={l.topic}>{l.topic}</option>)}</select></div>
-          <h4>{lesson.topic}</h4><p>{lesson.method}</p><blockquote>{lesson.example}</blockquote>
+          <h4><MathContent as="span" text={lesson.topic} /></h4><MathContent text={lesson.method} /><blockquote><MathContent text={lesson.example} /></blockquote>
           <button disabled={busy} className="primary" onClick={() => begin("practice")}><Target size={16}/>练两道巩固题</button>
           <RelatedLessonVideo problem={lesson.example} topic={topic}/></div>}
         {panel === "quiz" && quiz && <form className="coach-card" onSubmit={submit}>
           <div className="coach-lesson-head"><h3><ClipboardCheck size={20}/>{kindName[quiz.kind]}</h3>
             {quiz.date && <strong>答对 {quiz.questions.filter(q => q.correct).length} / {quiz.questions.length} 题</strong>}</div>
           {quiz.questions.map((q, i) => <div className="coach-question" key={q.id}>
-            <label htmlFor={`ans-${q.id}`}><b>{i + 1}.</b> {q.stem}</label>
+            <label htmlFor={`ans-${q.id}`}><b>{i + 1}.</b> <MathContent as="span" text={q.stem} /></label>
             {quiz.date ? <div className={q.correct ? "coach-correct" : "coach-feedback"}>
-              <strong>{q.correct ? "答对了" : `你的答案 ${q.response} · 正确答案 ${q.answer}`}</strong><p>{q.explanation} 结果为 {q.answer}。</p>
-              {!q.correct && <button type="button" disabled={busy} onClick={() => readLesson(q.topic)}>学习{q.topic}<ChevronRight size={14}/></button>}</div>
+              <strong>{q.correct ? "答对了" : <>你的答案 <MathContent as="span" text={q.response || ""} /> · 正确答案 <MathContent as="span" text={q.answer || ""} /></>}</strong>
+              <p><MathContent as="span" text={q.explanation || ""} /> 结果为 <MathContent as="span" text={q.answer || ""} />。</p>
+              {!q.correct && <button type="button" disabled={busy} onClick={() => readLesson(q.topic)}>学习<MathContent as="span" text={q.topic} /><ChevronRight size={14}/></button>}</div>
               : <input id={`ans-${q.id}`} autoComplete="off" maxLength={64} required disabled={busy} value={values[q.id] || ""} placeholder="填写数值"
                 onChange={e => setValues({ ...values, [q.id]: e.target.value })}/>}</div>)}
           {quiz.date ? <button type="button" onClick={() => openPanel("report")}>查看陪跑报告 <ArrowRight size={16}/></button>

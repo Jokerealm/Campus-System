@@ -4,19 +4,13 @@ import {
   ClipboardPenLine, FileChartColumnIncreasing, GraduationCap, Menu, School, UsersRound, X,
 } from "lucide-react";
 import { CampusAtmosphere } from "./CampusAtmosphere";
+import { appUrl, scienceUrl, tutorUrl, type WorkspaceMode } from "./campus-routes";
 import "./workspace.css";
 
 const params = new URLSearchParams(window.location.search);
 export const API_BASE = params.get("apiBase") || import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
-export type WorkspaceMode = "home" | "school" | "teacher" | "parent" | "student" | "admin";
-
-export function appUrl(mode: WorkspaceMode, hash = "") {
-  const query = new URLSearchParams(window.location.search);
-  query.delete("t");
-  if (mode === "home") query.delete("view");
-  else query.set("view", mode);
-  return `/${query.size ? "?" + query.toString() : ""}${hash}`;
-}
+export type { WorkspaceMode } from "./campus-routes";
+export { appUrl, scienceUrl } from "./campus-routes";
 
 const roles = [
   { mode: "school", label: "学校空间", detail: "学期考试与成绩汇总", Icon: School },
@@ -24,10 +18,6 @@ const roles = [
   { mode: "parent", label: "家长空间", detail: "练习进度与学习诊断", Icon: UsersRound },
   { mode: "student", label: "学生空间", detail: "拍照错题与专项练习", Icon: GraduationCap },
 ] as const;
-
-export function scienceUrl(mode: WorkspaceMode, hash = "") {
-  return "/science/" + appUrl(mode, hash).slice(1);
-}
 
 export function CampusShell({ mode, appearance, identity, children }: {
   mode: WorkspaceMode; appearance: ReactNode; identity?: ReactNode; children: ReactNode;
@@ -56,8 +46,8 @@ export function CampusShell({ mode, appearance, identity, children }: {
   const pages = [
     { key: "home", label: "工作台", href: appUrl("home") },
     ...roles.map(({mode: key, label}) => ({key, label: label.slice(0,2), href: appUrl(key)})),
-    { key: "science", label: "理科实验", href: scienceUrl(mode) },
-    { key: "tutor", label: "AI 答疑", href: scienceUrl(mode, "#tutor") },
+    { key: "science", label: "理科实验室", href: scienceUrl(mode) },
+    { key: "tutor", label: "AI 答疑", href: tutorUrl(mode) },
   ];
   return <div className={`campus-shell space-${mode}`}>
     <CampusAtmosphere />

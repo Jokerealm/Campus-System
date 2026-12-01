@@ -1,3 +1,5 @@
+import { MathMarkdown } from "../MathMarkdown";
+import { MathContent } from "../MathContent";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -14,19 +16,19 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
-import type { SimDef } from '../lib/types';
-import { SIMS } from '../registry';
-import { ask, fileToImage, health, type AskImage, type Effort, type TutorHealth } from '../ai/deepseek';
-import { inferSpec, requestDemoSpec } from '../ai/demoSpec';
-import type { DemoSpec } from '../demo/types';
-import { DemoStage } from './DemoStage';
-import { LESSON_VIDEOS, matchLessonVideo } from '../../lesson-videos/catalogue';
-import { RelatedLessonVideo } from '../../lesson-videos/LessonVideo';
-import { takeTutorQuestion, tutorHistoryKey } from '../../tutor-session';
+import type { SimDef } from '../science/lib/types';
+import { SIMS } from '../science/registry';
+import { ask, fileToImage, health, type AskImage, type Effort, type TutorHealth } from '../science/ai/deepseek';
+import { inferSpec, requestDemoSpec } from '../science/ai/demoSpec';
+import type { DemoSpec } from '../science/demo/types';
+import { DemoStage } from '../science/views/DemoStage';
+import { LESSON_VIDEOS, matchLessonVideo } from '../lesson-videos/catalogue';
+import { RelatedLessonVideo } from '../lesson-videos/LessonVideo';
+import { takeTutorQuestion, tutorHistoryKey } from '../tutor-session';
+import { scienceUrl } from '../campus-routes';
 
 interface Props {
   theme: 'light' | 'dark';
-  onOpenSim: (sim: SimDef) => void;
   seedSim?: SimDef;
   seedText?: string;
 }
@@ -68,7 +70,7 @@ export function TutorPage(props: Props) {
   return <TutorSession key={historyKey ?? 'guest'} {...props} historyKey={historyKey} />;
 }
 
-function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props & { historyKey: string | null }) {
+function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { historyKey: string | null }) {
   const [text, setText] = useState(seedText ?? (seedSim ? `${seedSim.title}：${seedSim.blurb}` : ''));
   const [images, setImages] = useState<AskImage[]>([]);
   const [model, setModel] = useState('deepseek-flash');
@@ -93,6 +95,7 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
 
   const ctrlRef = useRef<AbortController | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const solutionRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
   const pendingRef = useRef({ content: '', reasoning: '' });
 
@@ -186,6 +189,7 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
     setEngine('');
     setDemo(null);
     setDemoErr('');
+    revealSolution();
     pendingRef.current = { content: '', reasoning: '' };
     const ctrl = new AbortController();
     ctrlRef.current = ctrl;
@@ -292,6 +296,7 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
   };
 
   const restore = (h: HistoryItem) => {
+    revealSolution();
     setText(h.text);
     setImages([]);
     setAnsweredQuestion(h.text);
@@ -306,12 +311,23 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
     if (!matchLessonVideo(h.text)) void generateDemo(h.answer, h.text, h.engine === 'local');
   };
 
+  function revealSolution() {
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => solutionRef.current?.scrollIntoView({ block: 'start' }));
+    }
+  }
+
   return (
     <div className="science-tutor h-full overflow-y-auto">
       <div className="science-page-body">
         {/* 头部 */}
         <div className="catalog-heading tutor-heading">
-            <h1>AI 答疑</h1>
+            <div>
+              <h1>AI 答疑</h1>
+              {seedSim && <a className="tutor-origin" href={scienceUrl(undefined, '#' + seedSim.id)}>
+                返回实验 · {seedSim.title}<ChevronRight size={14}/>
+              </a>}
+            </div>
             <div className="tutor-options flex flex-wrap items-center gap-2">
               <span className={`chip !cursor-default ${healthInfo?.hasKey ? 'chip-on' : ''}`}>
                 <Sparkles size={11} />
@@ -339,9 +355,10 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
             </div>
         </div>
 
-        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="tutor-panels mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           {/* 左侧：题目输入 */}
           <div className="panel rounded-[16px] p-3">
+            <h2 className="tutor-panel-title"><label htmlFor="tutor-question">我的问题</label></h2>
             <div
               className="rounded-[12px] border border-dashed p-1 hairline"
               onDragOver={(e) => e.preventDefault()}
@@ -351,6 +368,7 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
               }}
             >
               <textarea
+                id="tutor-question"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => {
@@ -418,7 +436,7 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
                   <RotateCcw size={14} />
                 </button>
               )}
-              <span className="muted ml-auto text-[10.5px]">Ctrl/Cmd + Enter 提交 · 最多 4 张图</span>
+              <span className="muted ml-auto text-[10.5px]"><span className="tutor-keys">Ctrl/Cmd + Enter 提交 · </span>最多 4 张图</span>
             </div>
 
             <div className="mt-3 border-t pt-2 hairline">
@@ -449,7 +467,7 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
                       className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[11.5px] transition-colors hover:bg-[var(--panel-2)]"
                     >
                       <span className="muted shrink-0 tabular">{new Date(h.time).toLocaleTimeString('zh-CN', { hour12: false }).slice(0, 5)}</span>
-                      <span className="truncate">{h.text.replace(/\s+/g, ' ').slice(0, 42) || `（${h.images} 张图片）`}</span>
+                      <MathContent as="span" className="truncate" text={h.text || `（${h.images} 张图片）`} preview/>
                       <span className="muted ml-auto shrink-0 text-[10px]">{h.engine === 'llm' ? '大模型' : '本地'}</span>
                     </button>
                   ))}
@@ -459,9 +477,9 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
           </div>
 
           {/* 右侧：解答 */}
-          <div className="panel flex min-h-[520px] flex-col rounded-[16px] p-3">
+          <div ref={solutionRef} className="tutor-answer panel flex flex-col rounded-[16px] p-3">
             <div className="mb-2 flex items-center gap-2">
-              <h2 className="text-[13.5px] font-semibold">分步解答</h2>
+              <h2 className="text-[16px] font-semibold">分步解答</h2>
               {engine && (
                 <span className={`chip !h-[22px] !cursor-default !text-[10.5px] ${engine === 'llm' ? 'chip-on' : ''}`}>
                   {engine === 'llm' ? `大模型 · ${usedModel || model}` : '本地规则引擎'}
@@ -497,9 +515,7 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
                   <span className="muted ml-1 text-[10px]">{reasoning.length} 字</span>
                 </button>
                 {showThink && (
-                  <pre className="muted max-h-[180px] overflow-y-auto whitespace-pre-wrap border-t px-2.5 py-2 text-[11px] leading-relaxed hairline">
-                    {reasoning}
-                  </pre>
+                  <div className="muted max-h-[180px] overflow-y-auto border-t px-2.5 py-2 text-[11px] leading-relaxed hairline"><MathMarkdown text={reasoning} streaming={busy}/></div>
                 )}
               </div>
             )}
@@ -513,7 +529,7 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
               {cleanAnswer ? (
                 <>
                   {followUpText && <p className="mb-2 font-medium">{followUpText}</p>}
-                  <Markdown text={cleanAnswer} />
+                  <div className="text-[12.5px] leading-[1.8]"><MathMarkdown text={cleanAnswer} streaming={busy}/></div>
                   {!busy && <RelatedLessonVideo problem={answerImageCount ? '' : answeredQuestion}
                     topic={answerImageCount ? [answeredQuestion, engine === 'llm' ? cleanAnswer.slice(0, 600) : ''].join(' ') : ''} />}
                   {!busy && (answeredQuestion || answeredImages.length > 0) && <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -526,13 +542,13 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
                 !busy && (
                   <div className="muted flex h-full flex-col items-center justify-center gap-2 py-10 text-center text-[12px]">
                     <Sparkles size={22} className="opacity-40" />
-                    贴一道题，右侧会出现完整分步解答
+                    提交问题后，在这里查看解答。
                   </div>
                 )
               )}
               {related && (
-                <button
-                  onClick={() => onOpenSim(related)}
+                <a
+                  href={scienceUrl(undefined, '#' + related.id)}
                   className="card-hover mt-3 flex w-full items-center gap-2 rounded-xl border p-2.5 text-left hairline"
                 >
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--primary)]/12 text-[var(--primary)]">
@@ -543,7 +559,7 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
                     <span className="block truncate text-[12.5px] font-medium">{related.title}</span>
                   </span>
                   <ChevronRight size={14} className="muted ml-auto shrink-0" />
-                </button>
+                </a>
               )}
             </div>
           </div>
@@ -559,265 +575,4 @@ function TutorSession({ onOpenSim, seedSim, seedText, theme, historyKey }: Props
       </div>
     </div>
   );
-}
-
-/* ------------------------------------------------------------------ 轻量 Markdown + LaTeX 排版 */
-
-function texToText(tex: string): string {
-  // 花括号配平读取参数：\boxed{E_{\text{p,max}}} 这种嵌套也能吃掉
-  const readGroup = (str: string, i: number): { arg: string; next: number } | null => {
-    let j = i;
-    while (j < str.length && str[j] === ' ') j++;
-    if (j >= str.length) return null;
-    if (str[j] !== '{') return { arg: str[j], next: j + 1 };
-    let depth = 0;
-    for (let k = j; k < str.length; k++) {
-      if (str[k] === '{') depth++;
-      else if (str[k] === '}') {
-        depth--;
-        if (depth === 0) return { arg: str.slice(j + 1, k), next: k + 1 };
-      }
-    }
-    return null;
-  };
-
-  const applyCmd = (str: string, cmd: string, arity: number, fn: (args: string[]) => string): string => {
-    let out = '';
-    let i = 0;
-    const needle = '\\' + cmd;
-    while (i < str.length) {
-      if (str.startsWith(needle, i)) {
-        let j = i + needle.length;
-        const args: string[] = [];
-        let ok = true;
-        for (let k = 0; k < arity; k++) {
-          const grp = readGroup(str, j);
-          if (!grp) {
-            ok = false;
-            break;
-          }
-          args.push(grp.arg);
-          j = grp.next;
-        }
-        if (ok) {
-          out += fn(args.map(simplify));
-          i = j;
-          continue;
-        }
-      }
-      out += str[i++];
-    }
-    return out;
-  };
-
-  const simplify = (x: string): string => {
-    let y = x;
-    for (let n = 0; n < 4; n++) {
-      const before = y;
-      y = applyCmd(y, 'frac', 2, (a) => `(${a[0]})/(${a[1]})`);
-      y = applyCmd(y, 'dfrac', 2, (a) => `(${a[0]})/(${a[1]})`);
-      y = applyCmd(y, 'tfrac', 2, (a) => `(${a[0]})/(${a[1]})`);
-      y = applyCmd(y, 'sqrt', 1, (a) => `√(${a[0]})`);
-      y = applyCmd(y, 'boxed', 1, (a) => `［${a[0]}］`);
-      y = applyCmd(y, 'text', 1, (a) => a[0]);
-      y = applyCmd(y, 'mathrm', 1, (a) => a[0]);
-      y = applyCmd(y, 'mathbf', 1, (a) => a[0]);
-      y = applyCmd(y, 'mathit', 1, (a) => a[0]);
-      y = applyCmd(y, 'operatorname', 1, (a) => a[0]);
-      if (y === before) break;
-    }
-    return y;
-  };
-
-  let s = simplify(tex);
-  // 处理 \begin{cases}...\end{cases} 等环境：去掉环境标记，换行保留
-  s = s.replace(/\\begin\{[a-zA-Z*]+\}(?:\{[^{}]*\})?/g, '\n').replace(/\\end\{[a-zA-Z*]+\}/g, '\n');
-  s = s.replace(/\\(?:d|t)?frac\s*(\d)\s*(\d)/g, '($1)/($2)');
-  s = s
-    .replace(/\\(?:left|right|big|Big|bigg|Bigg)/g, '')
-    .replace(/\\[,;:!]/g, ' ')
-    .replace(/\\quad|\\qquad/g, '   ')
-    .replace(/\\rm\b/g, '')
-    .replace(/\\\\/g, '\n')
-    .replace(/\\cdot/g, '·')
-    .replace(/\\times/g, '×')
-    .replace(/\\div/g, '÷')
-    .replace(/\\pm/g, '±')
-    .replace(/\\mp/g, '∓')
-    .replace(/\\approx/g, '≈')
-    .replace(/\\neq|\\ne/g, '≠')
-    .replace(/\\leq|\\le/g, '≤')
-    .replace(/\\geq|\\ge/g, '≥')
-    .replace(/\\to|\\rightarrow/g, '→')
-    .replace(/\\Rightarrow|\\Longrightarrow/g, '⇒')
-    .replace(/\\leftrightarrow/g, '↔')
-    .replace(/\\infty/g, '∞')
-    .replace(/\\sum/g, 'Σ')
-    .replace(/\\int/g, '∫')
-    .replace(/\\partial/g, '∂')
-    .replace(/\\Delta/g, 'Δ')
-    .replace(/\\delta/g, 'δ')
-    .replace(/\\omega/g, 'ω')
-    .replace(/\\mu/g, 'μ')
-    .replace(/\\lambda/g, 'λ')
-    .replace(/\\theta/g, 'θ')
-    .replace(/\\alpha/g, 'α')
-    .replace(/\\beta/g, 'β')
-    .replace(/\\gamma/g, 'γ')
-    .replace(/\\rho/g, 'ρ')
-    .replace(/\\sigma/g, 'σ')
-    .replace(/\\phi|\\varphi/g, 'φ')
-    .replace(/\\pi/g, 'π')
-    .replace(/\\eta/g, 'η')
-    .replace(/\\epsilon|\\varepsilon/g, 'ε')
-    .replace(/\\circ/g, '°')
-    .replace(/\\%/g, '%')
-    .replace(/\\\{/g, '{')
-    .replace(/\\\}/g, '}')
-    .replace(/\\ /g, ' ');
-
-  const sup: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '+': '⁺', n: 'ⁿ' };
-  const sub: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
-  s = s.replace(/\^\{([^{}]*)\}/g, (_, g) => g.split('').map((ch: string) => sup[ch] ?? ch).join(''));
-  s = s.replace(/\^([0-9n+\-])/g, (_, g) => sup[g] ?? g);
-  s = s.replace(/_\{([^{}]*)\}/g, (_, g) => g.split('').map((ch: string) => sub[ch] ?? ch).join(''));
-  s = s.replace(/_([0-9])/g, (_, g) => sub[g] ?? g);
-  return s.replace(/[{}]/g, '').replace(/[ \t]+/g, ' ').trim();
-}
-function splitMath(text: string): { type: 'md' | 'math'; value: string }[] {
-  const out: { type: 'md' | 'math'; value: string }[] = [];
-  const lines = text.split('\n');
-  let buf: string[] = [];
-  const flush = () => {
-    if (buf.length) {
-      out.push({ type: 'md', value: buf.join('\n') });
-      buf = [];
-    }
-  };
-  for (let i = 0; i < lines.length; i++) {
-    const ln = lines[i];
-    const inlineBlock = ln.match(/^\s*\\\[(.+)\\\]\s*$/);
-    if (inlineBlock) {
-      flush();
-      out.push({ type: 'math', value: inlineBlock[1] });
-      continue;
-    }
-    if (/^\s*\\\[\s*$/.test(ln)) {
-      flush();
-      const math: string[] = [];
-      i++;
-      while (i < lines.length && !/^\s*\\\]\s*$/.test(lines[i])) math.push(lines[i++]);
-      out.push({ type: 'math', value: math.join(' ') });
-      continue;
-    }
-    buf.push(ln);
-  }
-  flush();
-  return out;
-}
-
-function Markdown({ text }: { text: string }) {
-  const parts = useMemo(() => splitMath(text), [text]);
-  return (
-    <div className="space-y-2 text-[12.5px] leading-[1.8]">
-      {parts.map((p, i) =>
-        p.type === 'math' ? (
-          <div
-            key={i}
-            className="tabular my-1 overflow-x-auto rounded-lg bg-[var(--panel-2)] px-3 py-2 text-center text-[12.5px] text-[var(--text)]"
-          >
-            {texToText(p.value)}
-          </div>
-        ) : (
-          <MdBlock key={i} text={p.value} />
-        ),
-      )}
-    </div>
-  );
-}
-
-function MdBlock({ text }: { text: string }) {
-  const blocks = text.split(/\n{2,}/);
-  return (
-    <>
-      {blocks.map((b, i) => {
-        const t = b.trim();
-        if (!t) return null;
-        if (/^-{3,}$/.test(t)) return <hr key={i} className="my-2 border-t hairline" />;
-        if (/^#{1,4}\s/.test(t)) {
-          const level = t.match(/^#+/)![0].length;
-          return (
-            <h3 key={i} className={level <= 2 ? 'mt-2 text-[14px] font-semibold' : 'mt-2 text-[13px] font-semibold'}>
-              {inline(t.replace(/^#+\s*/, ''))}
-            </h3>
-          );
-        }
-        if (/^[-+*]\s/.test(t) || /^\d+\.\s/.test(t) || /\n[-+*]\s/.test(t) || /\n\d+\.\s/.test(t)) {
-          return (
-            <ul key={i} className="space-y-1 pl-1">
-              {t.split('\n').map((ln, k) => {
-                const m = ln.match(/^\s*(?:[-+*]|\d+\.)\s+(.*)$/);
-                if (!m) return <li key={k}>{inline(ln)}</li>;
-                return (
-                  <li key={k} className="flex gap-1.5">
-                    <span className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--primary)]" />
-                    <span>{inline(m[1])}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          );
-        }
-        if (/^\|/.test(t)) {
-          return (
-            <pre key={i} className="tabular overflow-x-auto rounded-lg border p-2 text-[11px] hairline">
-              {t}
-            </pre>
-          );
-        }
-        return <p key={i}>{inline(t)}</p>;
-      })}
-    </>
-  );
-}
-
-function inline(s: string) {
-  const nodes: any[] = [];
-  const re = /(\\\(.+?\\\)|\$[^$\n]+\$|\*\*[^*]+\*\*|`[^`]+`)/g;
-  let last = 0;
-  let m: RegExpExecArray | null;
-  let k = 0;
-  while ((m = re.exec(s))) {
-    if (m.index > last) nodes.push(s.slice(last, m.index));
-    const tk = m[0];
-    if (tk.startsWith('\\(')) {
-      nodes.push(
-        <span key={k++} className="tabular mx-0.5 rounded bg-[var(--primary)]/10 px-1 text-[12px] text-[var(--primary)]">
-          {texToText(tk.slice(2, -2))}
-        </span>,
-      );
-    } else if (tk.startsWith('$')) {
-      nodes.push(
-        <span key={k++} className="tabular mx-0.5 rounded bg-[var(--primary)]/10 px-1 text-[12px] text-[var(--primary)]">
-          {texToText(tk.slice(1, -1))}
-        </span>,
-      );
-    } else if (tk.startsWith('**')) {
-      // 粗体里可能还嵌着 \(...\)/\$...\$，递归再解析一遍，否则公式会原样露出反斜杠
-      nodes.push(
-        <strong key={k++} className="font-semibold text-[var(--text)]">
-          {inline(tk.slice(2, -2))}
-        </strong>,
-      );
-    } else {
-      nodes.push(
-        <code key={k++} className="tabular rounded bg-[var(--panel-2)] px-1 text-[11.5px]">
-          {tk.slice(1, -1)}
-        </code>,
-      );
-    }
-    last = m.index + tk.length;
-  }
-  if (last < s.length) nodes.push(s.slice(last));
-  return nodes;
 }

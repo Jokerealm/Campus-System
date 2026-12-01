@@ -1,0 +1,11 @@
+.math-markdown { display: grid; align-content: start; gap: .55em; min-width: 0; overflow-wrap: anywhere; }
+.math-markdown > * { min-width: 0; margin: 0; }
+.math-markdown p { white-space: pre-wrap; }
+.math-markdown h3 { font-size: 1.08em; font-weight: 650; }
+.math-markdown ul, .math-markdown ol { padding-inline-start: 1.6em; }
+.math-markdown ul { list-style: disc; }
+.math-markdown ol { list-style: decimal; }
+.math-markdown pre, .math-markdown .render-table-wrap { max-width: 100%; overflow-x: auto; }
+.math-markdown code { font-family: ui-monospace, monospace; font-size: .92em; }
+.math-markdown table { border-collapse: collapse; }
+.math-markdown th, .math-markdown td { text-align: start; padding: .35em .65em; border: 1px solid var(--line, currentColor); }

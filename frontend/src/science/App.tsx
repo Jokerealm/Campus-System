@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useCampusTheme } from '../theme';
 import { CampusAtmosphere } from '../CampusAtmosphere';
+import { tutorUrl } from '../campus-routes';
 import { X } from 'lucide-react';
 import type { SimDef, Subject } from './lib/types';
 import { simById, stats } from './registry';
@@ -8,15 +9,19 @@ import { Sidebar } from './shell/Sidebar';
 import { TopBar } from './shell/TopBar';
 import { Catalog } from './views/Catalog';
 import { Coverage } from './views/Coverage';
-import { TutorPage } from './views/TutorPage';
 import { Workbench } from './views/Workbench';
 import { STAGE_UI } from './stageUI';
 
-type View = { kind: 'catalog' } | { kind: 'lab'; id: string } | { kind: 'tutor'; sim?: SimDef; text?: string };
+type View = { kind: 'catalog' } | { kind: 'lab'; id: string };
+
+export function redirectLegacyTutor() {
+  if (!/^#\/?tutor\/?$/.test(location.hash)) return false;
+  location.replace(tutorUrl());
+  return true;
+}
 
 function currentView(): View {
   const id = location.hash.replace(/^#\/?/, '');
-  if (id === 'tutor') return { kind: 'tutor' };
   return simById(id) ? { kind: 'lab', id } : { kind: 'catalog' };
 }
 
@@ -32,6 +37,7 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
+      if (redirectLegacyTutor()) return;
       setCoverage(false);
       setAbout(false);
       const next = currentView();
@@ -43,7 +49,7 @@ export default function App() {
   }, []);
 
   const navigate = (next: View) => {
-    const hash = next.kind === 'lab' ? '#' + next.id : next.kind === 'tutor' ? '#tutor' : '';
+    const hash = next.kind === 'lab' ? '#' + next.id : '';
     if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
     setView(next);
   };
@@ -53,15 +59,12 @@ export default function App() {
     navigate({ kind: 'lab', id: sim.id });
   };
 
-  const openTutor = (seed?: { sim?: SimDef; text?: string }) => navigate({ kind: 'tutor', ...seed });
-
   const s = stats();
 
   return (
     <div className="science-shell flex h-full w-full flex-col overflow-hidden">
       <div className="science-atmosphere" aria-hidden="true"><CampusAtmosphere /></div>
       <TopBar
-        view={view.kind}
         query={query}
         onQuery={(q) => {
           setQuery(q);
@@ -70,7 +73,6 @@ export default function App() {
         theme={theme}
         onTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onCatalog={() => navigate({ kind: 'catalog' })}
-        onAsk={() => openTutor()}
         onAbout={() => setAbout(true)}
         onCoverage={() => setCoverage(true)}
       />
@@ -95,15 +97,6 @@ export default function App() {
                 theme={theme}
                 stageUI={STAGE_UI[activeDef.id]}
                 onBack={() => navigate({ kind: 'catalog' })}
-                onAsk={(def) => openTutor({ sim: def })}
-              />
-            ) : view.kind === 'tutor' ? (
-              <TutorPage
-                key={`${view.sim?.id ?? ''}|${(view.text ?? '').slice(0, 24)}`}
-                seedSim={view.sim}
-                seedText={view.text}
-                theme={theme}
-                onOpenSim={openSim}
               />
             ) : (
               <Catalog
@@ -141,7 +134,7 @@ function AboutModal({ onClose, total, chapters }: { onClose: () => void; total: 
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={onClose} />
       <div className="fade-in panel relative max-h-[80vh] w-full max-w-[680px] overflow-y-auto rounded-[18px] p-5">
         <div className="mb-3 flex items-center">
-          <h3 className="text-[16px] font-semibold">关于理科实验</h3>
+          <h3 className="text-[16px] font-semibold">关于理科实验室</h3>
           <button className="btn btn-ghost ml-auto !h-8 !px-2" aria-label="关闭" onClick={onClose}>
             <X size={15} />
           </button>

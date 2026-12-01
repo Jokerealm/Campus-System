@@ -1,3 +1,11 @@
+// The handoff entry is created before the new document loads. Back/forward can
+// therefore be a same-document traversal even though the destination is another board.
+const isTutorDocument = () => /^\/tutor(?:\/|$)/.test(location.pathname);
+const loadedTutorBoard = isTutorDocument();
+window.addEventListener("popstate", () => {
+  if (isTutorDocument() !== loadedTutorBoard) location.reload();
+});
+
 function stored(key: string) {
   try { return localStorage.getItem(key); } catch { return null; }
 }

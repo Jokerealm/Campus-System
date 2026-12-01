@@ -1559,8 +1559,8 @@ section {
 .review-state,
 .severity,
 .upload-box,
-.recommendation-card summary span,
-.recommendation-card summary em,
+.recommendation-card summary > span,
+.recommendation-card summary > em,
 .recommendation-detail,
 .calibration-guide,
 .question-card,
@@ -2284,8 +2284,8 @@ section {
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.recommendation-card summary span,
-.recommendation-card summary em {
+.recommendation-card summary > span,
+.recommendation-card summary > em {
   color: var(--ink-3);
   font-size: 0.85rem;
   font-style: normal;
@@ -2295,7 +2295,7 @@ section {
   border: 1px solid var(--line);
   white-space: nowrap;
 }
-.recommendation-card summary em {
+.recommendation-card summary > em {
   background: var(--green-soft);
   border-color: var(--green);
   color: var(--green);
@@ -2623,8 +2623,9 @@ tbody tr:hover { background: var(--brand-soft); }
   justify-content: space-between;
   gap: 12px;
 }
-.audit-card-head span,
-.audit-card-head em {
+.audit-card-head > div { min-width: 0; }
+.audit-card-head > div > span,
+.audit-card-head > em {
   color: var(--ink-3);
   font-size: 0.82rem;
   font-style: normal;
@@ -3204,8 +3205,8 @@ pre {
 }
 .student-history-row > div { display: grid; gap: 4px; min-width: 0; }
 .student-history-row strong { color: var(--ink); font-weight: 500; }
-.student-history-row span,
-.student-history-row em { color: var(--ink-3); font-size: 0.85rem; font-style: normal; }
+.student-history-row > div > span,
+.student-history-row > div > em { color: var(--ink-3); font-size: 0.85rem; font-style: normal; }
 .student-history-row > div:last-child { justify-items: end; }
 .student-history-row > div:last-child strong { color: var(--red); font-weight: 500; }
 .student-history-row.correct > div:last-child strong { color: var(--green); }
@@ -3344,58 +3345,6 @@ pre {
 .question-rendered.editable { cursor: text; }
 .question-rendered.editable:hover { border-color: var(--brand); background: var(--brand-soft); }
 .question-rendered.compact { max-height: 260px; min-height: 0; overflow: hidden; padding: 14px; line-height: 1.65; }
-.math-frac {
-  display: inline-grid;
-  grid-template-rows: auto auto;
-  align-items: center;
-  min-width: 1.6em;
-  margin: 0 0.1em;
-  text-align: center;
-  vertical-align: middle;
-}
-.math-frac > span:first-child {
-  border-bottom: 1px solid currentColor;
-  padding: 0 0.2em 0.08em;
-}
-.math-frac > span:last-child { padding: 0.08em 0.2em 0; }
-.math-overline { text-decoration: overline; text-decoration-thickness: 1px; }
-.math-blank {
-  display: inline-block;
-  width: 4.2em;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-0.08em);
-}
-.math-vector {
-  position: relative;
-  display: inline-block;
-  padding-top: 0.1em;
-}
-.math-vector::before {
-  content: "→";
-  position: absolute;
-  top: -0.85em;
-  left: 0; right: 0;
-  font-size: 0.72em;
-  text-align: center;
-}
-.math-cases {
-  display: inline-grid;
-  grid-template-columns: auto auto;
-  gap: 5px;
-  align-items: center;
-  margin: 0 0.16em;
-  vertical-align: middle;
-}
-.math-cases-brace {
-  font-family: "Times New Roman", serif;
-  font-size: 2.18em;
-  line-height: 0.95;
-  transform: scaleX(0.74);
-  transform-origin: center;
-}
-.math-cases-rows { display: grid; gap: 2px; line-height: 1.38; }
-.math-cases-rows span { white-space: nowrap; }
-.render-gap { height: 4px; }
 .render-table-wrap { max-width: 100%; overflow-x: auto; }
 .render-table-wrap table {
   width: 100%;

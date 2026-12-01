@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { tutorUrl } from '../../campus-routes';
 import {
   ArrowLeft,
   Camera,
@@ -22,12 +23,11 @@ interface Props {
   theme: 'dark' | 'light';
   stageUI?: StageUIComponent;
   onBack: () => void;
-  onAsk: (def: SimDef) => void;
 }
 
 const SPEEDS = [0.25, 0.5, 1, 2];
 
-export function Workbench({ def, theme, stageUI, onBack, onAsk }: Props) {
+export function Workbench({ def, theme, stageUI, onBack }: Props) {
   const [params, setParams] = useState<Params>(() => defaults(def));
   const paramsRef = useRef<Params>(params);
   const [tab, setTab] = useState<'params' | 'data' | 'notes'>('params');
@@ -277,9 +277,9 @@ export function Workbench({ def, theme, stageUI, onBack, onAsk }: Props) {
             <p className="muted truncate text-[12px]">{def.blurb}</p>
           </div>
           <div className="ml-auto flex items-center gap-1.5">
-            <button className="btn !h-8" onClick={() => onAsk(def)}>
+            <a className="btn !h-8" href={tutorUrl(undefined, def.id)}>
               <Sparkles size={14} /> 问助教
-            </button>
+            </a>
             <button className="btn btn-ghost !h-8 !px-2" onClick={() => wrapRef.current?.requestFullscreen?.()} title="全屏">
               <Maximize2 size={14} />
             </button>

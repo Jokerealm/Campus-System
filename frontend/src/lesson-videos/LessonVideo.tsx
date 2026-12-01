@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { CirclePlay } from "lucide-react";
+import { MathContent } from "../MathContent";
 import { LESSON_VIDEOS, matchLessonVideo, type LessonVideo } from "./catalogue";
 import "./lesson-video.css";
 
 function Player({ lesson }: { lesson: LessonVideo }) {
   const [error, setError] = useState(false);
   return <div className="lesson-player">
-    <p>{lesson.problem}</p>
+    <p><MathContent as="span" text={lesson.problem} /></p>
     <video key={lesson.id} controls playsInline preload="none" poster={lesson.poster}
       aria-label={lesson.title} onError={() => setError(true)}>
       <source src={lesson.source} type="video/mp4" />
       <track kind="captions" srcLang="zh-CN" label="中文字幕" src={lesson.captions} />
     </video>
     {error && <p role="status">视频暂时无法播放。<a href={lesson.source}>打开视频文件</a></p>}
-    <details><summary>文字推导</summary><ol>{lesson.steps.map(step => <li key={step}>{step}</li>)}</ol></details>
+    <details><summary>文字推导</summary><ol>{lesson.steps.map(step => <li key={step}><MathContent text={step} /></li>)}</ol></details>
   </div>;
 }
 

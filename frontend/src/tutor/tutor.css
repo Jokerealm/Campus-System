@@ -1,0 +1,23 @@
+.tutor-board { position: relative; isolation: isolate; height: 100%; overflow: auto; }
+.tutor-nav, .tutor-main { width: min(1200px, calc(100% - 40px)); margin-inline: auto; }
+.tutor-nav { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "logo tabs actions"; }
+.tutor-main .science-tutor { height: auto; overflow: visible; }
+.tutor-main .science-page-body { padding: 0 0 30px; }
+.tutor-main .tutor-heading { padding: clamp(18px, 3vw, 34px); }
+.tutor-panels { align-items: start; }
+.tutor-panels > .panel { min-width: 0; padding: clamp(15px, 2vw, 24px); box-shadow: var(--shadow); }
+.tutor-panel-title { margin: 0 0 12px; font-size: 16px; font-weight: 650; }
+.tutor-origin { display: inline-flex; align-items: center; gap: 5px; color: var(--primary); font-size: 13px; }
+.tutor-origin:hover { text-decoration: underline; }
+.tutor-main .tutor-answer { min-height: 410px; }
+.tutor-answer { scroll-margin-block-start: 12px; }
+.tutor-options select { max-width: 100%; }
+@media (max-width: 640px) {
+  .tutor-nav, .tutor-main { width: calc(100% - 20px); }
+  .tutor-nav { min-height: 48px; grid-template-columns: 1fr auto; grid-template-areas: "logo actions" "tabs tabs"; }
+  .tutor-main .tutor-answer { min-height: 255px; }
+  .tutor-main .tutor-heading { align-items: flex-start; }
+  .tutor-options { width: 100%; }
+  .tutor-main textarea { min-height: 130px; height: 130px; }
+  .tutor-keys { display: none; }
+}
