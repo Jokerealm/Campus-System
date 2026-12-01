@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>双轨·双弹簧三体碰撞演示 | 化静为动</title>
+<style>
+  body[data-theme="dark"]{
+    --bg:#0a0f16; --panel:#111a26; --panel2:#0c1420; --line:#22304a;
+    --fg:#e8eef7; --mut:#8ea1bd; --accent:#f5b642; --chip:#16202f;
+  }
+  body[data-theme="light"]{
+    --bg:#eef2f8; --panel:#ffffff; --panel2:#f7fafd; --line:#d9e1ee;
+    --fg:#12202f; --mut:#5d6f89; --accent:#b45309; --chip:#eef3fa;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--fg); overflow:hidden;
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,"PingFang SC",sans-serif;
+    font-size:13px;
+  }
+  .app{display:flex;flex-direction:column;height:100%}
+  header{
+    display:flex;align-items:center;gap:12px;padding:7px 14px;flex:none;
+    border-bottom:1px solid var(--line);background:var(--panel);
+  }
+  header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.3px;white-space:nowrap}
+  header .sub{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header .spacer{flex:1}
+  .main{
+    flex:1;min-height:0;display:grid;gap:10px;padding:10px;
+    grid-template-columns:minmax(0,1fr) 340px;
+  }
+  .stagewrap{
+    position:relative;min-height:0;min-width:0;border:1px solid var(--line);
+    border-radius:12px;overflow:hidden;background:var(--panel2);
+  }
+  #stage{display:block;width:100%;height:100%}
+  .charts{flex:none;height:182px;padding:0 10px 10px}
+  #chart{display:block;width:100%;height:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+  aside.panel{
+    min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;
+    scrollbar-width:thin;
+  }
+  aside.panel::-webkit-scrollbar{width:8px}
+  aside.panel::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+  .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 11px}
+  .card h2{
+    margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;
+    color:var(--mut);text-transform:uppercase;
+  }
+  .row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mut);margin:7px 0 3px}
+  .row b{color:var(--fg);font-size:13px;font-variant-numeric:tabular-nums}
+  input[type=range]{
+    width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
+    background:var(--line);outline:none;margin:2px 0 4px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--accent);border:2px solid var(--panel);cursor:pointer;
+    box-shadow:0 0 0 1px var(--line);
+  }
+  .hint{font-size:11px;line-height:1.55;color:var(--mut);margin-top:5px}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  button{
+    font:inherit;font-size:12px;padding:6px 8px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:var(--chip);color:var(--fg);
+    transition:filter .12s,border-color .12s;
+  }
+  button:hover{filter:brightness(1.18);border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#0a0f16;border-color:var(--accent);font-weight:650}
+  button.wide{grid-column:1 / -1}
+  .chks{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin-top:6px}
+  .chk{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin-top:5px;cursor:pointer;user-select:none}
+  .chk input{accent-color:var(--accent);width:13px;height:13px;cursor:pointer}
+  details summary{
+    cursor:pointer;font-size:12px;font-weight:650;letter-spacing:.06em;
+    color:var(--mut);text-transform:uppercase;list-style:none;
+  }
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:'▸ ';color:var(--accent)}
+  details[open] summary::before{content:'▾ '}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}
+  .kv{display:flex;justify-content:space-between;align-items:baseline;gap:6px;
+      font-size:11.5px;padding:3px 6px;border-radius:6px;background:var(--chip)}
+  .kv span{color:var(--mut);white-space:nowrap}
+  .kv b{font-variant-numeric:tabular-nums;font-weight:650;font-size:12px}
+  .ans{font-size:12px;line-height:1.95}
+  .ans .tag{display:inline-block;min-width:24px;color:var(--accent);font-weight:700}
+  .ans b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .frac{display:inline-grid;vertical-align:-0.45em;text-align:center;font-size:.9em;line-height:1.1;margin:0 2px}
+  .frac > span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+  .frac > span:last-child{padding:0 3px}
+  ol.steps{margin:0;padding-left:16px;font-size:11.5px;line-height:1.65;color:var(--mut)}
+  ol.steps b{color:var(--fg);font-weight:600}
+  ol.steps li{margin-bottom:5px}
+  .badge{
+    display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;
+    background:var(--chip);border:1px solid var(--line);color:var(--mut);
+  }
+  @media (max-width:980px){
+    .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,1fr) auto}
+    aside.panel{max-height:290px}
+    header .sub{display:none}
+  }
+</style>
+</head>
+<body data-theme="dark">
+<div class="app">
+  <header>
+    <h1>双轨 · 双弹簧 三体碰撞</h1>
+    <span class="sub">B、C 各 3m/5 ｜ 弹簧原长 = 轨道半间距 ｜ 弹性碰撞 → 弹簧储能 → 回弹复原长</span>
+    <span class="spacer"></span>
+    <button id="bTheme" class="badge" style="cursor:pointer">☀ 浅色</button>
+  </header>
+
+  <div class="main">
+    <div class="stagewrap"><canvas id="stage"></canvas></div>
+
+    <aside class="panel">
+      <section class="card">
+        <h2>参数</h2>
+        <div class="row"><span>质量比 M / m</span><b id="ratioVal">11.0</b></div>
+        <input id="ratio" type="range" min="0.2" max="14" step="0.1" value="11">
+        <div class="hint">M/m = 11 ⟺ m/M = 1/11，即第 (3) 问的临界值。</div>
+        <div class="row"><span>弹簧劲度 k（相对值）</span><b id="kVal">2.0</b></div>
+        <input id="krange" type="range" min="0.6" max="6" step="0.1" value="2">
+        <div class="row"><span>播放速度</span><b id="spVal">1.0×</b></div>
+        <input id="speed" type="range" min="0.2" max="2" step="0.05" value="1">
+      </section>
+
+      <section class="card">
+        <h2>控制</h2>
+        <div class="btns">
+          <button id="play" class="primary">⏸ 暂停</button>
+          <button id="reset">⟲ 重置</button>
+          <button id="step">单步 +0.05</button>
+          <button id="jumpMax">跳到最大伸长</button>
+          <button id="jumpRet" class="wide">跳到弹簧第一次恢复原长</button>
+        </div>
+        <div class="chks">
+          <label class="chk"><input type="checkbox" id="loop" checked> 循环</label>
+          <label class="chk"><input type="checkbox" id="optVel" checked> 速度矢量</label>
+          <label class="chk"><input type="checkbox" id="optForce" checked> 弹力矢量</label>
+          <label class="chk"><input type="checkbox" id="optCM" checked> 质心/参考线</label>
+        </div>
+        <div class="hint">空格＝播放/暂停，R＝重置；点下方曲线可定位时刻。</div>
+      </section>
+
+      <section class="card">
+        <h2>三问答案</h2>
+        <div class="ans">
+          <div><span class="tag">(1)</span> v<sub>A</sub> =
+            <span class="frac"><span>2M</span><span>M+m</span></span> v₀ =
+            <b id="ans1">1.83</b> v₀</div>
+          <div><span class="tag">(2)</span> E<sub>p,max</sub> =
+            <span class="frac"><span>3m</span><span>22</span></span> v<sub>A</sub>² =
+            <b id="ans2">0.458</b> m·v₀²（每根）</div>
+          <div><span class="tag">(3)</span> m / M =
+            <span class="frac"><span>1</span><span>11</span></span> ≈ 0.0909</div>
+        </div>
+        <div class="hint" id="verdict">…</div>
+      </section>
+
+      <section class="card">
+        <h2>实时读数（v 以 v₀ 为单位，长度以 L 为单位）</h2>
+        <div class="grid2">
+          <div class="kv"><span>t</span><b id="roT">0.00</b></div>
+          <div class="kv"><span>v<sub>A</sub></span><b id="roVA">0.00</b></div>
+          <div class="kv"><span>v<sub>B</sub>=v<sub>C</sub></span><b id="roVB">0.00</b></div>
+          <div class="kv"><span>v<sub>D</sub></span><b id="roVD">0.00</b></div>
+          <div class="kv"><span>Δ（每根）</span><b id="roExt">0.00</b></div>
+          <div class="kv"><span>E<sub>p</sub>（每根）</span><b id="roEP">0.00</b></div>
+          <div class="kv"><span>d = x<sub>A</sub>−x<sub>D</sub></span><b id="roGap">0.00</b></div>
+          <div class="kv"><span>v<sub>cm</sub>（恒定）</span><b id="roVcm">0.00</b></div>
+        </div>
+        <div class="hint" id="phase" style="margin-top:8px">阶段：D 匀速接近</div>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary>推导要点（点击展开）</summary>
+          <ol class="steps" style="margin-top:8px">
+          <li><b>碰后瞬间：</b>两弹簧竖直且处原长，不产生水平冲量，D 与 A 之间是一维弹性碰撞 →
+            v<sub>A</sub>=2Mv₀/(M+m)，v<sub>D</sub>′=(M−m)v₀/(M+m)。</li>
+          <li><b>对称性：</b>B、C 等质量、等初态 → 始终 v<sub>B</sub>=v<sub>C</sub>、x<sub>B</sub>=x<sub>C</sub>；
+            A 竖直方向合力为零，恒在中线运动，两弹簧始终等长、等势能。</li>
+          <li><b>最大伸长：</b>此时 v<sub>A</sub>=v<sub>B</sub>=v<sub>C</sub>=v，
+            动量定出 v=5v<sub>A</sub>/11，能量定出 2E<sub>p</sub>=3mv<sub>A</sub>²/11
+            → 每根 E<sub>p</sub>=3mv<sub>A</sub>²/22。</li>
+          <li><b>恢复原长：</b>势能全回收，动量+能量给出 v<sub>A</sub>=−v<sub>A</sub>/11、
+            v<sub>B</sub>=10v<sub>A</sub>/11（质心系中速度整体反向）。</li>
+          <li><b>第 (3) 问：</b>恒有 x<sub>A</sub>−x<sub>D</sub> =
+            6u/11 + (v<sub>cm</sub>−v<sub>D</sub>′)t（u=x<sub>A</sub>−x<sub>B</sub>）。
+            u≥0 且复原长时 u=0，故「此时 d=0」⟺ v<sub>D</sub>′=v<sub>cm</sub>=5v<sub>A</sub>/11
+            ⟹ M=11m ⟹ m/M=1/11。</li>
+          </ol>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <div class="charts"><canvas id="chart"></canvas></div>
+</div>
+
+<script>
+/* =====================================================================
+   物理核心（纯函数，可在 Node 中单独测试）
+   模型：m_A = m =1，m_B = m_C = 3m/5，弹簧原长 L = 轨道到中线距离
+        状态 s = [xA, vA, xB, vB, xD, vD]，xC=xB、vC=vB（对称）
+   ===================================================================== */
+/* PHYSICS-START */
+var L0 = 1;        // 弹簧原长（世界单位）
+var MA = 1;        // 小球 A 的质量
+var MBC = 0.6;     // 小球 B、C 各自的质量
+
+function derivs(s, k) {
+  var u = s[0] - s[2];                 // xA - xB
+  var ell = Math.hypot(u, L0);         // 弹簧当前长度
+  var ext = ell - L0;                  // 伸长量
+  var f = k * ext / ell;               // 每单位长度的力系数
+  var aA = -2 * f * u / MA;            // A 受两根弹簧的水平合力
+  var aB = f * u / MBC;                // B（C 同理）受的水平力
+  return [s[1], aA, s[3], aB, s[5], 0];
+}
+
+function rk4(s, dt, k) {
+  var k1 = derivs(s, k);
+  var s2 = [s[0]+dt/2*k1[0], s[1]+dt/2*k1[1], s[2]+dt/2*k1[2], s[3]+dt/2*k1[3], s[4]+dt/2*k1[4], s[5]+dt/2*k1[5]];
+  var k2 = derivs(s2, k);
+  var s3 = [s[0]+dt/2*k2[0], s[1]+dt/2*k2[1], s[2]+dt/2*k2[2], s[3]+dt/2*k2[3], s[4]+dt/2*k2[4], s[5]+dt/2*k2[5]];
+  var k3 = derivs(s3, k);
+  var s4 = [s[0]+dt*k3[0], s[1]+dt*k3[1], s[2]+dt*k3[2], s[3]+dt*k3[3], s[4]+dt*k3[4], s[5]+dt*k3[5]];
+  var k4 = derivs(s4, k);
+  var out = new Array(6);
+  for (var i = 0; i < 6; i++) out[i] = s[i] + dt/6*(k1[i] + 2*k2[i] + 2*k3[i] + k4[i]);
+  return out;
+}
+
+function simulate(cfg) {
+  var ratio = cfg.ratio, k = cfg.k, v0 = (cfg.v0 == null ? 1 : cfg.v0);
+  var MD = MA * ratio;
+  var xD0 = -1.9;                      // D 的出发位置
+  var dt = 1e-4, sampleDt = 0.004, maxT = 40;
+  var s = [0, 0, 0, 0, xD0, v0];
+  var t = 0;
+  var frames = [];
+  var ev = { impact: null, stretch: null, ret: null, hit2: null };
+  var uPrev = 0, uDotPrev = 0, stopAt = Infinity, nCol = 0;
+
+  function snap(st) { return { xA: st[0], vA: st[1], xB: st[2], vB: st[3], xD: st[4], vD: st[5] }; }
+  function push() { var o = snap(s); o.t = t; frames.push(o); }
+  push();
+
+  while (t < maxT && t < stopAt) {
+    s = rk4(s, dt, k);
+    t += dt;
+    var u = s[0] - s[2];
+    var uDot = s[1] - s[3];
+    var gap = s[0] - s[4];
+
+    /* 先判定弹簧事件：M=11m 时"恢复原长"与"再次碰撞"同时发生，
+       必须在碰撞改写速度之前记录，否则会漏掉 ret 事件 */
+    if (ev.impact) {
+      if (!ev.stretch && uDotPrev > 1e-7 && uDot <= 0) {
+        ev.stretch = snap(s); ev.stretch.t = t; ev.stretch.u = u;
+      }
+      if (!ev.ret && uPrev > 0 && u <= 0) {
+        ev.ret = snap(s); ev.ret.t = t;
+        stopAt = Math.min(stopAt, t + 0.95);
+      }
+    }
+
+    /* 碰撞：D 从左侧追上 A（vD > vA 且位置重合）→ 一维弹性碰撞 */
+    if (s[5] > s[1] && gap <= 0) {
+      /* 退化情形：碰撞恰好发生在弹簧恢复到原长的同一瞬间（M=11m）。
+         数值上碰撞可能早一步触发器，此时补记 ret 事件。 */
+      if (!ev.ret && ev.impact && Math.abs(u) < 0.01 && uPrev > 0) {
+        ev.ret = snap(s); ev.ret.t = t;
+        stopAt = Math.min(stopAt, t + 0.95);
+      }
+      var vA0 = s[1], vD0 = s[5];
+      var nvA = ((MA - MD) * vA0 + 2 * MD * vD0) / (MA + MD);
+      var nvD = ((MD - MA) * vD0 + 2 * MA * vA0) / (MA + MD);
+      var xm = 0.5 * (s[0] + s[4]);
+      s[0] = xm; s[4] = xm; s[1] = nvA; s[5] = nvD;
+      nCol++;
+      if (nCol === 1) {
+        ev.impact = snap(s); ev.impact.t = t;
+        ev.impact.vA0 = nvA; ev.impact.vD0 = nvD;
+      } else {
+        ev.hit2 = snap(s); ev.hit2.t = t;
+        stopAt = Math.min(stopAt, t + 0.85);
+      }
+      uPrev = s[0] - s[2]; uDotPrev = s[1] - s[3];
+      push();
+      continue;
+    }
+
+    uPrev = u; uDotPrev = uDot;
+    if (t >= frames[frames.length - 1].t + sampleDt) push();
+  }
+  push();
+
+  var Mtot = MA + 2 * MBC;
+  var V = ev.impact ? ev.impact.vA0 : 2 * MD * v0 / (MA + MD);
+  var vDpost = ev.impact ? ev.impact.vD0 : (MD - MA) * v0 / (MA + MD);
+  var info = {
+    ratio: ratio, k: k, v0: v0, MD: MD, Mtot: Mtot,
+    V: V, vDpost: vDpost, vcm: MA * V / Mtot,
+    EPmax: 3 * MA * V * V / 22
+  };
+  return { frames: frames, ev: ev, info: info, tEnd: frames[frames.length - 1].t };
+}
+
+function metrics(st, k) {
+  var u = st.xA - st.xB;
+  var ell = Math.hypot(u, L0);
+  var ext = ell - L0;
+  var single = 0.5 * k * ext * ext;
+  var keA = 0.5 * MA * st.vA * st.vA;
+  var keBC = MBC * st.vB * st.vB;          // 两个 0.6m 的小球
+  var pe = 2 * single;
+  return {
+    u: u, ell: ell, ext: ext, single: single,
+    keA: keA, keBC: keBC, pe: pe, E: keA + keBC + pe,
+    gap: st.xA - st.xD,
+    xcm: (MA * st.xA + 2 * MBC * st.xB) / (MA + 2 * MBC)
+  };
+}
+/* PHYSICS-END */
+
+/* =====================================================================
+   主题与配色
+   ===================================================================== */
+var PAL = {
+  dark: {
+    bg:'#0a0f16', grid:'#141d2b', rail:'#3b4a63', railHi:'#5b6f8e',
+    A:['#ffd889','#e08a12'], B:['#9ed0ff','#1f6feb'], D:['#ffb0b0','#d92d20'],
+    spring0:[52,211,153], spring1:[251,146,60],
+    txt:'#e8eef7', mut:'#7f93b0', vel:'#67e8f9', force:'#f9a8d4', cm:'#c4b5fd',
+    ref:'rgba(148,163,184,.45)', panelBg:'rgba(13,21,32,.82)', line:'#22304a',
+    panel2:'#0c1420', chip:'rgba(128,140,160,.18)',
+    ok:'#4ade80', warn:'#fbbf24'
+  },
+  light: {
+    bg:'#fbfdff', grid:'#e8eefa', rail:'#9aa9be', railHi:'#6d7f99',
+    A:['#ffe0a3','#c2740a'], B:['#bcdcff','#1d4ed8'], D:['#ffc4c4','#dc2626'],
+    spring0:[5,150,105], spring1:[180,83,9],
+    txt:'#12202f', mut:'#5d6f89', vel:'#0891b2', force:'#db2777', cm:'#7c3aed',
+    ref:'rgba(100,116,139,.45)', panelBg:'rgba(255,255,255,.86)', line:'#d9e1ee',
+    panel2:'#f7fafd', chip:'rgba(120,135,160,.16)',
+    ok:'#15803d', warn:'#b45309'
+  }
+};
+
+/* =====================================================================
+   状态
+   ===================================================================== */
+var cfg = { ratio: 11, k: 2, v0: 1 };
+var sim = null;
+var play = { t: 0, playing: true, speed: 1 };
+var opts = { vel: true, force: true, cm: true, loop: true };
+var theme = 'dark';
+
+/* =====================================================================
+   画布
+   ===================================================================== */
+var stage = { canvas: null, ctx: null, W: 800, H: 480 };
+var chart = { canvas: null, ctx: null, W: 800, H: 160 };
+
+function fitCanvas(obj, el) {
+  var rect = el.getBoundingClientRect();
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var w = Math.max(80, Math.round(rect.width));
+  var h = Math.max(80, Math.round(rect.height));
+  obj.canvas.width = Math.round(w * dpr);
+  obj.canvas.height = Math.round(h * dpr);
+  obj.canvas.style.width = w + 'px';
+  obj.canvas.style.height = h + 'px';
+  obj.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  obj.W = w; obj.H = h;
+}
+
+function stageView() {
+  var W = stage.W, H = stage.H;
+  var halfW = 3.15;
+  var sx = (W - 36) / (2 * halfW);
+  var sy = (H - 140) / 3.05;
+  var scale = Math.max(36, Math.min(sx, sy));
+  var cx = W / 2, cy = (H + 22) / 2;
+  return {
+    scale: scale, cx: cx, cy: cy,
+    X: function (x) { return cx + x * scale; },
+    Y: function (y) { return cy - y * scale; }
+  };
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function springRGB(ext, P) {
+  var q = Math.min(1, Math.max(0, ext / 0.85));
+  var a = P.spring0, b = P.spring1;
+  return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * q) + ',' +
+                  Math.round(a[1] + (b[1] - a[1]) * q) + ',' +
+                  Math.round(a[2] + (b[2] - a[2]) * q) + ')';
+}
+
+function drawSpring(ctx, x1, y1, x2, y2, ext, P, scale) {
+  var dx = x2 - x1, dy = y2 - y1;
+  var len = Math.hypot(dx, dy) || 1;
+  var ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+  var coils = 10;
+  var amp = Math.max(5, 0.078 * scale);
+  var N = 180;
+  var pts = [];
+  for (var i = 0; i <= N; i++) {
+    var s = i / N;
+    var env = Math.sin(Math.PI * Math.min(1, Math.max(0, (s - 0.04) / 0.92)));
+    var off = amp * env * Math.sin(2 * Math.PI * coils * s);
+    pts.push([x1 + dx * s + nx * off, y1 + dy * s + ny * off]);
+  }
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (var j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]);
+  ctx.strokeStyle = P.bg;
+  ctx.lineWidth = 6.5;
+  ctx.stroke();
+  ctx.strokeStyle = springRGB(ext, P);
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawBall(ctx, x, y, r, col, label, sub, P) {
+  var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.12, x, y, r * 1.08);
+  g.addColorStop(0, col[0]);
+  g.addColorStop(1, col[1]);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(0,0,0,.28)';
+  ctx.stroke();
+  ctx.fillStyle = P.txt;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '600 ' + Math.max(11, Math.round(r * 1.05)) + 'px "Segoe UI","Microsoft YaHei",sans-serif';
+  ctx.fillText(label, x, y + 0.5);
+  if (sub) {
+    ctx.font = '10px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = P.mut;
+    ctx.fillText(sub, x, y + r + 11);
+  }
+}
+
+function arrow(ctx, x, y, len, color, label, below) {
+  if (Math.abs(len) < 0.6) return;
+  var dir = len > 0 ? 1 : -1;
+  var L = Math.abs(len);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + dir * L, y);
+  ctx.stroke();
+  var head = Math.min(9, 4 + L * 0.06);
+  ctx.beginPath();
+  ctx.moveTo(x + dir * L, y);
+  ctx.lineTo(x + dir * (L - head), y - head * 0.52);
+  ctx.lineTo(x + dir * (L - head), y + head * 0.52);
+  ctx.closePath();
+  ctx.fill();
+  if (label) {
+    ctx.font = '11px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    var tw = ctx.measureText(label).width;
+    var lx = x + dir * (L + 4);
+    var left = dir > 0 ? lx : lx - tw;
+    if (left + tw > stage.W - 6) left = stage.W - 6 - tw;
+    if (left < 6) left = 6;
+    ctx.fillText(label, left, below ? y + 15 : y - 4);
+  }
+  ctx.restore();
+}
+
+function drawLegend(ctx, P, W, H) {
+  var items = [['A', 'm', P.A[1]], ['B、C', '3m/5', P.B[1]], ['D', 'M', P.D[1]]];
+  ctx.save();
+  ctx.font = '11.5px "Segoe UI","Microsoft YaHei",sans-serif';
+  ctx.textBaseline = 'bottom';
+  ctx.textAlign = 'left';
+  var x = 18, y = H - 12;
+  for (var i = 0; i < items.length; i++) {
+    ctx.fillStyle = items[i][2];
+    ctx.beginPath();
+    ctx.arc(x + 5, y - 4, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = P.mut;
+    var t = items[i][0] + '  ' + items[i][1];
+    ctx.fillText(t, x + 15, y);
+    x += 15 + ctx.measureText(t).width + 20;
+  }
+  ctx.restore();
+}
+
+/* =====================================================================
+   阶段判定
+   ===================================================================== */
+function phaseInfo(t) {
+  var ev = sim.ev;
+  if (!ev.impact || t < ev.impact.t) return { k: 0, txt: '① D 以 v₀ 匀速接近，弹簧仍竖直、原长，A 静止' };
+  if (ev.hit2 && t >= ev.hit2.t) return { k: 4, txt: '⑤ D 与 A 再次相碰，动量重新分配' };
+  if (ev.stretch && t < ev.stretch.t) return { k: 1, txt: '② 弹簧被拉长：A 减速，B、C 被拖着加速' };
+  if (ev.ret && t < ev.ret.t) return { k: 2, txt: '③ 越过最大伸长：A 已反向，B、C 继续加速' };
+  return { k: 3, txt: '④ 弹簧已恢复原长（u<0）：A 反向落在 B、C 后面' };
+}
+
+/* =====================================================================
+   绘制：主舞台
+   ===================================================================== */
+function drawStage() {
+  var ctx = stage.ctx;
+  if (!ctx) return;
+  var W = stage.W, H = stage.H, P = PAL[theme];
+  var st = stateAt(play.t);
+  var mt = metrics(st, cfg.k);
+  var v = stageView();
+  var yTop = v.Y(1), yBot = v.Y(-1), yMid = v.Y(0);
+  var xA = v.X(st.xA), xB = v.X(st.xB), xD = v.X(st.xD);
+  var rA = Math.max(9, Math.min(24, 0.155 * v.scale));
+  var rB = Math.max(8, Math.min(21, 0.135 * v.scale));
+  var rD = rA;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = P.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  /* 网格 */
+  ctx.strokeStyle = P.grid;
+  ctx.lineWidth = 1;
+  for (var gx = -4; gx <= 4; gx++) {
+    var X = v.X(gx);
+    if (X < 4 || X > W - 4) continue;
+    ctx.beginPath(); ctx.moveTo(X, 0); ctx.lineTo(X, H); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(0, yMid); ctx.lineTo(W, yMid); ctx.stroke();
+
+  /* 碰撞位置参考线 */
+  if (opts.cm) {
+    var X0 = v.X(0);
+    ctx.save();
+    ctx.setLineDash([5, 6]);
+    ctx.strokeStyle = P.ref;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X0, yTop - 40); ctx.lineTo(X0, yBot + 20); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = P.mut;
+    ctx.font = '11px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('碰撞位置', X0, yTop - 46);
+  }
+
+  /* 轨道 */
+  var railW = Math.max(7, Math.min(11, 0.055 * v.scale));
+  [yTop, yBot].forEach(function (yy) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = P.rail;
+    ctx.lineWidth = railW;
+    ctx.beginPath(); ctx.moveTo(16, yy); ctx.lineTo(W - 16, yy); ctx.stroke();
+    ctx.strokeStyle = P.railHi;
+    ctx.lineWidth = Math.max(1.5, railW * 0.28);
+    ctx.beginPath(); ctx.moveTo(16, yy - railW * 0.24); ctx.lineTo(W - 16, yy - railW * 0.24); ctx.stroke();
+    ctx.restore();
+  });
+
+  /* 弹簧 */
+  drawSpring(ctx, xB, yTop, xA, yMid, mt.ext, P, v.scale);
+  drawSpring(ctx, xA, yMid, xB, yBot, mt.ext, P, v.scale);
+
+  /* 质心 */
+  if (opts.cm) {
+    var Xc = v.X(mt.xcm);
+    ctx.save();
+    ctx.setLineDash([3, 5]);
+    ctx.strokeStyle = P.cm;
+    ctx.globalAlpha = 0.75;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(Xc, yTop - 14); ctx.lineTo(Xc, yBot + 62); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = P.cm;
+    ctx.beginPath();
+    ctx.moveTo(Xc, yBot + 60);
+    ctx.lineTo(Xc - 6, yBot + 70);
+    ctx.lineTo(Xc + 6, yBot + 70);
+    ctx.closePath();
+    ctx.fill();
+    ctx.font = '11px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('系统质心（匀速）', Xc, yBot + 74);
+    ctx.restore();
+  }
+
+  /* 弹力矢量 */
+  if (opts.force && mt.ext > 2e-3) {
+    var fOne = cfg.k * mt.ext * Math.abs(mt.u) / Math.max(1e-3, mt.ell);
+    var FA = Math.min(76, fOne * 2 * 26);
+    var FB = Math.min(60, fOne * 26);
+    var sA = (mt.u > 0 ? -1 : 1);          /* A 被拉回的方向 */
+    arrow(ctx, xA + sA * rA * 0.85, yMid + 12, sA * FA, P.force, 'F');
+    arrow(ctx, xB - sA * rB * 0.85, yTop + railW * 0.5 + 13, -sA * FB, P.force, null);
+    arrow(ctx, xB - sA * rB * 0.85, yBot - railW * 0.5 - 13, -sA * FB, P.force, null);
+  }
+
+  /* 小球 */
+  drawBall(ctx, xB, yTop, rB, P.B, 'B', null, P);
+  drawBall(ctx, xB, yBot, rB, P.B, 'C', null, P);
+  if (xD > -60 && xD < W + 60) {
+    drawBall(ctx, xD, yMid, rD, P.D, 'D', null, P);
+  }
+  drawBall(ctx, xA, yMid, rA, P.A, 'A', null, P);
+  if (Math.abs(mt.gap) < 0.08) {          /* A 与 D 位置重合：用虚线圈提示两者叠在一起 */
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = P.D[1];
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(xA, yMid, rA + 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 速度矢量 */
+  if (opts.vel) {
+    var pxPerV = Math.min(112, v.scale * 0.85);
+    var clampV = function (val) { return Math.max(-165, Math.min(165, val * pxPerV)); };
+    arrow(ctx, xB + rB * 0.1, yTop - rB - 26, clampV(st.vB), P.vel, 'v=' + st.vB.toFixed(2), false);
+    arrow(ctx, xB - rB * 0.1, yBot + rB + 22, clampV(st.vB), P.vel, null);
+    arrow(ctx, xA + Math.sign(st.vA || 1) * rA, yMid - rA - 16, clampV(st.vA), P.vel, 'v=' + st.vA.toFixed(2), false);
+    if (xD > -40 && xD < W + 40) {
+      arrow(ctx, xD + Math.sign(st.vD || 1) * rD, yMid + rD + 8, clampV(st.vD), P.vel, 'v=' + st.vD.toFixed(2), true);
+    }
+  }
+
+  /* 关键事件闪烁 */
+  drawFlash(ctx, P, v, st, mt);
+
+  /* 能量浮层 */
+  drawEnergy(ctx, P, mt);
+
+  /* 左下角质量图例 */
+  drawLegend(ctx, P, W, H);
+
+  /* 顶部阶段提示 */
+  var ph = phaseInfo(play.t);
+  ctx.save();
+  ctx.font = '12.5px "Segoe UI","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  var txt = ph.txt;
+  var tw = ctx.measureText(txt).width;
+  var bx = W - 16 - tw - 18;
+  ctx.fillStyle = P.panelBg;
+  roundRect(ctx, bx, 12, tw + 18, 27, 8);
+  ctx.fill();
+  ctx.strokeStyle = P.line;
+  ctx.stroke();
+  ctx.fillStyle = P.txt;
+  ctx.fillText(txt, W - 25, 20);
+  ctx.restore();
+}
+
+function drawFlash(ctx, P, v, st, mt) {
+  var ev = sim.ev;
+  var items = [
+    { key: 'impact', t: ev.impact && ev.impact.t, txt: '碰：A 立即获得速度，弹簧此刻还来不及给水平力' },
+    { key: 'stretch', t: ev.stretch && ev.stretch.t, txt: '最大伸长：v_A = v_B = v_C，弹簧势能最大' },
+    { key: 'ret', t: ev.ret && ev.ret.t, txt: '弹簧第一次恢复原长：A 已反向，B、C 速度最大' },
+    { key: 'hit2', t: ev.hit2 && ev.hit2.t, txt: 'D 再次追上 A，发生第二次碰撞' }
+  ];
+  var act = [];
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].t == null) continue;
+    var age0 = play.t - items[i].t;
+    if (age0 >= 0 && age0 <= 0.6) act.push(items[i]);
+  }
+  if (!act.length) return;
+  act.sort(function (a, b) { return a.t - b.t; });
+
+  var pick = act[act.length - 1];
+  var txt = pick.txt, key = pick.key;
+  if (act.length > 1 && act[0].key === 'ret' && act[1].key === 'hit2' &&
+      Math.abs(act[1].t - act[0].t) < 0.02) {
+    txt = '弹簧第一次恢复原长 ⟺ d = 0：D 恰好此刻追上 A，再次相碰';
+    pick = act[1];
+  }
+  var age = play.t - pick.t;
+  var a = Math.max(0, 1 - age / 0.6);
+  var X = v.X(st.xA), Y = v.Y(0);
+  var col = (key === 'hit2') ? P.warn : P.ok;
+
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(X, Y, 14 + (1 - a) * 26, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.font = '12px "Segoe UI","Microsoft YaHei",sans-serif';
+  var tw = ctx.measureText(txt).width;
+  var bx = Math.min(Math.max(10, X - tw / 2 - 9), stage.W - tw - 28);
+  var by = Y - 96;
+  ctx.fillStyle = P.panelBg;
+  roundRect(ctx, bx, by, tw + 18, 25, 8);
+  ctx.fill();
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = P.txt;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(txt, bx + 9, by + 13);
+  ctx.restore();
+}
+
+function drawEnergy(ctx, P, mt) {
+  var E0 = Math.max(1e-9, 0.5 * MA * sim.info.V * sim.info.V);
+  var Esc = Math.max(E0, mt.E);
+  var x = 14, y = 12, w = 246, h = 96;
+  ctx.save();
+  ctx.fillStyle = P.panelBg;
+  roundRect(ctx, x, y, w, h, 10);
+  ctx.fill();
+  ctx.strokeStyle = P.line;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  var rows = [
+    { label: 'A 的动能', v: mt.keA, col: P.A[1] },
+    { label: 'B、C 的动能', v: mt.keBC, col: P.B[1] },
+    { label: '弹簧势能', v: mt.pe, col: 'rgb(' + P.spring0.join(',') + ')' }
+  ];
+  ctx.font = '11px "Segoe UI","Microsoft YaHei",sans-serif';
+  ctx.textBaseline = 'middle';
+  var bx0 = x + 84, bw = 102, bh = 7;
+  for (var i = 0; i < rows.length; i++) {
+    var yy = y + 22 + i * 20;
+    ctx.fillStyle = P.mut;
+    ctx.textAlign = 'left';
+    ctx.fillText(rows[i].label, x + 12, yy);
+    ctx.fillStyle = P.chip;
+    roundRect(ctx, bx0, yy - bh / 2, bw, bh, bh / 2);
+    ctx.fill();
+    var frac = Math.max(0, Math.min(1, rows[i].v / Esc));
+    if (frac > 0.004) {
+      ctx.fillStyle = rows[i].col;
+      roundRect(ctx, bx0, yy - bh / 2, Math.max(bh, bw * frac), bh, bh / 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = P.txt;
+    ctx.textAlign = 'right';
+    ctx.fillText(rows[i].v.toFixed(2), x + w - 12, yy);
+  }
+
+  var yE = y + h - 12;
+  ctx.strokeStyle = P.line;
+  ctx.beginPath(); ctx.moveTo(x + 12, yE - 10); ctx.lineTo(x + w - 12, yE - 10); ctx.stroke();
+  ctx.fillStyle = P.mut;
+  ctx.textAlign = 'left';
+  ctx.fillText('机械能 (A+B+C)', x + 12, yE);
+  ctx.fillStyle = P.ok;
+  ctx.textAlign = 'right';
+  var preHit = sim.ev.impact && play.t < sim.ev.impact.t;
+  var tot = mt.E.toFixed(2);
+  if (mt.E > E0 * 1.02) tot += ' ↑';      /* 第二次碰撞后 D 向系统输入能量 */
+  ctx.fillText(preHit ? '碰撞前为 0' : tot + ' / ' + E0.toFixed(2), x + w - 12, yE);
+  ctx.restore();
+}
+
+/* =====================================================================
+   采样与插值
+   ===================================================================== */
+function stateAt(t) {
+  var f = sim.frames;
+  if (!f.length) return { t: 0, xA: 0, vA: 0, xB: 0, vB: 0, xD: -2, vD: 0 };
+  if (t <= f[0].t) return Object.assign({}, f[0]);
+  var last = f[f.length - 1];
+  if (t >= last.t) return Object.assign({}, last);
+  var lo = 0, hi = f.length - 1;
+  while (hi - lo > 1) {
+    var mid = (lo + hi) >> 1;
+    if (f[mid].t <= t) lo = mid; else hi = mid;
+  }
+  var a = f[lo], b = f[hi];
+  var w = (t - a.t) / Math.max(1e-12, b.t - a.t);
+  function lp(p, q) { return p + (q - p) * w; }
+  /* 位置线性插值；速度取左侧帧（碰撞是瞬时跳变，插值会造出并不存在的中间速度） */
+  return {
+    t: t,
+    xA: lp(a.xA, b.xA), vA: a.vA,
+    xB: lp(a.xB, b.xB), vB: a.vB,
+    xD: lp(a.xD, b.xD), vD: a.vD
+  };
+}
+
+/* =====================================================================
+   绘制：曲线面板
+   ===================================================================== */
+function plotPanel(ctx, box, P, tEnd, title, series, unit, markEvents) {
+  var x0 = box.x, y0 = box.y, w = box.w, h = box.h;
+  var lo = Infinity, hi = -Infinity, i, f;
+  for (i = 0; i < series.length; i++) {
+    var s = series[i];
+    for (var j = 0; j < sim.frames.length; j++) {
+      var vv = s.get(sim.frames[j]);
+      if (vv < lo) lo = vv;
+      if (vv > hi) hi = vv;
+    }
+  }
+  if (!isFinite(lo)) { lo = -1; hi = 1; }
+  lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+  var pad = (hi - lo) * 0.14 || 1;
+  lo -= pad; hi += pad;
+
+  function px(t) { return x0 + (t / tEnd) * w; }
+  function py(v) { return y0 + h - ((v - lo) / (hi - lo)) * h; }
+
+  /* 框与网格 */
+  ctx.save();
+  ctx.strokeStyle = P.line;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x0 + 0.5, y0 + 0.5, w, h);
+  ctx.font = '10px "Segoe UI","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = P.mut;
+
+  var ticks = 4;
+  for (i = 0; i <= ticks; i++) {
+    var tv = lo + (hi - lo) * i / ticks;
+    var Y = py(tv);
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.moveTo(x0, Y); ctx.lineTo(x0 + w, Y); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tv.toFixed(2), x0 - 5, Y);
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (i = 0; i <= 4; i++) {
+    var tt = tEnd * i / 4;
+    ctx.fillText(tt.toFixed(1), px(tt), y0 + h + 5);
+  }
+  /* y=0 线 */
+  if (lo < 0 && hi > 0) {
+    ctx.strokeStyle = P.ref;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(x0, py(0)); ctx.lineTo(x0 + w, py(0)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* 曲线 */
+  var stepN = Math.max(1, Math.floor(sim.frames.length / Math.max(60, w * 1.4)));
+  for (i = 0; i < series.length; i++) {
+    var se = series[i];
+    ctx.beginPath();
+    ctx.moveTo(px(sim.frames[0].t), py(se.get(sim.frames[0])));
+    for (j = stepN; j < sim.frames.length; j += stepN) {
+      f = sim.frames[j];
+      ctx.lineTo(px(f.t), py(se.get(f)));
+    }
+    var lastF = sim.frames[sim.frames.length - 1];
+    ctx.lineTo(px(lastF.t), py(se.get(lastF)));
+    ctx.strokeStyle = se.color;
+    ctx.lineWidth = se.width || 1.8;
+    ctx.setLineDash(se.dash || []);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* 事件竖线 */
+  if (markEvents) {
+    var evs = [
+      { t: sim.ev.impact && sim.ev.impact.t, s: '碰' },
+      { t: sim.ev.stretch && sim.ev.stretch.t, s: '伸' },
+      { t: sim.ev.ret && sim.ev.ret.t, s: '原' },
+      { t: sim.ev.hit2 && sim.ev.hit2.t, s: '再' }
+    ];
+    for (i = 0; i < evs.length; i++) {
+      if (evs[i].t == null) continue;
+      var XX = px(evs[i].t);
+      ctx.save();
+      ctx.setLineDash([2, 4]);
+      ctx.strokeStyle = P.ref;
+      ctx.beginPath(); ctx.moveTo(XX, y0); ctx.lineTo(XX, y0 + h); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = P.mut;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(evs[i].s, XX, y0 + 3);
+    }
+  }
+
+  /* 播放头 */
+  var curT = play.t;
+  var XH = px(curT);
+  ctx.strokeStyle = P.txt;
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath(); ctx.moveTo(XH, y0); ctx.lineTo(XH, y0 + h); ctx.stroke();
+  ctx.globalAlpha = 1;
+  for (i = 0; i < series.length; i++) {
+    var stv = series[i].get(stateAt(curT));
+    ctx.beginPath();
+    ctx.arc(XH, py(stv), 3, 0, Math.PI * 2);
+    ctx.fillStyle = series[i].color;
+    ctx.fill();
+  }
+
+  /* 标题与图例 */
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'bottom';
+  ctx.fillStyle = P.txt;
+  ctx.font = '11.5px "Segoe UI","Microsoft YaHei",sans-serif';
+  ctx.fillText(title, x0, y0 - 14);
+  ctx.font = '10px "Segoe UI","Microsoft YaHei",sans-serif';
+  var lx = x0 + ctx.measureText(title).width + 14;
+  for (i = 0; i < series.length; i++) {
+    ctx.fillStyle = series[i].color;
+    ctx.fillRect(lx, y0 - 20, 9, 3);
+    ctx.fillStyle = P.mut;
+    ctx.fillText(series[i].label, lx + 12, y0 - 14);
+    lx += ctx.measureText(series[i].label).width + 26;
+  }
+  ctx.restore();
+}
+
+function drawCharts() {
+  var ctx = chart.ctx;
+  if (!ctx) return;
+  var W = chart.W, H = chart.H, P = PAL[theme];
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = P.panel2;
+  ctx.fillRect(0, 0, W, H);
+  var tEnd = Math.max(0.5, sim.tEnd);
+  var padL = 44, padR = 14, padT = 30, padB = 26, mid = 26;
+  var pw = Math.max(120, (W - padL - padR - mid) / 2);
+  var ph = Math.max(60, H - padT - padB);
+  var boxA = { x: padL, y: padT, w: pw, h: ph };
+  var boxB = { x: padL + pw + mid, y: padT, w: pw, h: ph };
+
+  plotPanel(ctx, boxA, P, tEnd, '速度 / v₀', [
+    { label: 'v_A', get: function (f) { return f.vA; }, color: P.A[1], width: 2 },
+    { label: 'v_B = v_C', get: function (f) { return f.vB; }, color: P.B[1], width: 2 },
+    { label: 'v_D', get: function (f) { return f.vD; }, color: P.D[1], width: 1.6, dash: [5, 3] }
+  ], 'v₀', true);
+
+  plotPanel(ctx, boxB, P, tEnd, '位置差 d 与 弹簧伸长 Δ / L', [
+    {
+      label: 'd = x_A − x_D', get: function (f) {
+        return f.xA - f.xD;
+      }, color: P.ok, width: 2
+    },
+    {
+      label: 'Δ = ℓ − L', get: function (f) {
+        return Math.hypot(f.xA - f.xB, L0) - L0;
+      }, color: 'rgb(' + P.spring1.join(',') + ')', width: 1.6, dash: [5, 3]
+    }
+  ], 'L', true);
+
+  chart.view = { boxA: boxA, boxB: boxB, tEnd: tEnd, padL: padL };
+}
+
+/* =====================================================================
+   UI 绑定
+   ===================================================================== */
+function updateReadouts() {
+  var st = stateAt(play.t);
+  var mt = metrics(st, cfg.k);
+  var info = sim.info;
+  document.getElementById('roT').textContent = play.t.toFixed(2);
+  document.getElementById('roVA').textContent = st.vA.toFixed(2);
+  document.getElementById('roVB').textContent = st.vB.toFixed(2);
+  document.getElementById('roVD').textContent = st.vD.toFixed(2);
+  document.getElementById('roExt').textContent = mt.ext.toFixed(2);
+  document.getElementById('roEP').textContent = mt.single.toFixed(3);
+  document.getElementById('roGap').textContent = mt.gap.toFixed(2);
+  document.getElementById('roVcm').textContent = info.vcm.toFixed(2);
+  document.getElementById('phase').textContent = '阶段：' + phaseInfo(play.t).txt;
+}
+
+function updateAnswerCard() {
+  var r = cfg.ratio;
+  var V = 2 * r / (1 + r);
+  var vD = (r - 1) / (1 + r);
+  var vcm = 5 * V / 11;
+  document.getElementById('ans1').textContent = V.toFixed(2);
+  document.getElementById('ans2').textContent = (3 * V * V / 22).toFixed(3);
+  var verdict = document.getElementById('verdict');
+  if (r < 0.999) {
+    verdict.innerHTML = '当前 M &lt; m：<b>D 被弹回</b>，与 A 永不再次相碰，第 (2) 问前提成立。';
+  } else if (r < 10.999) {
+    verdict.innerHTML = '当前 M &lt; 11m：v<sub>D</sub>′ &lt; v<sub>cm</sub>。D 若再追上 A，一定发生在弹簧<b>已恢复原长之后</b>（M 较小时干脆追不上），所以第 (2) 问的『最大伸长』过程不受干扰：每根 3V²/22 = ' + (3 * V * V / 22).toFixed(3) + ' m·v₀²。';
+  } else if (r < 11.001) {
+    verdict.innerHTML = '<b>临界：M = 11m（m/M = 1/11）。</b>此时 v<sub>D</sub>′ = v<sub>cm</sub>，恒有 d = x<sub>A</sub>−x<sub>D</sub> = 6u/11 ≥ 0，而 u = 0 恰在弹簧第一次恢复原长那一刻 ⟹ <b>正是此时再次相碰</b>。';
+  } else {
+    verdict.innerHTML = '当前 M &gt; 11m：v<sub>D</sub>′ &gt; v<sub>cm</sub>，d = 6u/11 − (v<sub>D</sub>′−v<sub>cm</sub>)t，第二次碰撞<b>提前</b>发生（弹簧尚未恢复原长）。';
+  }
+}
+
+function rebuild(keepT) {
+  var tOld = play.t;
+  sim = simulate({ ratio: cfg.ratio, k: cfg.k, v0: cfg.v0 });
+  play.t = keepT ? Math.min(tOld, sim.tEnd) : 0;
+  updateAnswerCard();
+}
+
+function seekTo(t) {
+  play.t = Math.max(0, Math.min(sim.tEnd, t));
+}
+
+function synth() {
+  rebuild(false);
+  play.playing = true;
+  syncPlayBtn();
+}
+
+function syncPlayBtn() {
+  var b = document.getElementById('play');
+  b.textContent = play.playing ? '⏸ 暂停' : '▶ 播放';
+}
+
+function initUI() {
+  stage.canvas = document.getElementById('stage');
+  stage.ctx = stage.canvas.getContext('2d');
+  chart.canvas = document.getElementById('chart');
+  chart.ctx = chart.canvas.getContext('2d');
+
+  var wrap = stage.canvas.parentElement;
+  var chartEl = chart.canvas.parentElement;
+
+  function resize() {
+    fitCanvas(stage, wrap);
+    fitCanvas(chart, chartEl);
+  }
+  resize();
+  if (window.ResizeObserver) {
+    new ResizeObserver(resize).observe(wrap);
+    new ResizeObserver(resize).observe(chartEl);
+  }
+  window.addEventListener('resize', resize);
+
+  document.getElementById('ratio').addEventListener('input', function (e) {
+    cfg.ratio = Math.round(parseFloat(e.target.value) * 10) / 10;
+    document.getElementById('ratioVal').textContent = cfg.ratio.toFixed(1);
+    rebuild(true);
+  });
+  document.getElementById('krange').addEventListener('input', function (e) {
+    cfg.k = Math.round(parseFloat(e.target.value) * 10) / 10;
+    document.getElementById('kVal').textContent = cfg.k.toFixed(1);
+    rebuild(true);
+  });
+  document.getElementById('speed').addEventListener('input', function (e) {
+    play.speed = parseFloat(e.target.value);
+    document.getElementById('spVal').textContent = play.speed.toFixed(1) + '×';
+  });
+
+  document.getElementById('play').addEventListener('click', function () {
+    if (play.t >= sim.tEnd - 1e-6) play.t = 0;
+    play.playing = !play.playing;
+    syncPlayBtn();
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    play.t = 0;
+    play.playing = true;
+    syncPlayBtn();
+  });
+  document.getElementById('step').addEventListener('click', function () {
+    play.playing = false;
+    syncPlayBtn();
+    play.t = Math.min(sim.tEnd, play.t + 0.05);
+  });
+  document.getElementById('jumpMax').addEventListener('click', function () {
+    if (sim.ev.stretch) { seekTo(sim.ev.stretch.t); play.playing = false; syncPlayBtn(); }
+  });
+  document.getElementById('jumpRet').addEventListener('click', function () {
+    if (sim.ev.ret) { seekTo(sim.ev.ret.t); play.playing = false; syncPlayBtn(); }
+  });
+  document.getElementById('loop').addEventListener('change', function (e) { opts.loop = e.target.checked; });
+  document.getElementById('optVel').addEventListener('change', function (e) { opts.vel = e.target.checked; });
+  document.getElementById('optForce').addEventListener('change', function (e) { opts.force = e.target.checked; });
+  document.getElementById('optCM').addEventListener('change', function (e) { opts.cm = e.target.checked; });
+
+  document.getElementById('bTheme').addEventListener('click', function () {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    document.body.setAttribute('data-theme', theme);
+    this.textContent = theme === 'dark' ? '☀ 浅色' : '☾ 深色';
+  });
+
+  chart.canvas.addEventListener('mousedown', function (e) {
+    if (!chart.view) return;
+    var rect = chart.canvas.getBoundingClientRect();
+    var mx = e.clientX - rect.left;
+    var b = chart.view.boxA, b2 = chart.view.boxB;
+    var box = null;
+    if (mx >= b.x && mx <= b.x + b.w) box = b;
+    else if (mx >= b2.x && mx <= b2.x + b2.w) box = b2;
+    if (!box) return;
+    var t = (mx - box.x) / box.w * chart.view.tEnd;
+    play.playing = false;
+    syncPlayBtn();
+    seekTo(t);
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (play.t >= sim.tEnd - 1e-6) play.t = 0;
+      play.playing = !play.playing;
+      syncPlayBtn();
+    } else if (e.key === 'r' || e.key === 'R') {
+      play.t = 0; play.playing = true; syncPlayBtn();
+    }
+  });
+
+  /* 深链接：?ratio=11&t=3.2&paused=1 ，也支持 #ratio=11&t=3.2&paused=1
+     （file:// 下 Chrome 不接受查询串，故 hash 形式优先） */
+  var q = new URLSearchParams(location.search);
+  if (location.hash && location.hash.length > 1) {
+    var hq = new URLSearchParams(location.hash.slice(1));
+    hq.forEach(function (v, key) { if (!q.has(key)) q.set(key, v); });
+  }
+  if (q.has('theme')) {
+    theme = (q.get('theme') === 'light') ? 'light' : 'dark';
+    document.body.setAttribute('data-theme', theme);
+    document.getElementById('bTheme').textContent = theme === 'dark' ? '☀ 浅色' : '☾ 深色';
+  }
+  if (q.has('ratio')) {
+    cfg.ratio = Math.max(0.2, Math.min(14, parseFloat(q.get('ratio')) || 11));
+    document.getElementById('ratio').value = cfg.ratio;
+    document.getElementById('ratioVal').textContent = cfg.ratio.toFixed(1);
+  }
+  if (q.has('k')) {
+    cfg.k = Math.max(0.6, Math.min(6, parseFloat(q.get('k')) || 2));
+    document.getElementById('krange').value = cfg.k;
+    document.getElementById('kVal').textContent = cfg.k.toFixed(1);
+  }
+  sim = simulate({ ratio: cfg.ratio, k: cfg.k, v0: cfg.v0 });
+  updateAnswerCard();
+  if (q.has('t')) {
+    play.t = Math.max(0, Math.min(sim.tEnd, parseFloat(q.get('t')) || 0));
+    play.playing = false;
+  }
+  if (q.get('paused') === '1') play.playing = false;
+  syncPlayBtn();
+}
+
+/* =====================================================================
+   主循环
+   ===================================================================== */
+var lastTs = 0;
+function frameLoop(ts) {
+  if (!lastTs) lastTs = ts;
+  var dtWall = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+
+  if (play.playing) {
+    var baseSpeed = sim.tEnd / 9.5;      /* 整段 9.5 秒放完 */
+    play.t += dtWall * baseSpeed * play.speed;
+    if (play.t >= sim.tEnd) {
+      if (opts.loop) { play.t = 0; }
+      else { play.t = sim.tEnd; play.playing = false; syncPlayBtn(); }
+    }
+  }
+  drawStage();
+  drawCharts();
+  updateReadouts();
+  requestAnimationFrame(frameLoop);
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', function () {
+    document.body.setAttribute('data-theme', theme);
+    initUI();
+    requestAnimationFrame(frameLoop);
+  });
+}
+</script>
+</body>
+</html>

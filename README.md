@@ -69,6 +69,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop_local_demo.ps
 
 > 两个版本（`.ps1` / `.bat`）功能等价：自动准备 Python 虚拟环境、安装前端依赖、初始化 SQLite 数据库、启动 P2 / P3 服务与 Vite 前端。
 
+## 理科实验
+
+在教师端、学生端或管理后台的导航中点击「理科实验」，会在新标签页打开实验目录。可按学科、学段、章节关键词查找 32 个物理实验和 10 个化学实验。实验链接可直接发给学生，例如 `/science/#senior-projectile`。主题与工作区共用。
+
+原有启动脚本同时提供实验台。只使用实验和本地文字解题时，可以单独启动前端。
+
+```powershell
+cd frontend
+pnpm install
+pnpm dev
+```
+
+打开 `http://127.0.0.1:5173/science/`。需要图片解题或在线模型时，在仓库根目录的本地 `.env` 或启动终端设置 `DEEPSEEK_API_KEY`，可通过 `DEEPSEEK_BASE_URL` 和 `TUTOR_MODEL` 指定兼容服务与模型。密钥仅在服务端读取。默认使用 `deepseek-flash`，解题与动画编排均启用 `high` 推理强度。双轨弹簧三问的解答下方会生成可播放的演示，并提供原题交互实验台。
+
+`pnpm build` 同时生成主站和实验页面。开发与 `pnpm preview` 预览都提供同源 `/api/tutor/health` 和 `/api/tutor/solve` 接口。纯静态部署支持实验及本地解题；部署在线助教时需由 Node 服务挂载 `frontend/server/tutor.mjs` 导出的中间件，并将上述接口转发至该服务。
+
 ## 演示素材
 
 - Word 试卷样例：`examples/demo_inputs/2025年上海市中考数学试卷.docx`

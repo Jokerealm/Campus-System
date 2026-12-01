@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./styles.css";
+import { readStoredTheme, useCampusTheme } from "./theme";
 
 function resolveApiBase() {
   const fromQuery = new URLSearchParams(window.location.search).get("apiBase");
@@ -1196,6 +1197,10 @@ function ProductNav({
             管理后台
           </a>
         ) : null}
+        <a href={`/science/${appUrl(mode).slice(1)}`} target="_blank" rel="noopener" title="在新标签页打开理科实验">
+          <span className="nav-dot" aria-hidden="true" />
+          理科实验
+        </a>
       </nav>
       {teacherMode ? (
         <div className="nav-right">
@@ -1763,41 +1768,10 @@ function setSafeLocalStorage(key: string, value: string) {
   }
 }
 
-const THEME_STORAGE_KEY = "campus_theme";
-type ThemeMode = "light" | "dark";
-
-function readStoredTheme(): ThemeMode {
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "light" || stored === "dark") return stored;
-  } catch {
-    // ignore
-  }
-  if (typeof window !== "undefined" && window.matchMedia) {
-    if (window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
-    return "dark";
-  }
-  return "dark";
-}
-
-function applyTheme(theme: ThemeMode) {
-  if (typeof document === "undefined") return;
-  document.documentElement.setAttribute("data-theme", theme);
-}
-
-applyTheme(readStoredTheme());
+document.documentElement.dataset.theme = readStoredTheme();
 
 function ThemeToggle() {
-  const [theme, setTheme] = React.useState<ThemeMode>(() => readStoredTheme());
-
-  React.useEffect(() => {
-    applyTheme(theme);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // ignore
-    }
-  }, [theme]);
+  const [theme, setTheme] = useCampusTheme();
 
   const next = theme === "dark" ? "light" : "dark";
   return (
