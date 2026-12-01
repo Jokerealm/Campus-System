@@ -97,8 +97,8 @@ export function Workbench({ def, theme, stageUI, onBack, onAsk }: Props) {
     const resize = () => {
       const r = wrap.getBoundingClientRect();
       dpr = Math.min(2, window.devicePixelRatio || 1);
-      const cssW = Math.max(360, Math.floor(r.width));
-      const cssH = Math.max(260, Math.floor(r.height));
+      const cssW = Math.max(1, Math.floor(r.width));
+      const cssH = Math.max(1, Math.floor(r.height));
       const fit = Math.min(1, cssH / DESIGN_H);
       w = Math.round(cssW / fit);
       h = Math.round(cssH / fit);
@@ -261,7 +261,7 @@ export function Workbench({ def, theme, stageUI, onBack, onAsk }: Props) {
   return (
     <div className="science-workbench flex h-full min-h-0 w-full">
       {/* ------------------------------------------------------------ 舞台 */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="science-stage flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-3 border-b px-4 py-2.5 hairline">
           <button className="btn btn-ghost !h-8 !px-2" onClick={onBack} title="返回实验目录">
             <ArrowLeft size={15} />
@@ -278,7 +278,7 @@ export function Workbench({ def, theme, stageUI, onBack, onAsk }: Props) {
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             <button className="btn !h-8" onClick={() => onAsk(def)}>
-              <Sparkles size={14} /> 题目帮帮我
+              <Sparkles size={14} /> 问助教
             </button>
             <button className="btn btn-ghost !h-8 !px-2" onClick={() => wrapRef.current?.requestFullscreen?.()} title="全屏">
               <Maximize2 size={14} />
@@ -347,7 +347,7 @@ export function Workbench({ def, theme, stageUI, onBack, onAsk }: Props) {
       </div>
 
       {/* ------------------------------------------------------------ 右栏 */}
-      <aside className="panel flex w-[330px] shrink-0 flex-col border-l">
+      <aside className="science-instrument panel flex w-[300px] shrink-0 flex-col">
         <div className="flex border-b hairline">
           {(
             [

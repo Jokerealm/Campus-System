@@ -25,6 +25,7 @@ from .p1_client import P1HTTPClient
 from .services import record_practice_answer
 
 
+@override_settings(P1_CLIENT_MODE="mock")
 class StudentApiTests(TestCase):
     @classmethod
     def setUpClass(cls):
@@ -160,6 +161,61 @@ class StudentApiTests(TestCase):
             ),
             [self.triangle_sides.knowledge_point_id],
         )
+
+    def test_notebook_recovers_unreadable_photo_with_reviewed_text(self):
+        upload = self._upload_wrong_question().json()["data"]
+        path = "/api/student/v1/wrong-questions/" + upload["wrong_question_id"]
+        WrongQuestion.objects.filter(wrong_question_id=upload["wrong_question_id"]).update(
+            status=WrongQuestion.Status.RECOGNITION_FAILED
+        )
+        response = self.client.put(path + "/confirm", {
+            "stem_html": "<p>求 x &lt; 3 时函数值的范围。</p>", "stem_text": "求 x < 3 时函数值的范围。",
+            "topic": self.linear_function.name, "knowledge_point_ids": [], "error_type": "计算失误",
+        }, format="json", **self.student_headers)
+        self.assertEqual(response.status_code, 200)
+        detail = self.client.get(path, **self.student_headers).json()["data"]
+        self.assertEqual(detail["confirmed_knowledge_point_ids"], [self.linear_function.knowledge_point_id])
+        listing = self.client.get("/api/student/v1/wrong-questions", **self.student_headers).json()["data"]
+        self.assertEqual(listing["items"][0]["stem"], detail["question"]["stem_text"])
+        photo = self.client.get(path + "/photo", **self.student_headers)
+        self.assertEqual(photo.status_code, 200)
+        self.assertEqual(photo["Content-Type"], "image/png")
+        photo.close()
+        for headers in ({"HTTP_X_STUDENT_ID": "different"}, {**self.student_headers, "HTTP_X_TENANT_ID": "different"}):
+            self.assertEqual(self.client.get("/api/student/v1/wrong-questions", **headers).json()["data"]["total"], 0)
+            self.assertEqual(self.client.get(path + "/photo", **headers).status_code, 404)
+
+    def test_notebook_search_matches_all_pages_and_replaces_previous_tag(self):
+        target = self._create_confirmed_wrong_question()
+        target.question = {"stem_html": "<p>已知点 P，求直线的截距。</p>"}
+        target.save(update_fields=["question"])
+        for _ in range(7):
+            self._create_confirmed_wrong_question()
+        collection = "/api/student/v1/wrong-questions"
+        detail_url = f"{collection}/{target.wrong_question_id}"
+
+        def search(**filters):
+            return self.client.get(collection, filters, **self.student_headers).json()["data"]
+
+        self.assertNotIn(target.wrong_question_id, [row["wrong_question_id"] for row in search(limit=6)["items"]])
+        self.assertEqual(search(q="截距", subject="math")["items"][0]["wrong_question_id"], target.wrong_question_id)
+        self.assertEqual(search(q="截距", subject="physics")["total"], 0)
+        legacy = search(q=self.triangle_sides.name, limit=6, offset=6)
+        self.assertEqual(legacy["total"], 8)
+        self.assertEqual(legacy["items"][-1]["topic"], self.triangle_sides.name)
+        self.assertEqual(self.client.get(collection, {"q": "截距"}, HTTP_X_STUDENT_ID="different").json()["data"]["total"], 0)
+
+        for label, expected_ids in [(self.linear_function.name, [self.linear_function.knowledge_point_id]),
+                                    ("手工整理的截距问题", []), ("", [])]:
+            result = self.client.put(detail_url + "/confirm", {
+                "stem_html": target.question["stem_html"], "topic": label,
+                "knowledge_point_ids": [self.triangle_sides.knowledge_point_id],
+            }, format="json", **self.student_headers)
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.json()["data"]["confirmed_knowledge_point_ids"], expected_ids)
+            self.assertEqual(search(q=self.triangle_sides.name)["total"], 7)
+            if label:
+                self.assertEqual(search(q=label)["items"][0]["topic"], label)
 
     def test_wrong_question_is_scoped_by_student_and_tenant(self):
         wrong_question = self._create_confirmed_wrong_question()
@@ -530,6 +586,16 @@ class StudentApiTests(TestCase):
             is_correct=True,
         )
 
+        # General recommendations may fall back, while an explicit topic must stay exact.
+        for point, expected in [(self.triangle_sides.knowledge_point_id, set()),
+                                (self.linear_function.knowledge_point_id, {self.unrelated_question.bank_question_id, unseen_fallback.bank_question_id})]:
+            focused = self.client.get(
+                "/api/student/v1/practice/recommendations",
+                {"student_id": self.student_id, "knowledge_point_id": point}, **self.student_headers,
+            )
+            self.assertEqual(focused.status_code, 200)
+            self.assertEqual({item["bank_question_id"] for item in focused.json()["data"]["items"]}, expected)
+
         response = self.client.get(
             "/api/student/v1/practice/recommendations",
             {"student_id": self.student_id, "limit": 5},
@@ -549,6 +615,29 @@ class StudentApiTests(TestCase):
             all(item["knowledge_point_version"] == "2026.1" for item in items)
         )
         self.assertNotIn(self.rejected_question.bank_question_id, str(items))
+
+    def test_typed_answer_checks_numbers_and_defers_open_responses(self):
+        question = self.unrelated_question
+        question.question_type = "填空题"
+        question.answer_html = "<p>x=0.5。</p>"
+        question.save()
+        path = "/api/student/v1/practice/answers"
+        payload = {"student_id": self.student_id, "bank_question_id": question.bank_question_id, "used_seconds": 18}
+        def submit(text, **fields):
+            return self.client.post(path, {**payload, "answer_text": text, **fields}, format="json", **self.student_headers)
+        self.assertEqual(submit(" ").status_code, 400)
+        check = submit("1/2").json()["data"]
+        self.assertTrue(check["is_correct"])
+        self.assertEqual(check["grading_method"], "reference")
+        self.assertEqual(PracticeAnswer.objects.get().used_seconds, 18)
+        draft = submit("我的解题过程").json()["data"]
+        self.assertEqual(draft["status"], "needs_self_assessment")
+        self.assertEqual(draft["reference_answer"], "x=0.5。")
+        self.assertEqual(PracticeAnswer.objects.count(), 1)
+        saved = submit("我的解题过程", is_correct=False).json()["data"]
+        self.assertEqual(saved["grading_method"], "self")
+        self.assertFalse(saved["is_correct"])
+        self.assertEqual(PracticeAnswer.objects.count(), 2)
 
     def test_answer_updates_mastery_and_idempotency_prevents_double_update(self):
         headers = {
@@ -773,11 +862,23 @@ class StudentApiTests(TestCase):
         self.assertEqual(data["student_id"], self.student_id)
         self.assertEqual(data["summary"]["answer_count"], 2)
         self.assertEqual(data["summary"]["correct_count"], 1)
+        self.assertEqual(data["summary"]["completed_question_count"], 2)
         self.assertEqual(data["summary"]["wrong_question_count"], 1)
         self.assertEqual(len(data["mastery"]["weak"]), 2)
         self.assertEqual(len(data["recent_answers"]), 2)
         self.assertEqual(len(data["recent_wrong_questions"]), 1)
         self.assertTrue(data["next_actions"])
+
+        self.client.post(
+            "/api/student/v1/practice/answers",
+            {"student_id": self.student_id, "bank_question_id": self.triangle_question.bank_question_id,
+             "answer_text": "B", "is_correct": True, "used_seconds": 12},
+            format="json", **self.student_headers,
+        )
+        repeated = self.client.get("/api/student/v1/reports/personal", {"student_id": self.student_id},
+                                   **self.student_headers).json()["data"]["summary"]
+        self.assertEqual(repeated["answer_count"], 3)
+        self.assertEqual(repeated["completed_question_count"], 2)
 
     def test_mastery_is_clamped_and_can_mark_wrong_question_mastered(self):
         wrong_question = self._create_confirmed_wrong_question(

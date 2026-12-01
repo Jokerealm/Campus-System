@@ -19,7 +19,7 @@ from urllib.parse import quote
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -49,6 +49,8 @@ from app.p1_demo_ai import (
     guided_explanation_next,
 )
 from app.persistence import P2SQLiteStore
+from app.teacher_tools import TeachingTask, generate_teaching_draft
+from app.school_reports import summarize_semesters
 
 
 app = FastAPI(title="campus-system-p2 API", version="1.0.0")
@@ -139,6 +141,17 @@ def _p1_parse_job_result(job_id: str, *, expected_type: str) -> dict[str, Any]:
 @app.get("/health")
 def root_health() -> dict:
     return _health_payload()
+
+
+@app.get("/api/assets/campus_p1/web_app/backend/papers/{paper_name}/assets/{image_name}")
+def bank_question_image(paper_name: str, image_name: str) -> FileResponse:
+    library = (REPO_ROOT / "campus_p1/web_app/backend/papers").resolve()
+    if any(not name or re.search(r'[\\/:*?"<>|\x00-\x1f]', name) or name in {".", ".."} for name in (paper_name, image_name)):
+        raise HTTPException(404)
+    image = (library / paper_name / "assets" / image_name).resolve()
+    if image.suffix.lower() != ".png" or image.parent.parent.parent != library or not image.is_file():
+        raise HTTPException(404)
+    return FileResponse(image, media_type="image/png")
 
 
 @app.get("/api/health")
@@ -291,17 +304,20 @@ class QuestionVariantRequest(BaseModel):
 
 
 class StudentPracticeAnswerRequest(BaseModel):
-    student_id: str = "student_demo"
+    student_id: str = ""
     bank_question_id: str
     answer_text: str = ""
-    is_correct: bool = False
+    is_correct: bool | None = None
     used_seconds: int = Field(default=0, ge=0, le=86_400)
 
 
 class StudentWrongQuestionConfirmRequest(BaseModel):
     stem_html: str
-    question_type: str = ""
+    question_type: str | None = None
     knowledge_point_ids: list[str] = Field(default_factory=list)
+    stem_text: str | None = Field(default=None, max_length=30000)
+    topic: str | None = Field(default=None, max_length=120)
+    error_type: str | None = Field(default=None, max_length=64)
 
 
 class StudentExplanationNextRequest(BaseModel):
@@ -328,8 +344,8 @@ def p1_tag_knowledge(payload: KnowledgeTaggingRequest) -> dict:
 
 
 @app.post("/api/ai/v1/wrong-question/recognize")
-def p1_recognize_wrong_question(payload: WrongQuestionRecognizeRequest) -> dict:
-    return ok(create_wrong_question_recognition(payload.model_dump()))
+def p1_recognize_wrong_question(payload: WrongQuestionRecognizeRequest, background_tasks: BackgroundTasks) -> dict:
+    return ok(create_wrong_question_recognition(payload.model_dump(), background_tasks))
 
 
 @app.get("/api/ai/v1/wrong-question/recognize/{job_id}/result")
@@ -475,12 +491,16 @@ class ActorContext:
 
 
 ROLE_LABELS = {
+    "school": "学校",
+    "parent": "家长",
     "teacher": "教师",
     "student": "学生",
     "service": "系统服务",
 }
 
 ROLE_PERMISSIONS = {
+    "school": [("school-exams:read", "查看本校学期考试汇总")],
+    "parent": [("child-report:read", "查看关联学生的学情")],
     "teacher": [
         ("exam:create", "创建考试"),
         ("exam:write", "上传与解析考试"),
@@ -517,7 +537,8 @@ def _identity_directory_path() -> Path | None:
 
 def _builtin_identity_directory() -> dict:
     tenant_id = os.getenv("CAMPUS_DEFAULT_TENANT_ID", "demo_school")
-    return {
+    student_id = os.getenv("CAMPUS_DEFAULT_STUDENT_ID", "student_demo")
+    directory = {
         "source": "builtin_demo",
         "tenants": [{"tenant_id": tenant_id, "name": "Demo School"}],
         "users": [
@@ -529,13 +550,6 @@ def _builtin_identity_directory() -> dict:
                 "active": True,
             },
             {
-                "actor_id": os.getenv("CAMPUS_DEFAULT_STUDENT_ID", "student_demo"),
-                "role": "student",
-                "tenant_id": tenant_id,
-                "display_name": "Demo Student",
-                "active": True,
-            },
-            {
                 "actor_id": os.getenv("CAMPUS_P3_SERVICE_ID", "p2-service"),
                 "role": "service",
                 "tenant_id": tenant_id,
@@ -544,6 +558,20 @@ def _builtin_identity_directory() -> dict:
             },
         ],
     }
+    # Keep the identities used by the original standalone frontend as well as the launcher defaults.
+    demo_students = {tenant_id: [student_id]}
+    if not _env_flag("CAMPUS_AUTH_REQUIRED"):
+        demo_students.setdefault("campus_school", []).append("student")
+    for school_id, children in demo_students.items():
+        if school_id != tenant_id:
+            directory["tenants"].append({"tenant_id": school_id, "name": "演示学校"})
+        for child_id in dict.fromkeys(children):
+            directory["users"].append({"tenant_id": school_id, "actor_id": child_id, "role": "student", "display_name": "演示学生"})
+        directory["users"].extend([
+            {"tenant_id": school_id, "actor_id": "school_demo", "role": "school", "display_name": "校务管理"},
+            {"tenant_id": school_id, "actor_id": "parent_demo", "role": "parent", "display_name": "学生家长", "student_ids": children},
+        ])
+    return directory
 
 
 def _load_identity_directory() -> tuple[dict, str, bool]:
@@ -580,7 +608,7 @@ def _find_identity_record(actor_id: str, role: str, tenant_id: str) -> tuple[dic
         user_actor_id = str(user.get("actor_id", "")).strip()
         user_role = str(user.get("role", "")).strip().lower()
         user_tenant_id = str(user.get("tenant_id", "")).strip()
-        tenant_matches = user_tenant_id in {"", "*", tenant_id}
+        tenant_matches = user_tenant_id == tenant_id if role in {"parent", "school"} else user_tenant_id in {"", "*", tenant_id}
         if user_actor_id == actor_id and user_role == role and tenant_matches:
             return user, source, configured
     return None, source, configured
@@ -617,27 +645,31 @@ def actor_context(request: Request) -> ActorContext:
     if auth_required and configured_token and authorization != f"Bearer {configured_token}":
         raise HTTPException(status_code=401, detail={"message": "缺少或无效的 P2 访问令牌"})
 
-    teacher_id = request.headers.get("x-teacher-id", "").strip()
-    service_id = request.headers.get("x-service-id", "").strip()
-    student_id = request.headers.get("x-student-id", "").strip()
-    actor_id = teacher_id or service_id or student_id
+    requested_role = _normalize_actor_role(request.headers.get("x-client-role", ""), "teacher")
+    identities = [
+        (role, value) for role in ROLE_PERMISSIONS
+        if (value := request.headers.get(f"x-{role}-id", "").strip())
+    ]
+    if len(identities) > 1:
+        raise HTTPException(status_code=400, detail={"message": "请指定唯一的操作者身份"})
+    role, actor_id = identities[0] if identities else (requested_role, "")
     if auth_required and not actor_id:
         raise HTTPException(status_code=401, detail={"message": "缺少操作者身份请求头"})
 
-    requested_role = _normalize_actor_role(request.headers.get("x-client-role", ""), "teacher")
-    role = "teacher" if teacher_id else "service" if service_id else "student" if student_id else requested_role
     if actor_id:
         resolved_actor_id = actor_id
     elif role == "student":
         resolved_actor_id = os.getenv("CAMPUS_DEFAULT_STUDENT_ID", "student_demo")
     elif role == "service":
         resolved_actor_id = os.getenv("CAMPUS_P3_SERVICE_ID", "p2-service")
+    elif role in {"school", "parent"}:
+        resolved_actor_id = f"{role}_demo"
     else:
         resolved_actor_id = os.getenv("CAMPUS_DEFAULT_TEACHER_ID", "teacher_demo")
     tenant_id = request.headers.get("x-tenant-id", "").strip() or os.getenv("CAMPUS_DEFAULT_TENANT_ID", "demo_school")
     directory_required = auth_required and _env_flag("CAMPUS_IDENTITY_DIRECTORY_REQUIRED")
     identity_record, identity_source, directory_configured = _find_identity_record(resolved_actor_id, role, tenant_id)
-    if directory_required and identity_record is None:
+    if (directory_required or role in {"school", "parent"}) and identity_record is None:
         raise HTTPException(
             status_code=403,
             detail={
@@ -681,7 +713,7 @@ def _actor_payload(actor: ActorContext) -> dict:
 
 
 def _require_roles(actor: ActorContext, allowed_roles: set[str], action: str) -> None:
-    if not actor.auth_required or actor.role in allowed_roles:
+    if actor.role in allowed_roles or (not actor.auth_required and actor.role not in {"school", "parent"}):
         return
     allowed_labels = "、".join(ROLE_LABELS.get(role, role) for role in sorted(allowed_roles))
     role_label = ROLE_LABELS.get(actor.role, actor.role)
@@ -729,6 +761,8 @@ def auth_session(actor: ActorContext = Depends(actor_context)) -> dict:
                 "tenant": "X-Tenant-Id",
                 "teacher": "X-Teacher-Id",
                 "student": "X-Student-Id",
+                "parent": "X-Parent-Id",
+                "school": "X-School-Id",
                 "role": "X-Client-Role",
                 "authorization": "Authorization: Bearer <token>",
             },
@@ -741,31 +775,89 @@ def _env_flag(name: str, default: str = "0") -> bool:
     return os.getenv(name, default).strip().lower() in {"1", "true", "yes", "on"}
 
 
+@app.get("/school/semesters")
+def school_semesters(actor: ActorContext = Depends(actor_context)) -> dict:
+    if actor.role != "school":
+        raise HTTPException(status_code=403, detail={"message": "请使用学校身份查看考试汇总"})
+    exams = (exam for exam in list(EXAMS.values()) if not _is_system_test_exam(exam))
+    return ok({"semesters": summarize_semesters(exams, actor.tenant_id, os.getenv("CAMPUS_DEFAULT_TENANT_ID", "demo_school"))})
+
+
+def _linked_children(actor: ActorContext) -> list[dict]:
+    if actor.role != "parent":
+        raise HTTPException(status_code=403, detail={"message": "请使用家长身份查看关联学生"})
+    directory, _, _ = _load_identity_directory()
+    users = [user for user in directory.get("users", []) if isinstance(user, dict)
+             and user.get("active", True) is not False and user.get("tenant_id") == actor.tenant_id]
+    parent = next((user for user in users if user.get("role") == "parent" and user.get("actor_id") == actor.actor_id), {})
+    ids = parent.get("student_ids", [])
+    if not isinstance(ids, list):
+        raise HTTPException(status_code=503, detail={"message": "账号目录中的 student_ids 需要为数组"})
+    linked_ids = {value for value in ids if isinstance(value, str)}
+    return [
+        {"id": user["actor_id"], "name": user.get("display_name") or user["actor_id"]}
+        for user in users if user.get("role") == "student" and user.get("actor_id") in linked_ids
+    ]
+
+
+@app.get("/parent/children")
+def parent_children(actor: ActorContext = Depends(actor_context)) -> dict:
+    return ok({"children": _linked_children(actor)})
+
+
+@app.get("/parent/report")
+def parent_report(student_id: str, actor: ActorContext = Depends(actor_context)) -> dict:
+    if student_id not in {child["id"] for child in _linked_children(actor)}:
+        raise HTTPException(status_code=403, detail={"message": "该学生未关联到当前家长账号"})
+    try:
+        report = _p3_student_get("/api/student/v1/reports/personal", student_id=student_id,
+                                 tenant_id=actor.tenant_id, params={"student_id": student_id, "recent_limit": 5})
+    except (httpx.HTTPError, ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail={"message": "学生学情服务暂时无法连接，请稍后重试"}) from exc
+    return ok(report)
+
+
+def _student_workspace_id(actor: ActorContext, student_id: str) -> str:
+    if actor.role in {"parent", "school"}:
+        raise HTTPException(status_code=403, detail={"message": "请使用学生学习空间访问该功能"})
+    target = (student_id or (actor.actor_id if actor.role == "student" else "student_demo")).strip()
+    if actor.role == "student" and target != actor.actor_id:
+        raise HTTPException(status_code=403, detail={"message": "只能访问当前学生的学习记录"})
+    if not target:
+        raise HTTPException(status_code=400, detail={"message": "学生账号不能为空"})
+    return target
+
+
 @app.get("/student/practice/recommendations")
 def student_practice_recommendations(
-    student_id: str = "student_demo",
+    student_id: str = "",
     limit: int = 5,
+    knowledge_point_id: str = "",
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    resolved_student_id = (student_id or actor.actor_id or "student_demo").strip()
-    if not resolved_student_id:
-        raise HTTPException(status_code=400, detail={"message": "student_id cannot be empty"})
+    resolved_student_id = _student_workspace_id(actor, student_id)
     limit = max(1, min(limit, 20))
+    point_id = knowledge_point_id.strip()
+    params = {"student_id": resolved_student_id, "limit": limit}
+    if point_id:
+        params["knowledge_point_id"] = point_id
     try:
         data = _p3_student_get(
             "/api/student/v1/practice/recommendations",
             student_id=resolved_student_id,
             tenant_id=actor.tenant_id,
-            params={"student_id": resolved_student_id, "limit": limit},
+            params=params,
         )
         return ok(
             {
                 "student_id": resolved_student_id,
                 "source": "p3-http",
-                "items": data.get("items", []),
+                "items": [item for item in data.get("items", []) if not point_id or point_id in item.get("knowledge_point_ids", [])],
             }
         )
     except Exception as exc:
+        if point_id:
+            raise HTTPException(status_code=503, detail={"message": "专项题库暂时无法连接，请稍后重试。"}) from exc
         fallback = _student_practice_fallback(limit)
         fallback["detail"] = f"P3 学生练习暂不可用，已使用本地推荐兜底：{exc}"
         return ok({"student_id": resolved_student_id, **fallback})
@@ -773,13 +865,11 @@ def student_practice_recommendations(
 
 @app.get("/student/practice/progress")
 def student_practice_progress(
-    student_id: str = "student_demo",
+    student_id: str = "",
     recent_limit: int = 8,
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    resolved_student_id = (student_id or actor.actor_id or "student_demo").strip()
-    if not resolved_student_id:
-        raise HTTPException(status_code=400, detail={"message": "student_id cannot be empty"})
+    resolved_student_id = _student_workspace_id(actor, student_id)
     recent_limit = max(1, min(recent_limit, 20))
     try:
         data = _p3_student_get(
@@ -807,16 +897,14 @@ def student_practice_progress(
 
 @app.get("/student/practice/history")
 def student_practice_history(
-    student_id: str = "student_demo",
+    student_id: str = "",
     limit: int = 20,
     offset: int = 0,
     knowledge_point_id: str = "",
     is_correct: bool | None = None,
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    resolved_student_id = (student_id or actor.actor_id or "student_demo").strip()
-    if not resolved_student_id:
-        raise HTTPException(status_code=400, detail={"message": "student_id cannot be empty"})
+    resolved_student_id = _student_workspace_id(actor, student_id)
     params: dict[str, object] = {
         "student_id": resolved_student_id,
         "limit": max(1, min(limit, 100)),
@@ -850,13 +938,11 @@ def student_practice_history(
 
 @app.get("/student/reports/personal")
 def student_personal_report(
-    student_id: str = "student_demo",
+    student_id: str = "",
     recent_limit: int = 8,
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    resolved_student_id = (student_id or actor.actor_id or "student_demo").strip()
-    if not resolved_student_id:
-        raise HTTPException(status_code=400, detail={"message": "student_id cannot be empty"})
+    resolved_student_id = _student_workspace_id(actor, student_id)
     recent_limit = max(1, min(recent_limit, 20))
     try:
         data = _p3_student_get(
@@ -902,20 +988,23 @@ def student_personal_report(
 
 
 @app.post("/student/wrong-questions")
-async def upload_student_wrong_question(
+def upload_student_wrong_question(
     request: Request,
-    student_id: str = Form("student_demo"),
+    student_id: str = Form(""),
     subject: str = Form("math"),
     grade: str = Form("8"),
     image: UploadFile = File(...),
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    resolved_student_id = (student_id or actor.actor_id or "student_demo").strip()
-    if not resolved_student_id:
-        raise HTTPException(status_code=400, detail={"message": "student_id cannot be empty"})
-    file_bytes = await image.read()
+    resolved_student_id = _student_workspace_id(actor, student_id)
+    file_bytes = image.file.read(10 * 1024 * 1024 + 1)
+    if len(file_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail={"message": "照片须小于或等于 10 MB"})
     if not file_bytes:
         raise HTTPException(status_code=400, detail={"message": "image cannot be empty"})
+    # Retrying the same photo after a lost response or reload reopens its entry.
+    metadata = json.dumps([subject, grade, image.filename, image.content_type], ensure_ascii=False).encode("utf-8")
+    upload_key = request.headers.get("idempotency-key", "").strip() or hashlib.sha256(metadata + b"\0" + file_bytes).hexdigest()
     try:
         data = _p3_student_upload(
             "/api/student/v1/wrong-questions",
@@ -930,23 +1019,59 @@ async def upload_student_wrong_question(
             file_name=image.filename or "wrong-question.png",
             file_bytes=file_bytes,
             content_type=image.content_type or "application/octet-stream",
-            idempotency_key=request.headers.get("idempotency-key", "").strip() or f"p2-wq-{uuid4().hex}",
+            idempotency_key=upload_key,
         )
         return ok({"student_id": resolved_student_id, "source": "p3-http", **data})
+    except httpx.HTTPStatusError as exc:
+        messages = {400: "请检查照片和年级信息", 413: "照片须小于或等于 10 MB",
+                    415: "请选择有效的 JPG、PNG 或 WebP 照片",
+                    503: "识别服务暂时不可用，可在错题记录中打开已保存的照片并补录。"}
+        raise HTTPException(status_code=exc.response.status_code, detail={
+            "message": messages.get(exc.response.status_code, "照片上传失败，请重试。"),
+        }) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=503,
-            detail={"message": f"P3 student wrong-question upload is unavailable: {exc}"},
+            detail={"message": "错题服务暂时无法连接，请稍后重试。"},
         ) from exc
+
+
+@app.get("/student/wrong-questions")
+def list_student_wrong_questions(student_id: str = "", limit: int = 12, offset: int = 0,
+                                 q: str = "", subject: str = "",
+                                 actor: ActorContext = Depends(actor_context)) -> dict:
+    owner = _student_workspace_id(actor, student_id)
+    try:
+        return ok(_p3_student_get("/api/student/v1/wrong-questions", student_id=owner,
+                                  tenant_id=actor.tenant_id, params={"limit": limit, "offset": offset, "q": q, "subject": subject}))
+    except (httpx.HTTPError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail={"message": "错题本暂时无法加载"}) from exc
+
+
+@app.get("/student/wrong-questions/{wrong_question_id}/photo")
+def get_student_wrong_photo(wrong_question_id: str, student_id: str = "",
+                            actor: ActorContext = Depends(actor_context)) -> Response:
+    owner = _student_workspace_id(actor, student_id)
+    try:
+        response = httpx.get(
+            f"{_p3_base_url_or_raise()}/api/student/v1/wrong-questions/{quote(wrong_question_id, safe='')}/photo",
+            headers=_p3_student_headers(owner, actor.tenant_id), timeout=10,
+        )
+        response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(status_code=exc.response.status_code, detail={"message": "原图无法读取"}) from exc
+    except (httpx.HTTPError, RuntimeError) as exc:
+        raise HTTPException(status_code=503, detail={"message": "原图暂时无法加载"}) from exc
+    return Response(response.content, media_type=response.headers.get("content-type"), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/student/wrong-questions/{wrong_question_id}")
 def get_student_wrong_question(
     wrong_question_id: str,
-    student_id: str = "student_demo",
+    student_id: str = "",
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    resolved_student_id = (student_id or actor.actor_id or "student_demo").strip()
+    resolved_student_id = _student_workspace_id(actor, student_id)
     try:
         data = _p3_student_get(
             f"/api/student/v1/wrong-questions/{quote(wrong_question_id, safe='')}",
@@ -963,13 +1088,11 @@ def get_student_wrong_question(
 def confirm_student_wrong_question(
     wrong_question_id: str,
     payload: StudentWrongQuestionConfirmRequest,
-    student_id: str = "student_demo",
+    student_id: str = "",
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    resolved_student_id = (student_id or actor.actor_id or "student_demo").strip()
-    request_payload = payload.model_dump()
-    if not request_payload["knowledge_point_ids"]:
-        raise HTTPException(status_code=400, detail={"message": "knowledge_point_ids cannot be empty"})
+    resolved_student_id = _student_workspace_id(actor, student_id)
+    request_payload = payload.model_dump(exclude_none=True)
     try:
         data = _p3_student_put(
             f"/api/student/v1/wrong-questions/{quote(wrong_question_id, safe='')}/confirm",
@@ -986,10 +1109,10 @@ def confirm_student_wrong_question(
 def student_wrong_question_explanation_next(
     wrong_question_id: str,
     payload: StudentExplanationNextRequest,
-    student_id: str = "student_demo",
+    student_id: str = "",
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    resolved_student_id = (student_id or actor.actor_id or "student_demo").strip()
+    resolved_student_id = _student_workspace_id(actor, student_id)
     try:
         data = _p3_student_post(
             f"/api/student/v1/wrong-questions/{quote(wrong_question_id, safe='')}/explanation/next",
@@ -997,6 +1120,7 @@ def student_wrong_question_explanation_next(
             tenant_id=actor.tenant_id,
             payload=payload.model_dump(),
             idempotency_key="",
+            timeout=float(os.getenv("P1_TIMEOUT_SECONDS", "10")) + 5,
         )
         return ok({"student_id": resolved_student_id, "source": "p3-http", **data})
     except Exception as exc:
@@ -1009,10 +1133,8 @@ def submit_student_practice_answer(
     request: Request,
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    resolved_student_id = (payload.student_id or actor.actor_id or "student_demo").strip()
-    if not resolved_student_id:
-        raise HTTPException(status_code=400, detail={"message": "student_id cannot be empty"})
-    request_payload = payload.model_dump()
+    resolved_student_id = _student_workspace_id(actor, payload.student_id)
+    request_payload = payload.model_dump(exclude_none=True)
     request_payload["student_id"] = resolved_student_id
     try:
         data = _p3_student_post(
@@ -1023,16 +1145,12 @@ def submit_student_practice_answer(
             idempotency_key=request.headers.get("idempotency-key", "").strip() or f"p2-{uuid4().hex}",
         )
         return ok({"student_id": resolved_student_id, "source": "p3-http", **data})
-    except Exception as exc:
-        return ok(
-            {
-                "student_id": resolved_student_id,
-                "source": "local-fallback",
-                "answer_record_id": f"ans_local_{uuid4().hex[:12]}",
-                "updated_mastery": [],
-                "detail": f"P3 学生答题暂不可用，已保留本地提交回执：{exc}",
-            }
-        )
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        message = {400: "请检查作答内容后重试。", 404: "该题目已不可用，请刷新题目列表。", 409: "提交内容与上次作答不一致，请刷新记录。"}
+        raise HTTPException(status if 400 <= status < 500 else 503, detail={"message": message.get(status, "题库服务未能确认提交，请稍后重试。")}) from exc
+    except (httpx.HTTPError, ValueError, RuntimeError) as exc:
+        raise HTTPException(503, detail={"message": "暂时无法确认作答是否已保存，请保留答案并重试。"}) from exc
 
 
 @app.post("/exams")
@@ -1723,6 +1841,13 @@ def download_lesson_plan(
     )
 
 
+@app.post("/teacher/teaching-drafts")
+def teacher_teaching_draft(payload: TeachingTask, actor: ActorContext = Depends(actor_context)) -> dict:
+    if actor.role not in {"teacher", "service"}:
+        raise HTTPException(status_code=403, detail={"message": "教学工具需要教师身份。"})
+    return ok(generate_teaching_draft(payload))
+
+
 @app.get("/api/model/status")
 def model_status() -> dict:
     llm_base_url = os.getenv("CAMPUS_LLM_BASE_URL", "")
@@ -2102,6 +2227,7 @@ def _p3_student_post(
     tenant_id: str,
     payload: dict,
     idempotency_key: str = "",
+    timeout: float | None = None,
 ) -> dict:
     p3_base_url = _p3_base_url_or_raise()
     headers = _p3_student_headers(student_id, tenant_id)
@@ -2111,7 +2237,7 @@ def _p3_student_post(
         f"{p3_base_url}{path}",
         json=payload,
         headers=headers,
-        timeout=float(os.getenv("CAMPUS_P3_TIMEOUT_SECONDS", "5")),
+        timeout=timeout or float(os.getenv("CAMPUS_P3_TIMEOUT_SECONDS", "5")),
     )
     response.raise_for_status()
     return _p3_envelope_data(response.json())
@@ -2192,7 +2318,7 @@ def _student_practice_fallback(limit: int) -> dict:
     items = []
     for group in analysis.practice_recommendations or []:
         for recommendation in group.items:
-            item = recommendation.model_dump()
+            item = recommendation.model_dump(exclude={"answer_html", "analysis_html"})
             item.setdefault("knowledge_point_ids", [group.knowledge_point_id])
             item.setdefault("knowledge_point_version", "2026.1")
             item.setdefault("images", [])

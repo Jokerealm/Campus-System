@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
+import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib import error, parse, request
@@ -244,7 +246,9 @@ def main() -> None:
         post_multipart(
             f"{p2_base}/student/wrong-questions",
             fields={"student_id": "student_http_smoke", "subject": "math", "grade": "8"},
-            files=[("image", "wrong-question.png", b"\x89PNG\r\n\x1a\nmock-image", "image/png")],
+            files=[("image", "blank.png", base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/aV8AAAAASUVORK5CYII="
+            ), "image/png")],
             headers={
                 "X-Student-Id": "student_http_smoke",
                 "X-Tenant-Id": "demo_school",
@@ -255,28 +259,25 @@ def main() -> None:
     )
     assert student_wrong_upload["source"] == "p3-http", student_wrong_upload
     assert student_wrong_upload["wrong_question_id"], student_wrong_upload
-    student_wrong_detail = envelope_data(
-        get_json(
+    for _ in range(60):
+        student_wrong_detail = envelope_data(get_json(
             f"{p2_base}/student/wrong-questions/{student_wrong_upload['wrong_question_id']}?student_id=student_http_smoke",
             headers={"X-Student-Id": "student_http_smoke", "X-Tenant-Id": "demo_school"},
             timeout=args.timeout,
-        )
-    )
+        ))
+        if student_wrong_detail["status"] != "recognizing":
+            break
+        time.sleep(1)
     assert student_wrong_detail["source"] == "p3-http", student_wrong_detail
-    assert student_wrong_detail["status"] == "recognized", student_wrong_detail
-    candidate_ids = [
-        item["knowledge_point_id"]
-        for item in student_wrong_detail["knowledge_candidates"]
-        if item.get("knowledge_point_id")
-    ]
-    assert candidate_ids, student_wrong_detail
+    assert student_wrong_detail["status"] == "recognition_failed", student_wrong_detail
+    assert not student_wrong_detail["knowledge_candidates"], student_wrong_detail
     student_wrong_confirm = envelope_data(
         put_json(
             f"{p2_base}/student/wrong-questions/{student_wrong_upload['wrong_question_id']}/confirm?student_id=student_http_smoke",
             {
-                "stem_html": student_wrong_detail["question"]["stem_html"],
-                "question_type": student_wrong_detail["question"].get("question_type", "选择题"),
-                "knowledge_point_ids": candidate_ids,
+                "stem_html": "<p>已知一次函数 y=2x，求 x=3 时的函数值。</p>",
+                "topic": "一次函数", "error_type": "计算失误",
+                "knowledge_point_ids": [],
             },
             headers={"X-Student-Id": "student_http_smoke", "X-Tenant-Id": "demo_school"},
             timeout=args.timeout,

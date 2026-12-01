@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useCampusTheme } from '../theme';
+import { CampusAtmosphere } from '../CampusAtmosphere';
 import { X } from 'lucide-react';
 import type { SimDef, Subject } from './lib/types';
 import { simById, stats } from './registry';
@@ -30,10 +31,6 @@ export default function App() {
   const [coverage, setCoverage] = useState(false);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('light', theme === 'light');
-  }, [theme]);
-
-  useEffect(() => {
     const onHash = () => {
       setCoverage(false);
       setAbout(false);
@@ -62,14 +59,22 @@ export default function App() {
 
   return (
     <div className="science-shell flex h-full w-full flex-col overflow-hidden">
-      <div className="campus-bar">
-        <a href={'/' + location.search} aria-label="返回 Campus 工作区">
-          <img src="/images/campus-brand-logo-clean.png" alt="Campus" />
-        </a>
-        <button onClick={() => navigate({ kind: 'catalog' })}>实验目录</button>
-        <a className="campus-return" href={'/' + location.search}>返回工作区 →</a>
-      </div>
-      <div className="flex min-h-0 flex-1">
+      <div className="science-atmosphere" aria-hidden="true"><CampusAtmosphere /></div>
+      <TopBar
+        view={view.kind}
+        query={query}
+        onQuery={(q) => {
+          setQuery(q);
+          if (q) navigate({ kind: 'catalog' });
+        }}
+        theme={theme}
+        onTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onCatalog={() => navigate({ kind: 'catalog' })}
+        onAsk={() => openTutor()}
+        onAbout={() => setAbout(true)}
+        onCoverage={() => setCoverage(true)}
+      />
+      <div className="science-content flex min-h-0 flex-1">
         <Sidebar
           subject={subject}
           activeId={view.kind === 'lab' ? view.id : undefined}
@@ -82,19 +87,6 @@ export default function App() {
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <TopBar
-            query={query}
-            onQuery={(q) => {
-              setQuery(q);
-              if (q) navigate({ kind: 'catalog' });
-            }}
-            theme={theme}
-            onTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-            onAsk={() => openTutor()}
-            onAbout={() => setAbout(true)}
-            onCoverage={() => setCoverage(true)}
-          />
-
           <main className="min-h-0 flex-1">
             {view.kind === 'lab' && activeDef ? (
               <Workbench
@@ -110,6 +102,7 @@ export default function App() {
                 key={`${view.sim?.id ?? ''}|${(view.text ?? '').slice(0, 24)}`}
                 seedSim={view.sim}
                 seedText={view.text}
+                theme={theme}
                 onOpenSim={openSim}
               />
             ) : (

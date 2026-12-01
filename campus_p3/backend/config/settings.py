@@ -157,8 +157,8 @@ WRONG_QUESTION_ALLOWED_CONTENT_TYPES = [
     if item.strip()
 ]
 
-P1_CLIENT_MODE = os.getenv("P1_CLIENT_MODE", "mock")
-P1_BASE_URL = os.getenv("P1_BASE_URL", "http://p1-ai-core:8101/api/ai/v1")
+P1_CLIENT_MODE = os.getenv("P1_CLIENT_MODE", "http")
+P1_BASE_URL = os.getenv("P1_BASE_URL", "http://127.0.0.1:8000/api/ai/v1")
 P1_TIMEOUT_SECONDS = float(os.getenv("P1_TIMEOUT_SECONDS", "10"))
 P1_SERVICE_ID = os.getenv("P1_SERVICE_ID", "p3-service")
 P1_AUTH_TOKEN = os.getenv("P1_AUTH_TOKEN", "")

@@ -231,6 +231,8 @@ Write-Host "Installing Python dependencies..."
 & $VenvPython -m pip install --disable-pip-version-check --quiet -r (Join-Path $Root "backend\requirements.txt") -r (Join-Path $Root "campus_p3\requirements.txt")
 
 $env:P3_DATABASE_ENGINE = "sqlite"
+if (!$env:P1_CLIENT_MODE) { $env:P1_CLIENT_MODE = "http" }
+if (!$env:P1_BASE_URL) { $env:P1_BASE_URL = "http://127.0.0.1:$P2Port/api/ai/v1" }
 $env:P3_SQLITE_PATH = Join-Path $Root "data\p3_demo.sqlite3"
 if ($startP3) {
   & $VenvPython (Join-Path $Root "campus_p3\backend\manage.py") migrate --noinput

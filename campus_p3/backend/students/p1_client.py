@@ -390,7 +390,7 @@ class MockP1Client:
 
 
 def get_p1_client() -> P1ClientProtocol:
-    mode = str(_setting("P1_CLIENT_MODE", "mock")).strip().lower()
+    mode = str(_setting("P1_CLIENT_MODE", "http")).strip().lower()
     if mode == "mock":
         return MockP1Client()
     if mode in {"http", "real"}:
@@ -400,7 +400,7 @@ def get_p1_client() -> P1ClientProtocol:
             raise ValueError("P1_TIMEOUT_SECONDS must be a number") from exc
         return P1HTTPClient(
             base_url=str(
-                _setting("P1_BASE_URL", "http://p1-ai-core:8101/api/ai/v1")
+                _setting("P1_BASE_URL", "http://127.0.0.1:8000/api/ai/v1")
             ),
             timeout_seconds=timeout_seconds,
             service_id=str(_setting("P1_SERVICE_ID", "p3-service")),

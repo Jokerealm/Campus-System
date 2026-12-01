@@ -7,6 +7,21 @@
   ],
   "users": [
     {
+      "actor_id": "school_demo",
+      "role": "school",
+      "tenant_id": "demo_school",
+      "display_name": "校务管理",
+      "active": true
+    },
+    {
+      "actor_id": "parent_demo",
+      "role": "parent",
+      "tenant_id": "demo_school",
+      "display_name": "学生家长",
+      "student_ids": ["student_demo"],
+      "active": true
+    },
+    {
       "actor_id": "teacher_demo",
       "role": "teacher",
       "tenant_id": "demo_school",

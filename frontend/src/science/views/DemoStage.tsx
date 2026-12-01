@@ -128,7 +128,7 @@ export function DemoStage({ spec, loading, error, theme, onRegenerate }: Props) 
         </div>
         <div className="ml-auto flex items-center gap-1.5">
           {spec.template === 'spring-rail' && (
-            <a className="btn !h-7 !text-[11px]" href="/spring-rail-collision-demo.html" target="_blank" rel="noopener">双轨三问原题演示 ↗</a>
+            <a className="btn !h-7 !text-[11px]" href={'/spring-rail-collision-demo.html' + location.search} target="_blank" rel="noopener">双轨三问原题演示 ↗</a>
           )}
           <button className="btn !h-7 !px-2 !text-[11px]" onClick={() => setPlaying((v) => !v)}>
             {playing ? <Pause size={12} /> : <Play size={12} />}

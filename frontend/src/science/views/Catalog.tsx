@@ -33,8 +33,8 @@ export function Catalog({ theme, subject, grade, query, onOpen, onSubject, onGra
   }, [grade, query, subject]);
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto w-full max-w-[1240px] px-6 pb-14 pt-6">
+    <div className="science-catalog h-full overflow-y-auto">
+      <div className="science-page-body">
         <div className="catalog-heading">
           <div>
             <h1>理科实验室</h1>
@@ -85,20 +85,20 @@ export function Catalog({ theme, subject, grade, query, onOpen, onSubject, onGra
                   <button
                     key={sim.id}
                     onClick={() => onOpen(sim)}
-                    className="card-hover panel group overflow-hidden rounded-[16px] text-left"
+                    className="science-experiment card-hover panel group overflow-hidden rounded-[16px] text-left"
                   >
                     <div className="aspect-[2/1] w-full overflow-hidden border-b hairline bg-[var(--panel-2)]">
                       <ThumbCanvas def={sim} theme={theme} />
                     </div>
-                    <div className="p-3">
+                    <div className="experiment-caption">
                       <div className="flex items-center gap-1.5">
-                        <h4 className="truncate text-[13.5px] font-semibold">{sim.title}</h4>
+                        <h3 className="text-[15px] font-semibold">{sim.title}</h3>
                         <ArrowRight
                           size={13}
                           className="ml-auto shrink-0 text-[var(--muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--primary)]"
                         />
                       </div>
-                      <p className="muted mt-1 line-clamp-2 text-[11.5px] leading-relaxed">{sim.blurb}</p>
+                      <p className="muted mt-1 line-clamp-2 text-[12.5px] leading-relaxed">{sim.blurb}</p>
                       <p className="muted mt-2 text-[11px]">{sim.chapter}</p>
                     </div>
                   </button>

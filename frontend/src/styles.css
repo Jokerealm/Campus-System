@@ -10,6 +10,21 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap");
 
 /* ---------- Theme tokens ---------- */
+:root {
+  --radius: 10px;
+  --radius-sm: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --glass: blur(18px) saturate(135%);
+  font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
 :root,
 [data-theme="dark"] {
   --brand: #63B1FF;
@@ -88,21 +103,9 @@
 
   --shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
   --shadow-soft: 0 8px 28px rgba(66, 152, 245, 0.1);
-  --radius: 10px;
-  --radius-sm: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --glass: blur(18px) saturate(135%);
-
   color: var(--ink);
   background: var(--page-bg);
-  font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "PingFang SC", "Microsoft YaHei", sans-serif;
-  font-size: 15px;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+
 }
 
 /* ---------- Reset & base ---------- */
@@ -127,239 +130,6 @@ a:hover { text-decoration: none; color: var(--brand-bright); }
 button, input, select, textarea { font: inherit; color: inherit; }
 
 ::selection { background: var(--brand-soft-2); color: var(--ink); }
-
-/* ---------- Decorative background canvas (full screen, behind everything) ---------- */
-.bg-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.bg-canvas svg { width: 100%; height: 100%; display: block; }
-
-/* particle dots */
-.bg-particle {
-  fill: var(--brand);
-  opacity: 0.55;
-  animation: bg-breathe 6s ease-in-out infinite;
-  transform-origin: center;
-  transform-box: fill-box;
-}
-.bg-particle.dim { opacity: 0.28; }
-.bg-particle.bright { opacity: 0.78; }
-
-@keyframes bg-breathe {
-  0%, 100% { opacity: 0.35; transform: scale(1); }
-  50%      { opacity: 0.85; transform: scale(1.35); }
-}
-
-.bg-particle-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-  animation: bg-particle-drift 26s linear infinite;
-}
-@keyframes bg-particle-drift {
-  0%   { transform: translate3d(0, 0, 0); }
-  50%  { transform: translate3d(-3vw, 2vh, 0); }
-  100% { transform: translate3d(0, 0, 0); }
-}
-
-/* gradient bands */
-.bg-band {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.55;
-}
-.bg-band.b1 {
-  width: 540px; height: 540px;
-  left: -160px; top: -120px;
-  background: radial-gradient(circle, rgba(66, 152, 245, 0.45), transparent 70%);
-  animation: bg-drift-a 18s ease-in-out infinite;
-}
-.bg-band.b2 {
-  width: 620px; height: 620px;
-  right: -200px; top: 30%;
-  background: radial-gradient(circle, rgba(99, 177, 255, 0.42), transparent 70%);
-  animation: bg-drift-b 22s ease-in-out infinite;
-}
-.bg-band.b3 {
-  width: 720px; height: 720px;
-  left: 30%; bottom: -260px;
-  background: radial-gradient(circle, rgba(66, 152, 245, 0.3), transparent 70%);
-  animation: bg-drift-a 26s ease-in-out infinite reverse;
-}
-
-@keyframes bg-drift-a {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50%      { transform: translate3d(40px, -30px, 0); }
-}
-@keyframes bg-drift-b {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50%      { transform: translate3d(-50px, 40px, 0); }
-}
-
-/* concentric rings */
-.bg-ring {
-  position: absolute;
-  border: 1px solid var(--brand-glow);
-  border-radius: 50%;
-  opacity: 0.22;
-  animation: bg-pulse 8s ease-in-out infinite;
-}
-.bg-ring.r1 { width: 480px; height: 480px; left: 60%; top: -100px; }
-.bg-ring.r2 { width: 300px; height: 300px; left: 70%; top: 60px; animation-delay: 1.2s; }
-.bg-ring.r3 { width: 220px; height: 220px; left: 5%;  top: 70%; animation-delay: 2.1s; }
-
-@keyframes bg-pulse {
-  0%, 100% { opacity: 0.16; transform: scale(1); }
-  50%      { opacity: 0.4;  transform: scale(1.04); }
-}
-
-/* moving wave */
-.bg-wave {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--brand) 40%, var(--brand-bright) 50%, var(--brand) 60%, transparent);
-  opacity: 0.25;
-  filter: blur(0.6px);
-  animation: bg-flow 14s linear infinite;
-}
-.bg-wave.w1 { top: 28%; }
-.bg-wave.w2 { top: 62%; animation-delay: 4s; opacity: 0.18; }
-
-@keyframes bg-flow {
-  0%   { transform: translate3d(-2vw, 0, 0); }
-  50%  { transform: translate3d(2vw, -8px, 0); }
-  100% { transform: translate3d(-2vw, 0, 0); }
-}
-/* Grid overlay (tech blueprint feel) */
-.bg-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--brand-glow) 1px, transparent 1px),
-    linear-gradient(90deg, var(--brand-glow) 1px, transparent 1px);
-  background-size: 60px 60px;
-  mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 70%);
-  opacity: 0;
-  transition: opacity 600ms ease;
-}
-
-/* Floating math/science formulas */
-.bg-formulas {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.bg-formula {
-  position: absolute;
-  font-family: "JetBrains Mono", "Times New Roman", "Noto Serif SC", serif;
-  font-weight: 400;
-  font-style: italic;
-  font-feature-settings: "ss01", "ss02";
-  white-space: nowrap;
-  letter-spacing: 0.02em;
-  pointer-events: none;
-  user-select: none;
-  text-shadow: 0 0 24px rgba(99, 177, 255, 0.4);
-  animation: bg-formula-drift var(--drift, 30s) ease-in-out var(--drift-delay, 0s) infinite;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-@keyframes bg-formula-drift {
-  0%   { opacity: 0;    transform: translate3d(0, 0, 0) rotate(0deg); }
-  10%  { opacity: 0.55; }
-  35%  { opacity: 0.7;  transform: translate3d(20px, -30px, 0) rotate(2deg); }
-  60%  { opacity: 0.55; transform: translate3d(-15px, -10px, 0) rotate(-1deg); }
-  85%  { opacity: 0.45; transform: translate3d(10px, -25px, 0) rotate(1deg); }
-  100% { opacity: 0;    transform: translate3d(0, 0, 0) rotate(0deg); }
-}
-
-/* Floating geometric shapes */
-.bg-geometry {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.bg-shape {
-  opacity: 0;
-  animation: bg-shape-drift var(--drift, 30s) ease-in-out var(--drift-delay, 0s) infinite;
-  will-change: opacity;
-}
-.bg-shape-rotor {
-  transform-origin: 0 0;
-  animation: bg-shape-rotate 24s linear infinite;
-}
-.bg-shape path {
-  filter: drop-shadow(0 0 6px rgba(99, 177, 255, 0.35));
-}
-@keyframes bg-shape-drift {
-  0%   { opacity: 0;    }
-  15%  { opacity: 0.55; }
-  50%  { opacity: 0.75; }
-  85%  { opacity: 0.5;  }
-  100% { opacity: 0;    }
-}
-@keyframes bg-shape-rotate {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-/* Section-aware particle bursts */
-.bg-burst-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  pointer-events: none;
-}
-.bg-burst {
-  fill: none;
-  stroke: var(--brand);
-  stroke-width: 0.15;
-  opacity: 0;
-  transform-origin: center;
-  transform-box: fill-box;
-}
-.bg-burst.bursting {
-  animation: bg-burst-pulse 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes bg-burst-pulse {
-  0%   { r: 0;    opacity: 0;    stroke-width: 0.4; }
-  35%  { opacity: 0.9;  stroke-width: 0.25; }
-  100% { r: 12;   opacity: 0;    stroke-width: 0.05; }
-}
-
-/* Scroll progress indicator (top of nav) */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 60;
-  pointer-events: none;
-  background: transparent;
-}
-.scroll-progress span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--brand) 0%, var(--brand-bright) 100%);
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform 120ms ease;
-  box-shadow: 0 0 14px var(--brand-glow);
-}
 
 /* ───── Section enter/exit: random per-entry animations ─────────────── */
 /* The base in-view state grants position: relative for the pseudo effects,
@@ -461,8 +231,8 @@ section.in-view::before {
   content: "";
   position: absolute;
   top: 0;
-  left: -200px;
-  right: -200px;
+  left: 0;
+  right: 0;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--brand) 50%, transparent);
   opacity: 0;
@@ -3456,6 +3226,16 @@ pre {
   padding: 4px 4px 12px;
 }
 .student-panel-head strong { color: var(--ink); font-weight: 500; font-size: 1.02rem; }
+.student-point-link { width: 100%; text-align: left; gap: 12px; }
+.student-point-link strong { color: var(--brand-deep); white-space: nowrap; }
+#practice-focus {
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+}
 .student-practice-item {
   display: grid;
   gap: 4px;
@@ -3740,32 +3520,6 @@ footer {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  section,
-  .teacher-hero,
-  .student-hero,
-  .admin-header,
-  .workspace-main,
-  .workspace-side > *,
-  .status-card,
-  .delivery-card,
-  .collapsible-section,
-  .empty-outcome,
-  .question-card,
-  .knowledge-card,
-  .student-card,
-  .student-history-shell,
-  .student-report-card,
-  .student-wrong-card,
-  .student-progress-cards article,
-  .student-progress-detail article,
-  .student-practice-card,
-  .audit-card,
-  .report-preview,
-  .feature-card,
-  .hero-stat {
-    animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-play-state: paused;
-  }
   .hero-stat { animation-play-state: running; animation-delay: 200ms; }
   .hero-eyebrow { animation: fade-in 600ms ease both; }
   .teacher-hero h1, .student-hero h1 { animation: fade-in 900ms ease both; animation-delay: 100ms; }
@@ -3794,7 +3548,7 @@ footer {
   .audit-card.in-view,
   .report-preview.in-view,
   .feature-card.in-view {
-    animation-play-state: running;
+    animation: fade-up 450ms ease both;
   }
 }
 

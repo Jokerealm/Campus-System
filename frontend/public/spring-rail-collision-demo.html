@@ -4,51 +4,75 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>双轨·双弹簧三体碰撞演示 | 化静为动</title>
-<style>
-  body[data-theme="dark"]{
-    --bg:#0a0f16; --panel:#111a26; --panel2:#0c1420; --line:#22304a;
-    --fg:#e8eef7; --mut:#8ea1bd; --accent:#f5b642; --chip:#16202f;
+<script>
+  function sharedTheme() {
+    try {
+      var saved = localStorage.getItem('campus_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch (_) {}
+    return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   }
-  body[data-theme="light"]{
-    --bg:#eef2f8; --panel:#ffffff; --panel2:#f7fafd; --line:#d9e1ee;
-    --fg:#12202f; --mut:#5d6f89; --accent:#b45309; --chip:#eef3fa;
+  var linkedTheme = new URLSearchParams(location.search).get('theme') ||
+    new URLSearchParams(location.hash.slice(1)).get('theme');
+  document.documentElement.dataset.theme = linkedTheme === 'light' || linkedTheme === 'dark' ? linkedTheme : sharedTheme();
+</script>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#060912; --bg2:#0a1124; --panel:rgba(20,29,53,.76); --panel2:#111a32;
+    --line:rgba(232,237,247,.16); --fg:#e8edf7; --mut:#a1adc3;
+    --accent:#80b8ff; --brand:#63b1ff; --soft:rgba(99,177,255,.14);
+    --chip:rgba(28,38,62,.72); --shadow:0 8px 32px rgba(0,0,0,.32);
+  }
+  html[data-theme="light"]{
+    color-scheme:light;
+    --bg:#fff; --bg2:#f6f9ff; --panel:rgba(255,255,255,.83); --panel2:#f5f7fc;
+    --line:rgba(17,24,39,.12); --fg:#172134; --mut:#626b7c;
+    --accent:#1f6fd0; --brand:#4298f5; --soft:rgba(66,152,245,.10);
+    --chip:rgba(245,247,252,.84); --shadow:0 6px 28px rgba(15,23,42,.07);
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
   body{
-    background:var(--bg); color:var(--fg); overflow:hidden;
-    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,"PingFang SC",sans-serif;
+    background:radial-gradient(1100px 620px at 8% -8%,rgba(66,152,245,.18),transparent 60%),
+      radial-gradient(800px 540px at 96% 8%,rgba(99,177,255,.14),transparent 66%),
+      linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;
+    color:var(--fg);overflow:hidden;
+    font-family:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
     font-size:13px;
   }
-  .app{display:flex;flex-direction:column;height:100%}
+  .app{display:flex;flex-direction:column;height:100%;width:min(1440px,100%);margin:auto;padding:12px 16px;gap:12px}
   header{
-    display:flex;align-items:center;gap:12px;padding:7px 14px;flex:none;
-    border-bottom:1px solid var(--line);background:var(--panel);
+    display:flex;align-items:center;gap:16px;padding:6px 12px;flex:none;
+    border:1px solid var(--line);border-radius:16px;background:var(--panel);
   }
+  header,.card{backdrop-filter:blur(18px) saturate(135%);box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;padding:3px 9px;border:1px solid var(--line);border-radius:10px;background:var(--soft);flex:none}
+  [data-theme="dark"] .brand{background:rgba(224,239,255,.9)}
+  .brand img{display:block;height:34px;width:auto}
   header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:.3px;white-space:nowrap}
   header .sub{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   header .spacer{flex:1}
   .main{
-    flex:1;min-height:0;display:grid;gap:10px;padding:10px;
+    flex:1;min-height:0;display:grid;gap:12px;
     grid-template-columns:minmax(0,1fr) 340px;
   }
   .stagewrap{
     position:relative;min-height:0;min-width:0;border:1px solid var(--line);
-    border-radius:12px;overflow:hidden;background:var(--panel2);
+    border-radius:14px;overflow:hidden;background:var(--panel2);box-shadow:var(--shadow);
   }
   #stage{display:block;width:100%;height:100%}
-  .charts{flex:none;height:182px;padding:0 10px 10px}
-  #chart{display:block;width:100%;height:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+  .charts{flex:none;height:clamp(150px,21vh,206px);min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--panel2);box-shadow:var(--shadow)}
+  #chart{display:block;width:100%;height:100%}
   aside.panel{
     min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;
     scrollbar-width:thin;
   }
   aside.panel::-webkit-scrollbar{width:8px}
   aside.panel::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
-  .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 11px}
+  .card{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:12px 14px}
   .card h2{
-    margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;
-    color:var(--mut);text-transform:uppercase;
+    margin:0 0 8px;font-size:13px;font-weight:650;letter-spacing:.02em;color:var(--fg);
   }
   .row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mut);margin:7px 0 3px}
   .row b{color:var(--fg);font-size:13px;font-variant-numeric:tabular-nums}
@@ -58,7 +82,7 @@
   }
   input[type=range]::-webkit-slider-thumb{
     -webkit-appearance:none;width:14px;height:14px;border-radius:50%;
-    background:var(--accent);border:2px solid var(--panel);cursor:pointer;
+    background:var(--brand);border:2px solid var(--panel2);cursor:pointer;
     box-shadow:0 0 0 1px var(--line);
   }
   .hint{font-size:11px;line-height:1.55;color:var(--mut);margin-top:5px}
@@ -68,8 +92,10 @@
     border:1px solid var(--line);background:var(--chip);color:var(--fg);
     transition:filter .12s,border-color .12s;
   }
-  button:hover{filter:brightness(1.18);border-color:var(--accent)}
-  button.primary{background:var(--accent);color:#0a0f16;border-color:var(--accent);font-weight:650}
+  button:hover{background:var(--soft);border-color:var(--brand);color:var(--accent)}
+  button.primary{background:linear-gradient(130deg,#226bd0,#287cd9);color:white;border-color:transparent;font-weight:650}
+  button.primary:hover{filter:brightness(1.09)}
+  :focus-visible,input[type=range]:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
   button.wide{grid-column:1 / -1}
   .chks{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin-top:6px}
   .chk{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin-top:5px;cursor:pointer;user-select:none}
@@ -95,24 +121,34 @@
   ol.steps{margin:0;padding-left:16px;font-size:11.5px;line-height:1.65;color:var(--mut)}
   ol.steps b{color:var(--fg);font-weight:600}
   ol.steps li{margin-bottom:5px}
-  .badge{
-    display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;
-    background:var(--chip);border:1px solid var(--line);color:var(--mut);
-  }
+  #bTheme{display:grid;place-items:center;border-radius:50%;width:36px;height:36px;padding:0;font-size:18px;flex:none}
   @media (max-width:980px){
-    .main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,1fr) auto}
-    aside.panel{max-height:290px}
+    body{overflow:auto}
+    .app{height:auto;min-height:100%;padding:8px;gap:8px}
+    .main{display:contents}
+    header{gap:8px;padding:5px 8px;order:0}
+    .brand{padding:3px 5px}
+    .brand img{height:26px}
+    header h1{font-size:14px;white-space:normal;line-height:1.25}
+    .stagewrap{order:1;height:clamp(300px,47vh,500px)}
+    .charts{order:2;height:176px}
+    aside.panel{order:3;overflow:visible;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));align-items:start;padding:0}
     header .sub{display:none}
+  }
+  @media (max-width:720px){
+    .stagewrap{min-height:408px}
+    .charts{height:312px}
   }
 </style>
 </head>
-<body data-theme="dark">
+<body>
 <div class="app">
   <header>
+    <a class="brand" href="./" aria-label="返回 Campus 首页"><img src="images/campus-brand-logo-clean.png" alt="Campus 智能讲评"></a>
     <h1>双轨 · 双弹簧 三体碰撞</h1>
     <span class="sub">B、C 各 3m/5 ｜ 弹簧原长 = 轨道半间距 ｜ 弹性碰撞 → 弹簧储能 → 回弹复原长</span>
     <span class="spacer"></span>
-    <button id="bTheme" class="badge" style="cursor:pointer">☀ 浅色</button>
+    <button id="bTheme" type="button" aria-label="切换主题">☀</button>
   </header>
 
   <div class="main">
@@ -121,12 +157,12 @@
     <aside class="panel">
       <section class="card">
         <h2>参数</h2>
-        <div class="row"><span>质量比 M / m</span><b id="ratioVal">11.0</b></div>
+        <div class="row"><label for="ratio">质量比 M / m</label><b id="ratioVal">11.0</b></div>
         <input id="ratio" type="range" min="0.2" max="14" step="0.1" value="11">
         <div class="hint">M/m = 11 ⟺ m/M = 1/11，即第 (3) 问的临界值。</div>
-        <div class="row"><span>弹簧劲度 k（相对值）</span><b id="kVal">2.0</b></div>
+        <div class="row"><label for="krange">弹簧劲度 k（相对值）</label><b id="kVal">2.0</b></div>
         <input id="krange" type="range" min="0.6" max="6" step="0.1" value="2">
-        <div class="row"><span>播放速度</span><b id="spVal">1.0×</b></div>
+        <div class="row"><label for="speed">播放速度</label><b id="spVal">1.0×</b></div>
         <input id="speed" type="range" min="0.2" max="2" step="0.05" value="1">
       </section>
 
@@ -749,7 +785,7 @@ function drawFlash(ctx, P, v, st, mt) {
 function drawEnergy(ctx, P, mt) {
   var E0 = Math.max(1e-9, 0.5 * MA * sim.info.V * sim.info.V);
   var Esc = Math.max(E0, mt.E);
-  var x = 14, y = 12, w = 246, h = 96;
+  var x = 14, y = stage.W < 600 ? 48 : 12, w = 246, h = 96;
   ctx.save();
   ctx.fillStyle = P.panelBg;
   roundRect(ctx, x, y, w, h, 10);
@@ -944,8 +980,8 @@ function plotPanel(ctx, box, P, tEnd, title, series, unit, markEvents) {
   ctx.fillStyle = P.txt;
   ctx.font = '11.5px "Segoe UI","Microsoft YaHei",sans-serif';
   ctx.fillText(title, x0, y0 - 14);
+  var lx = x0 + ctx.measureText(title).width + 12;
   ctx.font = '10px "Segoe UI","Microsoft YaHei",sans-serif';
-  var lx = x0 + ctx.measureText(title).width + 14;
   for (i = 0; i < series.length; i++) {
     ctx.fillStyle = series[i].color;
     ctx.fillRect(lx, y0 - 20, 9, 3);
@@ -969,6 +1005,12 @@ function drawCharts() {
   var ph = Math.max(60, H - padT - padB);
   var boxA = { x: padL, y: padT, w: pw, h: ph };
   var boxB = { x: padL + pw + mid, y: padT, w: pw, h: ph };
+  if (W <= 704) {
+    boxA.w = boxB.w = W - padL - padR;
+    boxA.h = boxB.h = H / 2 - padT - padB;
+    boxB.x = boxA.x;
+    boxB.y = H / 2 + padT;
+  }
 
   plotPanel(ctx, boxA, P, tEnd, '速度 / v₀', [
     { label: 'v_A', get: function (f) { return f.vA; }, color: P.A[1], width: 2 },
@@ -1112,10 +1154,21 @@ function initUI() {
   document.getElementById('optForce').addEventListener('change', function (e) { opts.force = e.target.checked; });
   document.getElementById('optCM').addEventListener('change', function (e) { opts.cm = e.target.checked; });
 
-  document.getElementById('bTheme').addEventListener('click', function () {
-    theme = theme === 'dark' ? 'light' : 'dark';
-    document.body.setAttribute('data-theme', theme);
-    this.textContent = theme === 'dark' ? '☀ 浅色' : '☾ 深色';
+  var themeButton = document.getElementById('bTheme');
+  function applyTheme(next) {
+    theme = next;
+    document.documentElement.dataset.theme = theme;
+    themeButton.textContent = theme === 'dark' ? '☀' : '☾';
+    themeButton.title = theme === 'dark' ? '切换到浅色' : '切换到深色';
+    themeButton.setAttribute('aria-label', themeButton.title);
+  }
+  applyTheme(document.documentElement.dataset.theme);
+  themeButton.addEventListener('click', function () {
+    applyTheme(theme === 'dark' ? 'light' : 'dark');
+    try { localStorage.setItem('campus_theme', theme); } catch (_) {}
+  });
+  window.addEventListener('storage', function (event) {
+    if (event.key === 'campus_theme' || event.key === null) applyTheme(sharedTheme());
   });
 
   chart.canvas.addEventListener('mousedown', function (e) {
@@ -1150,11 +1203,6 @@ function initUI() {
   if (location.hash && location.hash.length > 1) {
     var hq = new URLSearchParams(location.hash.slice(1));
     hq.forEach(function (v, key) { if (!q.has(key)) q.set(key, v); });
-  }
-  if (q.has('theme')) {
-    theme = (q.get('theme') === 'light') ? 'light' : 'dark';
-    document.body.setAttribute('data-theme', theme);
-    document.getElementById('bTheme').textContent = theme === 'dark' ? '☀ 浅色' : '☾ 深色';
   }
   if (q.has('ratio')) {
     cfg.ratio = Math.max(0.2, Math.min(14, parseFloat(q.get('ratio')) || 11));
@@ -1201,7 +1249,6 @@ function frameLoop(ts) {
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', function () {
-    document.body.setAttribute('data-theme', theme);
     initUI();
     requestAnimationFrame(frameLoop);
   });

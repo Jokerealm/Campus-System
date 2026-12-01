@@ -1,6 +1,6 @@
 # Campus-System
 
-Campus 是面向学校教师的智能讲评系统，聚焦于从试卷和成绩表自动生成学情诊断、推荐练习与 Word 讲评报告，致力于提升考试讲评和课后巩固效率。
+Campus 为学校、教师、家长和学生提供统一工作台。学校按学期查看考试，教师准备教学材料并诊断班级学情，学生整理错题和练习，家长查看关联孩子的学习记录。
 
 ## 目录
 
@@ -17,9 +17,9 @@ Campus 是面向学校教师的智能讲评系统，聚焦于从试卷和成绩�
 
 ## 页面展示
 
-| 首页与上传 | 题目核对 |
+| 校园工作台 | 题目核对 |
 |---|---|
-| ![首页与上传](docs/screenshots/teacher-home.png) | ![题目核对](docs/screenshots/question-review.png) |
+| ![校园工作台](docs/screenshots/campus-home.webp) | ![题目核对](docs/screenshots/question-review.png) |
 
 | 优先讲评 | 知识点诊断 |
 |---|---|
@@ -49,7 +49,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start_local_demo.p
 启动后打开：
 
 ```text
-教师端: http://127.0.0.1:5176/?apiBase=http%3A%2F%2F127.0.0.1%3A8000
+校园工作台: http://127.0.0.1:5176/?apiBase=http%3A%2F%2F127.0.0.1%3A8000
 P2 API: http://127.0.0.1:8000
 P3 API: http://127.0.0.1:8103
 ```
@@ -92,9 +92,18 @@ pnpm dev
 - 50 套示范成绩表：`examples/demo_score_sheets_50/`
 - 50 套示范成绩表压缩包：`examples/demo_score_sheets_50.zip`
 
-演示时在首页上传 Word 试卷和成绩表，然后点击“开始分析”即可跑通主流程。
+在首页进入「教师空间 → 考试导入」，选择样例试卷和成绩表，填写考试日期后点击「开始分析」。
 
 ## 页面使用
+
+| 空间 | 使用方式 |
+|---|---|
+| 学校 | 切换学期查看考试明细、班级覆盖和各场平均得分率。第一学期为 9 月至次年 1 月，第二学期为 2 月至 8 月。缺少日期的历史记录单独列出。 |
+| 教师 | 在教学工具中备课、生成变式和试卷、批阅作答。导入试卷和成绩表后，还可引用本场题目或班级薄弱点生成教学调整方案。 |
+| 家长 | 查看关联孩子的去重完成题数、累计作答次数、正确率、错题和知识点掌握情况。可在账号目录中通过家长记录的 `student_ids` 配置关联，示例见 `examples/identity_directory.demo.json`。 |
+| 学生 | 在错题本中每张照片上传一道题，对照原图修订题干、知识点和错因后确认归档。可在学习诊断中按薄弱点练习，或进入 AI 答疑和理科实验室继续学习。 |
+
+### 教师考试分析
 
 1. 上传 Word 试卷和成绩表。
 2. 系统解析题目、题型、选项、表格、题图和成绩统计。
@@ -122,11 +131,13 @@ pnpm install
 pnpm dev --host 127.0.0.1 --port 5176
 ```
 
+错题识别在 Windows 上使用系统 OCR。在 Linux 上安装 Tesseract 及中文简体语言包后可识别中文。识别失败时，学生可对照原图补录。
+
 如需启用大模型能力，请在本地 `.env` 中配置 `CAMPUS_LLM_BASE_URL`、`CAMPUS_LLM_API_KEY` 和 `CAMPUS_LLM_MODEL`。`CAMPUS_LLM_TAG_BATCH_SIZE` 控制每批矫正题量。仓库只提交 `.env.example`，不要提交真实密钥。
 
 ## 主要特征
 
-- 正式教师端界面：默认页面只保留客户可见的上传、核对、诊断、推荐和导出流程。
+- 统一校园入口：四个角色空间共用导航、外观设置和移动端菜单。
 - Word 切题：支持从 `.docx` 中提取题干、选项、表格、图片和基础数学排版。
 - 教师确认：支持逐题编辑题干、题型、满分、题图和知识点。
 - 学情诊断：按得分率、失分率和知识点聚合班级薄弱项。
@@ -163,7 +174,7 @@ pnpm dev --host 127.0.0.1 --port 5176
 
 ```text
 backend/                 P2 FastAPI 服务
-frontend/                教师端/学生端/管理端前端
+frontend/                四类角色工作台、理科实验和管理后台
 campus_p1/               P1 输入处理与 Word 切题相关代码
 campus_p2/               P2 契约、分析、报告导出、P3 适配
 campus_p3/               题库、知识点和学生练习服务

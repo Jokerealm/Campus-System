@@ -1,26 +1,26 @@
 import type { Palette } from './types';
 
 export const dark: Palette = {
-  bg: '#080d18',
-  bgGrid: 'rgba(56,189,248,0.055)',
+  bg: '#0a1124',
+  bgGrid: 'rgba(99,177,255,0.055)',
   panel: '#0e1830',
   stroke: 'rgba(148,163,184,0.45)',
   border: 'rgba(148,163,184,0.45)',
-  text: '#e6edf7',
-  muted: '#8fa3bf',
+  text: '#e8edf7',
+  muted: '#a1adc3',
   primary: '#63b1ff',
   secondary: '#34d399',
   accent: '#f472b6',
   warm: '#fbbf24',
   warn: '#fbbf24',
   danger: '#fb7185',
-  glow: 'rgba(56,189,248,0.28)',
-  filling: 'rgba(56,189,248,0.14)',
+  glow: 'rgba(99,177,255,0.28)',
+  filling: 'rgba(99,177,255,0.14)',
 };
 
 export const light: Palette = {
-  bg: '#f6f9fe',
-  bgGrid: 'rgba(2,132,199,0.09)',
+  bg: '#f6f9ff',
+  bgGrid: 'rgba(66,152,245,0.11)',
   panel: '#ffffff',
   stroke: 'rgba(71,85,105,0.42)',
   border: 'rgba(71,85,105,0.42)',

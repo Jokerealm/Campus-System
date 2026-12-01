@@ -1,0 +1,45 @@
+.student-page :is(.student-report-card, .student-history-shell, .student-practice-card, .student-practice-list) {
+  min-width: 0;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--panel);
+  backdrop-filter: var(--glass, blur(18px) saturate(135%));
+}
+.student-page .student-report-shell > .primary-report {
+  border-left: 4px solid var(--brand);
+  background: linear-gradient(135deg, var(--brand-soft), transparent 76%), var(--panel);
+}
+.student-page .student-report-card {
+  align-content: start;
+  gap: 16px;
+}
+.student-page .student-report-metrics > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.student-page .student-report-metrics span { color: var(--ink-3); font-size: .83rem; }
+.student-page .student-report-metrics strong, .student-page .student-history-head strong { font-variant-numeric: tabular-nums; }
+.student-page .student-report-card > button { width: fit-content; }
+.student-page .student-point-link strong { color: var(--brand-deep); }
+[data-theme="dark"] .student-page .student-point-link strong { color: var(--brand); }
+.student-page .student-point-link:hover { background: var(--brand-soft); transform: none; }
+.student-page .student-practice-layout { grid-template-columns: minmax(230px, .44fr) minmax(0,1fr); }
+.student-page .student-practice-list { align-content: start; padding: 18px; }
+.student-page #practice-focus { color: var(--ink); border-color: var(--line-2); background: var(--panel-solid); }
+.student-page .student-practice-item.active, .student-page .student-history-actions button.active {
+  color: var(--ink);
+  border-color: var(--brand);
+  background: linear-gradient(120deg, var(--brand-soft-2), var(--brand-soft));
+  box-shadow: 0 0 0 1px var(--brand-soft);
+}
+.student-page .student-practice-item.active em, .student-page .student-practice-item.active span { color: var(--ink-2); }
+.student-page .student-practice-item.active strong { color: var(--ink); }
+.student-page .student-answer-result { margin: 16px 0; border-left: 3px solid var(--brand); border-top: 0; padding: 14px 18px; background: var(--brand-soft); border-radius: var(--radius-sm, 8px); }
+.student-page .student-answer-result summary { cursor: pointer; }
+.student-page .student-answer-result p { margin: 0; color: var(--ink-2); }
+@media (max-width: 800px) {
+  .student-page .student-practice-layout { grid-template-columns: minmax(0, 1fr); }
+  .student-page .student-practice-list { position: static; }
+  .student-page .student-report-shell { grid-template-columns: minmax(0, 1fr); }
+}

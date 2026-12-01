@@ -10,11 +10,13 @@ from .views import (
     WrongQuestionConfirmView,
     WrongQuestionDetailView,
     WrongQuestionFileView,
+    WrongQuestionPhotoView,
     WrongQuestionUploadView,
 )
 
 
 urlpatterns = [
+    path("wrong-questions/<str:wrong_question_id>/photo", WrongQuestionPhotoView.as_view(), name="wrong-question-photo"),
     path(
         "wrong-question-files/<str:token>",
         WrongQuestionFileView.as_view(),

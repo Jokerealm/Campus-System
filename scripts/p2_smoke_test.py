@@ -270,6 +270,7 @@ def main() -> None:
         assert response.status_code == 200, response.text
         student_recommendations = response.json()["data"]
         assert student_recommendations["items"], student_recommendations
+        assert all("answer_html" not in item and "analysis_html" not in item for item in student_recommendations["items"])
         assert student_recommendations["source"] in {"p3-http", "local-fallback"}, student_recommendations
         student_question_id = student_recommendations["items"][0]["bank_question_id"]
 
@@ -288,10 +289,14 @@ def main() -> None:
                 "used_seconds": 12,
             },
         )
-        assert response.status_code == 200, response.text
-        student_answer = response.json()["data"]
-        assert student_answer["answer_record_id"], student_answer
-        assert student_answer["source"] in {"p3-http", "local-fallback"}, student_answer
+        if student_recommendations["source"] == "p3-http":
+            assert response.status_code == 200, response.text
+            student_answer = response.json()["data"]
+            assert student_answer["answer_record_id"], student_answer
+            assert student_answer["source"] == "p3-http", student_answer
+        else:
+            assert response.status_code == 503, response.text
+            assert "answer_record_id" not in response.text
 
         response = client.get(
             "/student/practice/progress?student_id=student_smoke&recent_limit=3",

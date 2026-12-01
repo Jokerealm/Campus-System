@@ -9,13 +9,22 @@ from uuid import uuid4
 import httpx
 
 from app.knowledge_tagger import _clamp_confidence, _extract_json_object, _resolve_llm_model
+from app.photo_recognition import recognize_photo
 
 
 P1_DEMO_JOBS: dict[str, dict[str, Any]] = {}
 
 
-def create_wrong_question_recognition(payload: dict[str, Any]) -> dict[str, Any]:
+def create_wrong_question_recognition(payload: dict[str, Any], background_tasks=None) -> dict[str, Any]:
     job_id = f"job_wrong_{uuid4().hex[:16]}"
+    if not str(payload["file"].get("storage_uri", "")).startswith("local://"):
+        P1_DEMO_JOBS[job_id] = _job_payload(job_id=job_id, job_type="wrong_question_recognition", status="running")
+        if background_tasks is None:
+            _recognize_uploaded_photo(job_id, payload)
+        else:
+            background_tasks.add_task(_recognize_uploaded_photo, job_id, payload)
+        return {"job_id": job_id}
+    # local:// references are synthetic fixtures used by the teacher demo.
     result = _wrong_question_result(payload)
     P1_DEMO_JOBS[job_id] = _job_payload(
         job_id=job_id,
@@ -24,6 +33,17 @@ def create_wrong_question_recognition(payload: dict[str, Any]) -> dict[str, Any]
         result=result,
     )
     return {"job_id": job_id}
+
+
+def _recognize_uploaded_photo(job_id: str, payload: dict) -> None:
+    try:
+        result = recognize_photo(payload)
+    except Exception:
+        job = _job_payload(job_id=job_id, job_type="wrong_question_recognition", status="failed",
+                           error="未能识别照片，请对照原图补录。")
+    else:
+        job = _job_payload(job_id=job_id, job_type="wrong_question_recognition", status="succeeded", result=result)
+    P1_DEMO_JOBS[job_id] = job
 
 
 def get_job(job_id: str) -> dict[str, Any]:

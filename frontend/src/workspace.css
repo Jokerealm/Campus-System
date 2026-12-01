@@ -1,0 +1,130 @@
+.campus-shell {
+  --nav-top: 14px;
+  --section-top: 88px;
+  isolation: isolate;
+  min-height: 100vh;
+  padding: 24px 0 64px;
+}
+.campus-shell:not(.space-home):not(.space-teacher) > .bg-canvas { opacity: .58; }
+.campus-shell .campus-global-nav {
+  width: min(1240px, calc(100% - 48px));
+  top: var(--nav-top);
+  margin: 0 auto;
+  z-index: 42;
+}
+[data-theme="dark"] .campus-global-nav .brand-logo {
+  background: linear-gradient(120deg, #c4dbf6, #e8f4ff);
+}
+[data-theme="dark"] .campus-global-nav .brand-logo img { filter: none; }
+.campus-content {
+  position: relative;
+  z-index: 1;
+  width: min(1240px, calc(100% - 48px));
+  margin: auto;
+}
+.campus-content #main-body, .campus-content .student-page { width: 100%; padding: 0; }
+.campus-content > main { min-width: 0; }
+.campus-shell:not(.space-home):not(.space-teacher) .campus-content { padding-top: clamp(36px, 5.2vw, 76px); }
+.campus-menu-btn { display: none; }
+.campus-content .workspace-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; justify-content: space-between; margin-bottom: 30px; }
+.campus-content .workspace-heading h1 { font-size: clamp(2.2rem,4.4vw,3.8rem); letter-spacing: -.045em; }
+.campus-section-nav {
+  position: sticky; top: var(--section-top); z-index: 22;
+  display: flex; gap: 5px; align-items: center; max-width: 100%;
+  overflow-x: auto; scrollbar-width: thin; padding: 6px 8px; margin-bottom: 24px;
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: 14px;
+  backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+}
+.campus-section-nav a {
+  flex-shrink: 0; padding: 7px 14px; border-radius: 999px; font-size: .92rem;
+  font-weight: 500; color: var(--ink-2); transition: background-color .2s, color .2s;
+}
+.campus-section-nav a:hover, .campus-section-nav a[aria-current] { background: var(--brand-soft); color: var(--brand-deep); }
+[data-theme="dark"] .campus-section-nav a[aria-current] { color: var(--brand); }
+.campus-section-nav .calibration-chip { margin-left: auto; flex-shrink: 0; }
+.campus-shell .identity-switcher { z-index: 5; }
+.campus-shell .identity-switcher > button { display: inline-flex; align-items: center; gap: 7px; min-width: 0; border-radius: 999px; padding: 7px 12px; min-height: 36px; }
+.campus-shell .identity-panel { background: var(--panel-solid); border: 1px solid var(--line-2); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.campus-shell :is(a,button):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.campus-shell .customer-page section, .campus-shell .student-page section { scroll-margin-top: calc(var(--section-top) + 64px); }
+.campus-shell .student-page [hidden] { display: none !important; }
+.campus-content .customer-page .section-heading .eyebrow { display: none; }
+.campus-content .student-page section, .campus-content .customer-page > section { margin-bottom: clamp(32px, 5vw, 72px); }
+
+.campus-home-hero { grid-template-columns: minmax(0,1.04fr) minmax(0,1fr); margin-bottom: 0; }
+.campus-home-hero .hero-copy { max-width: 545px; }
+.campus-home-hero .hero-stats { width: 100%; }
+.campus-home-hero .hero-actions a { gap: 12px; }
+.campus-roles { max-width: 500px; }
+.campus-roles .hv-frame { padding: clamp(14px, 2.1vw, 22px); gap: 16px; }
+.campus-roles .hv-chrome { padding-bottom: 13px; }
+.campus-roles h2 { color: var(--ink); font-size: 1rem; text-align: center; }
+.campus-role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.campus-role-link {
+  color: var(--ink); padding: clamp(14px,1.6vw,22px); gap: 4px;
+  transition: transform .22s ease, border-color .22s ease, background .22s ease;
+}
+.campus-role-link > strong { font-size: 1.16rem; font-weight: 600; }
+.campus-role-link > span:last-child { color: var(--ink-3); font-size: .84rem; }
+.campus-roles .role-icons { display: flex; align-items: center; justify-content: space-between; color: var(--brand-deep); margin: 0 0 11px; }
+.campus-roles .role-icons svg { position: static; width: auto; height: auto; }
+.role-icons > svg:last-child { color: var(--ink-3); }
+.campus-role-link:hover, .campus-shortcuts > a:hover { border-color: var(--brand); background: var(--brand-soft); transform: translateY(-2px); }
+.campus-role-link:hover > strong { color: var(--brand-deep); }
+[data-theme="dark"] .campus-roles .role-icons, [data-theme="dark"] .campus-role-link:hover > strong { color: var(--brand); }
+.campus-tools { scroll-margin-top: calc(var(--section-top) + 10px); margin: 0; }
+.campus-tools h2 { font-size: clamp(1.5rem,2.6vw,2.2rem); margin: 0 0 22px; }
+.campus-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.campus-shortcuts > a {
+  display: flex; gap: 13px; align-items: center; min-width: 0; padding: 18px 20px;
+  border: 1px solid var(--line-2); border-radius: var(--radius-lg); background: var(--panel);
+  backdrop-filter: var(--glass); color: var(--brand-deep); transition: transform .2s, border-color .2s;
+}
+.campus-shortcuts strong { color: var(--ink-2); font-size: .96rem; font-weight: 500; }
+.campus-shortcuts > a > svg:last-child { margin-left: auto; color: var(--ink-3); }
+@media (max-width: 1024px) {
+  .campus-shell { --section-top: 80px; --nav-top: 8px; padding-top: 15px; }
+  .campus-shell .campus-global-nav { display: flex; justify-content: space-between; gap: 10px; padding: 6px 12px; }
+  .campus-menu-btn { display: inline-grid; place-items: center; width: 36px; min-height: 36px; padding: 0; border-radius: 50%; background: var(--panel); }
+  .campus-global-nav .campus-page-links {
+    display: none; position: absolute; top: calc(100% + 7px); right: 0; width: min(310px,100%);
+    padding: 10px; border: 1px solid var(--line-2); border-radius: 14px;
+    background: var(--panel-solid); box-shadow: var(--shadow);
+  }
+  .campus-global-nav .campus-page-links.is-open { display: grid; grid-template-columns: 1fr 1fr; }
+  .campus-global-nav .campus-page-links a { padding: 10px 14px; }
+}
+@media (max-width: 920px) {
+  .campus-home-hero { grid-template-columns: 1fr 1fr; min-height: auto; gap: 24px; padding: 56px 0; }
+  .campus-home-hero .hero-stats { grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .campus-home-hero .hero-stat { padding: 10px; }
+  .campus-shell .customer-page .workspace-side { grid-area: status; }
+}
+@media (max-width: 680px) {
+  .campus-shell { --section-top: 67px; padding: 9px 0 40px; }
+  .campus-shell .campus-global-nav, .campus-content { width: calc(100% - 28px); }
+  .campus-shell .campus-global-nav { min-height: 50px; padding: 4px 8px; }
+  .campus-global-nav .product-mark.brand-logo { padding: 3px; }
+  .campus-global-nav .brand-logo img { height: 29px; }
+  .campus-global-nav .nav-right { gap: 6px; }
+  .campus-shell .identity-switcher > button { padding: 5px 9px; }
+  .campus-shell .identity-panel { right: -82px; }
+  .campus-home-hero { grid-template-columns: 1fr; gap: 26px; padding: 36px 0; }
+  .campus-home-hero .hero-copy { gap: 15px; }
+  .campus-shell .bg-formulas { opacity: .35; }
+  .campus-shell .bg-geometry { opacity: .3; }
+  .campus-home-hero .hero-stats { max-width: 410px; }
+  .campus-roles { margin: 0; max-width: none; }
+  .campus-role-grid { gap: 8px; }
+  .campus-shortcuts { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .campus-shortcuts > a { padding: 12px; gap: 8px; }
+  .campus-shortcuts strong { font-size: .85rem; }
+  .campus-content .workspace-heading h1 { font-size: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-shell *, .campus-shell *::before, .campus-shell *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+.practice-diagrams { display: flex; flex-wrap: wrap; gap: 12px; }
+.practice-diagrams figure { margin: 0 0 12px; max-width: 100%; }
+.practice-diagrams img { display: block; max-width: 100%; max-height: 300px; object-fit: contain; background: white; border-radius: 6px; }
+.practice-diagrams figcaption { color: var(--ink-3); font-size: 12px; margin-top: 4px; }

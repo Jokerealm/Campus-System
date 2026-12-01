@@ -55,6 +55,12 @@ def get_owned_wrong_question(*, wrong_question_id, tenant_id, student_id):
         raise NotFound("wrong question not found") from exc
 
 
+def notebook_topic(wrong_question):
+    if "topic" in wrong_question.question:
+        return wrong_question.question["topic"]
+    return "、".join(point.name for point in wrong_question.confirmed_knowledge_points.all())
+
+
 def serialize_wrong_question(wrong_question):
     return {
         "wrong_question_id": wrong_question.wrong_question_id,
@@ -65,6 +71,7 @@ def serialize_wrong_question(wrong_question):
         "recognition_error": wrong_question.recognition_error,
         "status": wrong_question.status,
         "question": wrong_question.question,
+        "topic": notebook_topic(wrong_question),
         "knowledge_candidates": wrong_question.knowledge_candidates,
         "knowledge_point_version": wrong_question.knowledge_point_version,
         "confirmed_knowledge_point_ids": [
@@ -76,7 +83,7 @@ def serialize_wrong_question(wrong_question):
     }
 
 
-def recommend_questions(*, tenant_id, student_id, limit):
+def recommend_questions(*, tenant_id, student_id, limit, knowledge_point_id=""):
     wrong_questions = list(
         WrongQuestion.objects.filter(
             tenant_id=tenant_id,
@@ -119,13 +126,13 @@ def recommend_questions(*, tenant_id, student_id, limit):
         if mastery.knowledge_point_version == version and public_id not in preferred_ids:
             preferred_ids.append(public_id)
 
-    approved_queryset = QuestionBankItem.objects.filter(
-        audit_status=QuestionBankItem.AuditStatus.APPROVED,
-        knowledge_point_version=version,
-    ).prefetch_related("knowledge_points")
-    queryset = approved_queryset
-    if preferred_ids:
-        preferred_queryset = approved_queryset.filter(
+    approved = QuestionBankItem.objects.filter(audit_status=QuestionBankItem.AuditStatus.APPROVED).prefetch_related("knowledge_points")
+    queryset = approved.filter(knowledge_point_version=version)
+    if knowledge_point_id:
+        queryset = approved.filter(knowledge_points__knowledge_point_id=knowledge_point_id).distinct()
+        preferred_ids = [knowledge_point_id]
+    elif preferred_ids:
+        preferred_queryset = queryset.filter(
             knowledge_points__knowledge_point_id__in=preferred_ids,
             knowledge_points__version=version,
         ).distinct()
@@ -178,7 +185,9 @@ def recommend_questions(*, tenant_id, student_id, limit):
             for knowledge_point in question.knowledge_points.all()
         ]
         matched_recent = any(item in preferred_ids for item in knowledge_point_ids)
-        if matched_recent:
+        if knowledge_point_id:
+            recommend_reason = "匹配所选知识点，优先推荐尚未作答的题目。"
+        elif matched_recent:
             recommend_reason = (
                 "与最近错题或薄弱知识点相同，"
                 "并优先选择中等或略低难度。"
@@ -229,7 +238,7 @@ def build_personal_report(*, tenant_id, student_id, recent_limit):
         if mastery_rows
         else 0.0
     )
-    weak_rows = mastery_rows[:5]
+    weak_rows = [row for row in mastery_rows if row.mastery_rate < MASTERY_THRESHOLD][:5]
     strong_rows = sorted(mastery_rows, key=lambda row: row.mastery_rate, reverse=True)[:3]
 
     wrong_queryset = WrongQuestion.objects.filter(
@@ -270,6 +279,7 @@ def build_personal_report(*, tenant_id, student_id, recent_limit):
         "generated_at": timezone.now(),
         "summary": {
             "answer_count": answer_count,
+            "completed_question_count": answers.order_by().values("question_id").distinct().count(),
             "correct_count": correct_count,
             "accuracy_rate": accuracy_rate,
             "wrong_question_count": wrong_queryset.count(),

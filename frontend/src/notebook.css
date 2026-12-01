@@ -1,0 +1,99 @@
+.notebook {
+  margin: 0 0 24px;
+  scroll-margin-top: 80px;
+}
+.notebook-heading, .notebook-detail header, .notebook-list nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.notebook h2, .notebook h3, .notebook p { margin: 0; }
+.notebook h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 600; letter-spacing: -.02em; }
+.notebook h3 { font-size: 1.15rem; font-weight: 550; }
+.notebook small, .notebook-heading span, .notebook-list nav span { color: var(--ink-3); font-size: .82rem; }
+.notebook-layout, .notebook-review {
+  display: grid;
+  grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 18px;
+  margin-top: 18px;
+}
+.notebook-upload, .notebook-list, .notebook-detail {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 12px);
+  padding: clamp(18px, 2vw, 26px);
+  backdrop-filter: var(--glass, blur(18px) saturate(135%));
+  box-shadow: 0 6px 24px rgba(15,23,42,.04);
+}
+[data-theme="dark"] .notebook-upload, [data-theme="dark"] .notebook-list, [data-theme="dark"] .notebook-detail {
+  box-shadow: 0 14px 40px rgba(0,0,0,.3), 0 0 0 1px rgba(99,177,255,.04);
+}
+.notebook-upload, .notebook-list, .notebook-editor {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.notebook-picker {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  min-height: 150px;
+  text-align: center;
+  padding: 20px 12px;
+  background: var(--soft);
+  border: 1px dashed var(--line-3);
+  border-radius: var(--radius-lg, 12px);
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.notebook-picker svg { color: var(--brand); margin-bottom: 4px; }
+.notebook-picker strong { font-size: .95rem; font-weight: 550; max-width: 100%; overflow-wrap: anywhere; color: var(--ink); }
+.notebook-picker:hover { background: var(--brand-soft); border-color: var(--brand); }
+.notebook-picker:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.notebook-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.notebook-fields, .notebook-filters { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.notebook-filters { grid-template-columns: minmax(0,1fr) auto; }
+.notebook-fields label, .notebook-editor > label { display: grid; gap: 6px; font-size: .85rem; min-width: 0; }
+.notebook select, .notebook textarea, .notebook input:not([type=file]) {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--panel-solid);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm, 8px);
+  padding: 9px 12px;
+  font-size: .94rem;
+}
+.notebook textarea { resize: vertical; }
+.notebook-list > button {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 4px 12px;
+  text-align: left;
+  align-items: center;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 10px);
+  background: var(--soft);
+}
+.notebook-list > button:hover, .notebook-list > button.selected { background: var(--brand-soft); border-color: var(--brand); transform: none; }
+.notebook-list strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notebook-list em { grid-column: 2; grid-row: 1 / 3; padding: 2px 8px; border-radius: 999px; font-weight: 500; font-size: .75rem; line-height: 1.7; font-style: normal; }
+.notebook-list .filed { color: var(--green); background: var(--green-soft); }
+.notebook-list .pending { color: var(--amber); background: var(--amber-soft); }
+.notebook-detail { margin-top: 20px; }
+.notebook-review > a { display: block; }
+.notebook-detail img { display: block; width: 100%; max-height: 360px; object-fit: contain; background: var(--soft); border: 1px solid var(--line-2); border-radius: var(--radius, 10px); }
+.notebook-stem { white-space: pre-wrap; overflow-wrap: anywhere; }
+.notebook > p[role=status] { margin-top: 14px; }
+@media (max-width: 700px) {
+  .notebook-layout, .notebook-review { grid-template-columns: minmax(0,1fr); }
+}

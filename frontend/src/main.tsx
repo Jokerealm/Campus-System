@@ -1,25 +1,29 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { WrongNotebook } from "./WrongNotebook";
 import "./styles.css";
 import { readStoredTheme, useCampusTheme } from "./theme";
 
-function resolveApiBase() {
-  const fromQuery = new URLSearchParams(window.location.search).get("apiBase");
-  return fromQuery || import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
-}
+import { API_BASE, CampusHome, CampusShell, scienceUrl, type WorkspaceMode } from "./CampusWorkspace";
+import { RoleDashboard } from "./RoleDashboards";
+import TeacherTools from "./TeacherTools";
+import TeacherHero from "./TeacherHero";
+import StudentAnswer from "./StudentAnswer";
+import { UserRound } from "lucide-react";
 
-const API_BASE = resolveApiBase();
 const CLIENT_CONTEXT = {
-  tenantId: import.meta.env.VITE_CAMPUS_TENANT_ID || safeLocalStorage("campus_tenant_id") || "campus_school",
-  teacherId: import.meta.env.VITE_CAMPUS_TEACHER_ID || safeLocalStorage("campus_teacher_id") || "teacher",
-  studentId: import.meta.env.VITE_CAMPUS_STUDENT_ID || safeLocalStorage("campus_student_id") || "student",
-  authToken: import.meta.env.VITE_CAMPUS_DEMO_AUTH_TOKEN || safeLocalStorage("campus_demo_auth_token") || "",
+  tenantId: safeLocalStorage("campus_tenant_id") || import.meta.env.VITE_CAMPUS_TENANT_ID || "campus_school",
+  teacherId: safeLocalStorage("campus_teacher_id") || import.meta.env.VITE_CAMPUS_TEACHER_ID || "teacher",
+  studentId: safeLocalStorage("campus_student_id") || import.meta.env.VITE_CAMPUS_STUDENT_ID || "student",
+  schoolId: safeLocalStorage("campus_school_id") || import.meta.env.VITE_CAMPUS_SCHOOL_ID || "school_demo",
+  parentId: safeLocalStorage("campus_parent_id") || import.meta.env.VITE_CAMPUS_PARENT_ID || "parent_demo",
+  authToken: safeLocalStorage("campus_demo_auth_token") || import.meta.env.VITE_CAMPUS_DEMO_AUTH_TOKEN || "",
 };
 
 type Severity = "critical" | "weak" | "watch" | "stable";
 type QuestionFilter = Severity | "priority" | "all";
 type Stage = "senior_high" | "junior_high";
-type TeacherNavSection = "workspace" | "review" | "questions" | "knowledge" | "practice" | "report";
+type TeacherNavSection = "teacher-tools" | "workspace" | "review" | "questions" | "knowledge" | "practice" | "report";
 
 type CalibrationNavState = {
   status: "idle" | "running" | "succeeded" | "failed";
@@ -373,34 +377,6 @@ type DemoReadiness = {
   };
 };
 
-type AuthSession = {
-  actor: {
-    actor_id: string;
-    actor_role: "teacher" | "student" | "service" | string;
-    role_label: string;
-    tenant_id: string;
-    display_name?: string;
-    identity_source?: string;
-  };
-  auth: {
-    auth_required: boolean;
-    token_configured: boolean;
-    mode: "demo_open" | "identity_headers" | "bearer_token" | string;
-    secret_visible: boolean;
-    identity_directory_required?: boolean;
-  };
-  identity_directory?: {
-    configured: boolean;
-    source: string;
-    required: boolean;
-    tenant_count: number;
-    user_count: number;
-    roles: string[];
-  };
-  permissions: { key: string; label: string }[];
-  request_headers: Record<string, string>;
-};
-
 type StudentPracticeItem = {
   bank_question_id: string;
   content_html: string;
@@ -410,7 +386,7 @@ type StudentPracticeItem = {
   knowledge_point_version: string;
   question_type: string;
   difficulty: number;
-  images: unknown[];
+  images: { image_id?: string; role?: string; asset_url?: string }[];
   recommend_reason: string;
 };
 
@@ -428,13 +404,6 @@ type StudentMasteryUpdate = {
   mastery_rate: number;
 };
 
-type StudentPracticeAnswerResult = {
-  student_id: string;
-  source: string;
-  answer_record_id: string;
-  updated_mastery: StudentMasteryUpdate[];
-  detail?: string;
-};
 
 type StudentRecentAnswer = {
   answer_record_id: string;
@@ -459,18 +428,6 @@ type StudentPracticeHistory = {
   limit: number;
   offset: number;
   items: StudentPracticeHistoryItem[];
-  detail?: string;
-};
-
-type StudentPracticeProgress = {
-  student_id: string;
-  source: string;
-  answer_count: number;
-  correct_count: number;
-  accuracy_rate: number;
-  mastery_count: number;
-  mastery: StudentMasteryUpdate[];
-  recent_answers: StudentRecentAnswer[];
   detail?: string;
 };
 
@@ -513,49 +470,6 @@ type StudentPersonalReport = {
   recent_answers: StudentRecentAnswer[];
   recommended_question_ids: string[];
   next_actions: StudentPersonalReportAction[];
-};
-
-type StudentWrongQuestionCandidate = {
-  knowledge_point_id: string;
-  knowledge_point_name?: string;
-  confidence?: number;
-  reason?: string;
-};
-
-type StudentWrongQuestionDetail = {
-  student_id: string;
-  source?: string;
-  wrong_question_id: string;
-  recognition_job_id?: string;
-  recognition_error?: string;
-  status: string;
-  question: {
-    stem_html?: string;
-    stem_text?: string;
-    question_type?: string;
-    parse_confidence?: number;
-    needs_review?: boolean;
-    images?: unknown[];
-  };
-  knowledge_candidates: StudentWrongQuestionCandidate[];
-  confirmed_knowledge_point_ids: string[];
-};
-
-type StudentWrongQuestionUploadResult = {
-  student_id: string;
-  source: string;
-  wrong_question_id: string;
-  recognition_job_id?: string;
-  status: string;
-};
-
-type StudentGuidedExplanation = {
-  student_id: string;
-  source: string;
-  step_index: number;
-  content: string;
-  next_action: string;
-  can_show_full_answer: boolean;
 };
 
 const severityText: Record<Severity, string> = {
@@ -943,19 +857,6 @@ function studentActionText(actionType: string) {
   return text[actionType] || actionType;
 }
 
-function wrongStatusText(status: string) {
-  const text: Record<string, string> = {
-    uploaded: "已上传",
-    recognizing: "识别中",
-    recognition_failed: "识别失败",
-    recognized: "待核对",
-    confirmed: "已确认",
-    learning: "学习中",
-    mastered: "已掌握",
-  };
-  return text[status] || status;
-}
-
 function formatScore(value: number) {
   return Number.isInteger(value) ? `${value}` : value.toFixed(1);
 }
@@ -1058,250 +959,22 @@ function ReleaseStrip({ readiness }: { readiness: DemoReadiness | null }) {
   );
 }
 
-function appUrl(mode: "teacher" | "student" | "admin", hash = "") {
-  const params = new URLSearchParams(window.location.search);
-  params.set("apiBase", API_BASE);
-  params.delete("t");
-  if (mode === "student") params.set("view", "student");
-  else if (mode === "admin") params.set("view", "admin");
-  else params.delete("view");
-  const query = params.toString();
-  return `/?${query}${hash}`;
-}
-
-function ProductNav({
-  mode,
-  readiness,
-  studentId,
-  activeSection = "workspace",
-  calibration,
-}: {
-  mode: "teacher" | "student" | "admin";
-  readiness?: DemoReadiness | null;
-  studentId?: string;
-  activeSection?: TeacherNavSection;
-  calibration?: CalibrationNavState;
+function TeacherSectionNav({ active, analyzed, calibration }: {
+  active: TeacherNavSection; analyzed: boolean; calibration: CalibrationNavState;
 }) {
-  const [session, setSession] = React.useState<AuthSession | null>(null);
-  const [sessionError, setSessionError] = React.useState("");
-  const teacherMode = mode === "teacher";
-  const facts = readiness?.facts;
-  const catalogText =
-    teacherMode
-      ? "Word 试卷"
-      : facts?.question_count && facts?.knowledge_point_count
-        ? `${facts.question_count} 题 · ${facts.knowledge_point_count} 知识点`
-        : "服务检查中";
-  const authLabel = session?.auth.auth_required ? "已受保护" : teacherMode ? "教师端" : "本地模式";
-  const statusText = sessionError
-    ? "需检查"
-    : teacherMode
-      ? "准备就绪"
-      : readiness?.overall_status === "ready"
-        ? "服务正常"
-        : readiness
-          ? "部分能力可用"
-          : "连接中";
-  const sessionText = mode === "student" ? "学生练习" : mode === "admin" ? "管理后台" : "教师端";
-  const statusTitle = session
-    ? teacherMode
-      ? "上传 Word 试卷与成绩表，生成班级讲评材料"
-      : `${sessionText}；${authLabel}；账号源：${session.actor.identity_source || "headers"}；权限：${session.permissions.map((item) => item.label).join("、") || "待配置"}`
-    : sessionError || catalogText;
-
-  React.useEffect(() => {
-    let cancelled = false;
-    const headers = mode === "student" ? studentHeaders(studentId || CLIENT_CONTEXT.studentId) : campusHeaders();
-    fetch(`${API_BASE}/auth/session`, { headers })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(response.statusText || "session failed");
-        const payload = (await response.json()) as ApiEnvelope<AuthSession>;
-        if (!cancelled) {
-          setSession(payload.data);
-          setSessionError("");
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setSession(null);
-          setSessionError(err instanceof Error ? err.message : "会话不可用");
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, studentId]);
-
-  const teacherTabs: Array<{ key: TeacherNavSection; href: string; label: string }> = [
-    { key: "workspace", href: "#workspace", label: "导入" },
-    { key: "review", href: "#review", label: "核对" },
-    { key: "questions", href: "#questions", label: "诊断" },
-    { key: "knowledge", href: "#knowledge", label: "知识点" },
-    { key: "practice", href: "#practice", label: "推荐" },
-    { key: "report", href: "#report", label: "报告" },
+  const sections: [TeacherNavSection, string][] = [
+    ["teacher-tools", "AI 教学工具"], ["workspace", "考试导入"],
+    ["review", "题目核对"], ["questions", "班级诊断"], ["knowledge", "知识点"],
+    ["practice", "推荐练习"], ["report", "讲评报告"],
   ];
-  const calibrationLabel =
-    calibration?.status === "running"
-      ? `矫正中 ${formatDuration(calibration.elapsedSeconds)}`
-      : calibration?.status === "succeeded"
-        ? `已矫正 ${formatDuration(calibration.elapsedSeconds)}`
-        : calibration?.status === "failed"
-          ? "矫正异常"
-          : "可智能矫正";
-
-  return (
-    <div className={teacherMode ? "product-nav customer-nav" : "product-nav"} aria-label={teacherMode ? "教师端导航" : "系统导航"}>
-      {teacherMode ? (
-        <a className="product-mark brand-logo" href="#workspace" aria-label="回到首页">
-          <img src="/images/campus-brand-logo-clean.png" alt="Campus 智能讲评" />
-        </a>
-      ) : (
-        <a className="product-mark" href={appUrl("teacher")}>
-          <span className="product-mark-dot" aria-hidden="true" />
-          <span>
-            <strong>校园智能学情系统</strong>
-            <em>考试分析与精准练习</em>
-          </span>
-        </a>
-      )}
-      <nav className="product-tabs" aria-label={teacherMode ? "教师工作台" : "角色与工作区"}>
-        {teacherMode ? (
-          <>
-            {teacherTabs.map((item) => (
-              <a
-                key={item.key}
-                className={activeSection === item.key ? "active" : ""}
-                aria-current={activeSection === item.key ? "page" : undefined}
-                href={item.href}
-              >
-                <span className="nav-dot" aria-hidden="true" />
-                {item.label}
-              </a>
-            ))}
-          </>
-        ) : (
-          <a href={appUrl("teacher", "#workspace")}>
-            <span className="nav-dot" aria-hidden="true" />
-            教师分析
-          </a>
-        )}
-        {!teacherMode && (mode === "student" || mode === "admin") ? (
-          <a className={mode === "student" ? "active" : ""} aria-current={mode === "student" ? "page" : undefined} href={appUrl("student")}>
-            <span className="nav-dot" aria-hidden="true" />
-            学生练习
-          </a>
-        ) : null}
-        {mode === "admin" ? (
-          <a className="active" aria-current="page" href={appUrl("admin", "#audit")}>
-            <span className="nav-dot" aria-hidden="true" />
-            管理后台
-          </a>
-        ) : null}
-        <a href={`/science/${appUrl(mode).slice(1)}`} target="_blank" rel="noopener" title="在新标签页打开理科实验">
-          <span className="nav-dot" aria-hidden="true" />
-          理科实验
-        </a>
-      </nav>
-      {teacherMode ? (
-        <div className="nav-right">
-          <span
-            className={`calibration-chip ${calibration?.status || "idle"}`}
-            title={calibration?.message || "可对知识点进行智能矫正"}
-          >
-            {calibrationLabel}
-          </span>
-          <a className="nav-cta" href="#workspace">
-            <span className="nav-cta-dot" aria-hidden="true" />
-            开始分析
-          </a>
-          <ThemeToggle />
-        </div>
-      ) : (
-        <div className={sessionError ? "product-status error" : "product-status"} title={statusTitle}>
-          <span className="status-dot" aria-hidden="true" />
-          <span>{statusText}</span>
-          <strong>{sessionText}</strong>
-          <em>{catalogText}</em>
-          <ThemeToggle />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function FluidCursor() {
-  const auraRef = React.useRef<HTMLDivElement | null>(null);
-
-  React.useEffect(() => {
-    const aura = auraRef.current;
-    if (!aura) return;
-    const auraElement = aura;
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const coarsePointer = window.matchMedia("(pointer: coarse)");
-    if (reduceMotion.matches || coarsePointer.matches) return;
-
-    const pointer = {
-      x: window.innerWidth * 0.58,
-      y: window.innerHeight * 0.28,
-      tx: window.innerWidth * 0.58,
-      ty: window.innerHeight * 0.28,
-      active: false,
-    };
-    let visible = false;
-    let animationId = 0;
-
-    function onPointerMove(event: PointerEvent) {
-      pointer.tx = event.clientX;
-      pointer.ty = event.clientY;
-      pointer.active = true;
-      visible = true;
-      auraElement.style.opacity = "1";
-    }
-
-    function onPointerLeave() {
-      visible = false;
-      auraElement.style.opacity = "0";
-    }
-
-    function onPointerDown() {
-      auraElement.classList.add("is-pressed");
-    }
-
-    function onPointerUp() {
-      auraElement.classList.remove("is-pressed");
-      auraElement.classList.add("is-clicked");
-      window.setTimeout(() => auraElement.classList.remove("is-clicked"), 360);
-    }
-
-    function animate() {
-      pointer.x += (pointer.tx - pointer.x) * 0.18;
-      pointer.y += (pointer.ty - pointer.y) * 0.18;
-      auraElement.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0) translate(-50%, -50%)`;
-      if (!visible && pointer.active) auraElement.style.opacity = "0";
-      animationId = window.requestAnimationFrame(animate);
-    }
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerdown", onPointerDown, { passive: true });
-    window.addEventListener("pointerup", onPointerUp, { passive: true });
-    document.addEventListener("pointerleave", onPointerLeave);
-    animationId = window.requestAnimationFrame(animate);
-
-    return () => {
-      window.cancelAnimationFrame(animationId);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointerup", onPointerUp);
-      document.removeEventListener("pointerleave", onPointerLeave);
-    };
-  }, []);
-
-  return (
-    <div className="cursor-aura" ref={auraRef} aria-hidden="true">
-      <span />
-    </div>
-  );
+  return <nav className="campus-section-nav" aria-label="教师工作台">
+    {(analyzed ? sections : sections.slice(0, 2)).map(([key, label]) =>
+      <a key={key} href={`#${key}`} aria-current={active === key ? "location" : undefined}>{label}</a>
+    )}
+    {calibration.status !== "idle" && <span className={`calibration-chip ${calibration.status}`} title={calibration.message}>
+      {calibration.status === "running" ? `矫正中 ${formatDuration(calibration.elapsedSeconds)}` : calibration.status === "succeeded" ? "矫正完成" : "矫正异常"}
+    </span>}
+  </nav>;
 }
 
 function auditEventText(event: string) {
@@ -1344,15 +1017,6 @@ function formatAuditTime(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleString();
-}
-
-function makeExamId() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = `${now.getMonth() + 1}`.padStart(2, "0");
-  const date = `${now.getDate()}`.padStart(2, "0");
-  const day = `${year}${month}${date}`;
-  return `exam_${day}`;
 }
 
 function overallRate(analysis: P2ExamAnalysis | null) {
@@ -1800,77 +1464,41 @@ function ThemeToggle() {
   );
 }
 
-function IdentitySwitcher({ mode, displayStudentId }: { mode: "teacher" | "student" | "admin"; displayStudentId?: string }) {
+function IdentitySwitcher({ mode }: { mode: Exclude<WorkspaceMode, "home"> }) {
+  const role = mode === "admin" ? "teacher" : mode;
+  const label = { teacher: "教师", school: "学校", student: "学生", parent: "家长" }[role];
   const [open, setOpen] = React.useState(false);
   const [tenantId, setTenantId] = React.useState(CLIENT_CONTEXT.tenantId);
-  const [teacherId, setTeacherId] = React.useState(CLIENT_CONTEXT.teacherId);
-  const [studentId, setStudentId] = React.useState(displayStudentId || CLIENT_CONTEXT.studentId);
-  const [authToken, setAuthToken] = React.useState(CLIENT_CONTEXT.authToken);
-
-  function saveIdentity() {
-    setSafeLocalStorage("campus_tenant_id", tenantId.trim() || "campus_school");
-    setSafeLocalStorage("campus_teacher_id", teacherId.trim() || "teacher");
-    setSafeLocalStorage("campus_student_id", studentId.trim() || "student");
-    setSafeLocalStorage("campus_demo_auth_token", authToken.trim());
-    window.location.reload();
-  }
-
-  function resetIdentity() {
-    setSafeLocalStorage("campus_tenant_id", "");
-    setSafeLocalStorage("campus_teacher_id", "");
-    setSafeLocalStorage("campus_student_id", "");
-    setSafeLocalStorage("campus_demo_auth_token", "");
-    window.location.reload();
-  }
-
-  const primaryLabel = mode === "student" ? "学生账号" : mode === "admin" ? "管理账号" : "教师账号";
-
-  return (
-    <div className="identity-switcher">
-      <button type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
-        <span>账号</span>
-        <strong>{primaryLabel}</strong>
-      </button>
-      {open ? (
-        <div className="identity-panel" role="dialog" aria-label="身份设置">
-          <label>
-            <span>学校 / 租户</span>
-            <input value={tenantId} onChange={(event) => setTenantId(event.target.value)} />
-          </label>
-          <label>
-            <span>教师 ID</span>
-            <input value={teacherId} onChange={(event) => setTeacherId(event.target.value)} />
-          </label>
-          <label>
-            <span>学生 ID</span>
-            <input value={studentId} onChange={(event) => setStudentId(event.target.value)} />
-          </label>
-          <label>
-            <span>访问令牌</span>
-            <input
-              type="password"
-              placeholder="未开启受控模式时可留空"
-              value={authToken}
-              onChange={(event) => setAuthToken(event.target.value)}
-            />
-          </label>
-          <div className="identity-actions">
-            <button className="primary" type="button" onClick={saveIdentity}>
-              保存身份
-            </button>
-            <button type="button" onClick={resetIdentity}>
-              恢复默认
-            </button>
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
+  const [actorId, setActorId] = React.useState(CLIENT_CONTEXT[`${role}Id`]);
+  const [token, setToken] = React.useState(CLIENT_CONTEXT.authToken);
+  const storageKey = `campus_${role}_id`;
+  return <div className="identity-switcher">
+    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><UserRound size={15} /><strong>{label}账号</strong></button>
+    {open && <form className="identity-panel" aria-label="身份设置" onSubmit={event => {
+      event.preventDefault();
+      setSafeLocalStorage("campus_tenant_id", tenantId.trim());
+      setSafeLocalStorage(storageKey, actorId.trim());
+      setSafeLocalStorage("campus_demo_auth_token", token.trim());
+      window.location.reload();
+    }}>
+      <label>学校 ID<input required value={tenantId} onChange={e => setTenantId(e.target.value)} /></label>
+      <label>{label}账号 ID<input required value={actorId} onChange={e => setActorId(e.target.value)} /></label>
+      <label>访问令牌<input type="password" autoComplete="off" value={token} onChange={e => setToken(e.target.value)} /></label>
+      <div className="identity-actions">
+        <button type="button" onClick={() => {
+          for (const key of [storageKey, "campus_tenant_id", "campus_demo_auth_token"]) setSafeLocalStorage(key, "");
+          window.location.reload();
+        }}>恢复默认</button>
+        <button className="primary" type="submit">保存</button>
+      </div>
+    </form>}
+  </div>;
 }
 
 function App({ adminMode = false }: { adminMode?: boolean }) {
   const [analysis, setAnalysis] = React.useState<P2ExamAnalysis | null>(null);
   const [examItems, setExamItems] = React.useState<ExamSummary[]>([]);
+  const [examListState, setExamListState] = React.useState<"loading" | "ready" | "unavailable">("loading");
   const [activeExamId, setActiveExamId] = React.useState("");
   const [activeDiagnosticId, setActiveDiagnosticId] = React.useState("");
   const [lessonDownloadUrl, setLessonDownloadUrl] = React.useState("");
@@ -1878,7 +1506,11 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
   const [workflowMessage, setWorkflowMessage] = React.useState("");
   const [paperFile, setPaperFile] = React.useState<File | null>(null);
   const [scoreFile, setScoreFile] = React.useState<File | null>(null);
-  const [examId, setExamId] = React.useState(makeExamId);
+  const [examTitle, setExamTitle] = React.useState("");
+  const [examDate, setExamDate] = React.useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  });
   const [className, setClassName] = React.useState("");
   const [stage, setStage] = React.useState<Stage>("senior_high");
   const [questionFilter, setQuestionFilter] = React.useState<QuestionFilter>("priority");
@@ -1886,7 +1518,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
   const [questionDraft, setQuestionDraft] = React.useState<QuestionDraft | null>(null);
   const [stemRawEditing, setStemRawEditing] = React.useState(false);
   const [optionRawEditing, setOptionRawEditing] = React.useState(false);
-  const [activeSection, setActiveSection] = React.useState<TeacherNavSection>("workspace");
+  const [activeSection, setActiveSection] = React.useState<TeacherNavSection>("teacher-tools");
   const [calibrationStartedAt, setCalibrationStartedAt] = React.useState<number | null>(null);
   const [calibrationEndedAt, setCalibrationEndedAt] = React.useState<number | null>(null);
   const [calibrationStatus, setCalibrationStatus] = React.useState<CalibrationNavState["status"]>("idle");
@@ -1933,10 +1565,10 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
 
   React.useEffect(() => {
     if (adminMode) return;
-    const sectionIds: TeacherNavSection[] = ["workspace", "review", "questions", "knowledge", "practice", "report"];
+    const sectionIds: TeacherNavSection[] = ["teacher-tools", "workspace", "review", "questions", "knowledge", "practice", "report"];
     function updateActiveSection() {
       const viewportAnchor = 140;
-      let current: TeacherNavSection = "workspace";
+      let current: TeacherNavSection = "teacher-tools";
       for (const sectionId of sectionIds) {
         const element = document.getElementById(sectionId);
         if (!element) continue;
@@ -2002,8 +1634,10 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
     try {
       const data = await apiEnvelopeRequest<{ items: ExamSummary[] }>("/exams?limit=8");
       setExamItems(data.items);
+      setExamListState("ready");
     } catch {
       setExamItems([]);
+      setExamListState("unavailable");
     }
   }
 
@@ -2042,7 +1676,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
 
   async function loadReadiness() {
     try {
-      const data = await apiEnvelopeRequest<DemoReadiness>("/api/demo/readiness");
+      const data = await loadCampusReadiness();
       setReadiness(data);
     } catch {
       setReadiness(null);
@@ -2086,8 +1720,6 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
       setActiveDiagnosticId(item.latest_lesson_plan?.diagnostic_id || item.diagnostic_ids[0] || "");
       setLessonDownloadUrl(item.latest_lesson_plan?.download_url || "");
       await loadPracticePacks(item.exam_id);
-      setExamId(item.exam_id);
-      setClassName("");
       setQuestionFilter("priority");
       setWorkflowMessage(`已打开 ${item.name || item.exam_id}。`);
     } catch (err) {
@@ -2477,11 +2109,15 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
       return;
     }
 
+    if (!examDate) {
+      setError("请选择考试日期，以便按学期汇总。");
+      return;
+    }
     setBusy(true);
     setError("");
     setLessonDownloadUrl("");
-    const examName = examId.trim() || makeExamId();
-    const classLabel = className.trim() || "未命名班级";
+    const examName = examTitle.trim() || paperFile.name.replace(/\.docx$/i, "") || examDate;
+    const classLabel = className.trim();
 
     try {
       setWorkflowMessage("正在创建考试");
@@ -2492,14 +2128,13 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
           name: examName,
           subject: "math",
           grade: stage === "junior_high" ? "junior_high" : "senior_high",
-          class_ids: [classLabel],
-          exam_date: new Date().toISOString().slice(0, 10),
+          class_ids: classLabel ? [classLabel] : [],
+          exam_date: examDate,
           teacher_id: CLIENT_CONTEXT.teacherId,
         }),
       });
 
       setActiveExamId(created.exam_id);
-      setExamId(created.exam_id);
 
       setWorkflowMessage("正在上传试卷和成绩");
       const [paperUpload, scoreUpload] = await Promise.all([
@@ -2918,58 +2553,10 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
 
   return (
     <main id="main-body" className={adminMode ? "admin-page" : "customer-page"}>
-      {!adminMode ? <BackgroundCanvas /> : null}
-      <ProductNav
-        mode={adminMode ? "admin" : "teacher"}
-        readiness={readiness}
-        activeSection={activeSection}
-        calibration={calibrationNavState}
-      />
-      <header className={adminMode ? "site-header admin-header" : "teacher-hero"}>
-        <div className="hero-copy">
-          <p className="eyebrow">{adminMode ? "运营与维护" : "Campus智能讲评"}</p>
-          <h1>{adminMode ? "管理后台" : <>从试卷到讲评，<br />一次完成</>}</h1>
-          {!adminMode ? (
-            <React.Fragment>
-              <p className="hero-subtitle">
-                导入 Word 试卷与成绩表，系统自动整理题目、分析失分，并生成可编辑的课堂讲评报告。
-              </p>
-              <div className="hero-stats" aria-label="系统概览">
-                <div className="hero-stat">
-                  <strong>{readinessFacts?.paper_count ?? "--"}</strong>
-                  <span>历史试卷</span>
-                </div>
-                <div className="hero-stat">
-                  <strong>{readinessFacts?.question_count ?? "--"}</strong>
-                  <span>题库资源</span>
-                </div>
-                <div className="hero-stat">
-                  <strong>{readinessFacts?.knowledge_point_count ?? "--"}</strong>
-                  <span>知识点库</span>
-                </div>
-              </div>
-              <div className="hero-tags" aria-label="核心流程">
-                <span>导入材料</span>
-                <span>核对题目</span>
-                <span>诊断学情</span>
-                <span>生成报告</span>
-              </div>
-              <div className="hero-actions">
-                <a className="button-link primary" href="#workspace">
-                  开始使用
-                </a>
-              </div>
-            </React.Fragment>
-          ) : null}
-        </div>
-        {!adminMode ? (
-          <HeroVisual
-            examItems={examItems}
-            facts={readinessFacts ?? null}
-          />
-        ) : (
-          <>
-            <nav aria-label="页面导航">
+      {adminMode ? <header className="workspace-heading"><h1>管理后台</h1></header> :
+        <TeacherHero facts={readinessFacts} exams={examItems} listState={examListState} statusText={examStatusText} />}
+      {adminMode ? (
+            <nav className="campus-section-nav" aria-label="页面导航">
               <a href="#workspace">开始</a>
               <a href="#overview">概况</a>
               <a href="#review">确认</a>
@@ -2981,10 +2568,10 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
               <a href="#logs">日志</a>
               <a href="#report">报告</a>
             </nav>
-            <IdentitySwitcher mode="admin" />
-          </>
-        )}
-      </header>
+      ) : <>
+        <TeacherSectionNav active={activeSection} analyzed={!!analysis} calibration={calibrationNavState} />
+        <TeacherTools key={activeExamId || analysis?.exam_id || "new"} analysis={analysis} request={apiEnvelopeRequest} />
+      </>}
 
       {error && <p className="notice danger">{error}</p>}
       {workflowMessage && !error && <p className="notice status">{workflowMessage}</p>}
@@ -3018,12 +2605,16 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
 
             <div className="compact-form">
               <label>
-                <span>考试编号</span>
-                <input value={examId} onChange={(event) => setExamId(event.target.value)} />
+                <span>考试名称</span>
+                <input placeholder={paperFile?.name.replace(/\.docx$/i, "") || "默认使用试卷文件名"} value={examTitle} onChange={event => setExamTitle(event.target.value)} />
               </label>
               <label>
                 <span>班级名称</span>
                 <input placeholder="可选" value={className} onChange={(event) => setClassName(event.target.value)} />
+              </label>
+              <label>
+                <span>考试日期</span>
+                <input type="date" required value={examDate} onChange={event => setExamDate(event.target.value)} />
               </label>
               <div className="stage-field">
                 <span>学段</span>
@@ -3146,7 +2737,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
           </aside>
 
           {examItems.length ? (
-            <div className="recent-exams workspace-recent">
+            <div id="teacher-recent" className="recent-exams workspace-recent">
               <div className="recent-exams-head">
                 <span>{adminMode ? "最近考试" : "继续最近分析"}</span>
                 <button className="text-button" onClick={() => void loadExamList()}>
@@ -4038,30 +3629,35 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
   );
 }
 
+const studentTabs = [
+  ["student-report", "学习诊断"], ["notebook", "错题本"], ["student-practice", "专项练习"], ["student-history", "作答记录"],
+] as const;
+
+function currentStudentTab() {
+  return studentTabs.find(([id]) => "#" + id === window.location.hash)?.[0] || "student-report";
+}
+
 function StudentPracticeApp() {
-  const [studentId, setStudentId] = React.useState(CLIENT_CONTEXT.studentId);
+  const [tab, setTab] = React.useState(currentStudentTab);
+  React.useEffect(() => {
+    const changeTab = () => setTab(currentStudentTab());
+    window.addEventListener("hashchange", changeTab);
+    return () => window.removeEventListener("hashchange", changeTab);
+  }, []);
+  const studentId = CLIENT_CONTEXT.studentId;
   const [items, setItems] = React.useState<StudentPracticeItem[]>([]);
+  const [practicePoint, setPracticePoint] = React.useState<StudentMasteryUpdate | null>(null);
   const [selectedId, setSelectedId] = React.useState("");
-  const [answerText, setAnswerText] = React.useState("A");
-  const [answerResult, setAnswerResult] = React.useState<StudentPracticeAnswerResult | null>(null);
-  const [progress, setProgress] = React.useState<StudentPracticeProgress | null>(null);
   const [report, setReport] = React.useState<StudentPersonalReport | null>(null);
   const [history, setHistory] = React.useState<StudentPracticeHistory | null>(null);
   const [historyFilter, setHistoryFilter] = React.useState<"all" | "correct" | "wrong">("all");
-  const [wrongFile, setWrongFile] = React.useState<File | null>(null);
-  const [wrongQuestion, setWrongQuestion] = React.useState<StudentWrongQuestionDetail | null>(null);
-  const [guidedExplanation, setGuidedExplanation] = React.useState<StudentGuidedExplanation | null>(null);
   const [source, setSource] = React.useState("");
   const [message, setMessage] = React.useState("");
   const [error, setError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
-  const [wrongBusy, setWrongBusy] = React.useState(false);
   const [historyBusy, setHistoryBusy] = React.useState(false);
 
   const selected = items.find((item) => item.bank_question_id === selectedId) || items[0] || null;
-  const weakMastery = [...(progress?.mastery ?? [])].sort((left, right) => left.mastery_rate - right.mastery_rate).slice(0, 4);
-  const recentAnswers = progress?.recent_answers ?? [];
-  const candidateIds = (wrongQuestion?.knowledge_candidates ?? []).map((item) => item.knowledge_point_id).filter(Boolean);
   const reportWeak = report?.mastery.weak ?? [];
   const reportActions = report?.next_actions ?? [];
   const historyItems = history?.items ?? [];
@@ -4076,44 +3672,42 @@ function StudentPracticeApp() {
     }
   }, [selected, selectedId]);
 
-  async function loadRecommendations() {
+  async function loadRecommendations(point = practicePoint, refreshRecords = true) {
     const resolvedStudentId = studentId.trim() || CLIENT_CONTEXT.studentId;
     setBusy(true);
     setError("");
     setMessage("");
+    const records = refreshRecords ? Promise.all([
+      loadReport(resolvedStudentId, true), loadHistory(resolvedStudentId, historyFilter, true),
+    ]) : null;
     try {
+      const query = new URLSearchParams({ student_id: resolvedStudentId, limit: "6" });
+      if (point) query.set("knowledge_point_id", point.knowledge_point_id);
       const data = await apiStudentEnvelopeRequest<StudentPracticeRecommendationList>(
-        `/student/practice/recommendations?student_id=${encodeURIComponent(resolvedStudentId)}&limit=6`,
+        `/student/practice/recommendations?${query}`,
         resolvedStudentId,
       );
       setItems(data.items);
       setSource(data.source);
       setSelectedId(data.items[0]?.bank_question_id || "");
-      setAnswerResult(null);
-      await loadProgress(resolvedStudentId, true);
-      await loadReport(resolvedStudentId, true);
-      await loadHistory(resolvedStudentId, historyFilter, true);
-      setMessage(data.detail || `已加载 ${data.items.length} 道练习题。`);
+      setMessage(data.source === "local-fallback" ? "题库服务暂时离线，恢复连接后可保存作答。" : "");
     } catch (err) {
       setItems([]);
       setSource("");
       setError(err instanceof Error ? err.message : "练习题加载失败");
     } finally {
+      await records;
       setBusy(false);
     }
   }
 
-  async function loadProgress(resolvedStudentId = studentId.trim() || CLIENT_CONTEXT.studentId, quiet = false) {
-    try {
-      const data = await apiStudentEnvelopeRequest<StudentPracticeProgress>(
-        `/student/practice/progress?student_id=${encodeURIComponent(resolvedStudentId)}&recent_limit=6`,
-        resolvedStudentId,
-      );
-      setProgress(data);
-      if (data.detail && !quiet) setMessage(data.detail);
-    } catch (err) {
-      setProgress(null);
-      if (!quiet) setError(err instanceof Error ? err.message : "学习进度加载失败");
+  function focusPractice(point: StudentMasteryUpdate | null) {
+    setPracticePoint(point);
+    if (window.location.hash !== "#student-practice") window.location.hash = "student-practice";
+    if (point?.knowledge_point_id !== practicePoint?.knowledge_point_id || !items.length) {
+      setItems([]);
+      setSource("");
+      void loadRecommendations(point, false);
     }
   }
 
@@ -4159,180 +3753,23 @@ function StudentPracticeApp() {
     }
   }
 
-  async function uploadWrongQuestion() {
-    if (!wrongFile) {
-      setError("请先选择一张错题图片。");
-      return;
-    }
-    const resolvedStudentId = studentId.trim() || CLIENT_CONTEXT.studentId;
-    const formData = new FormData();
-    formData.append("student_id", resolvedStudentId);
-    formData.append("subject", "math");
-    formData.append("grade", "8");
-    formData.append("image", wrongFile);
-    setWrongBusy(true);
-    setError("");
-    setGuidedExplanation(null);
-    try {
-      const result = await apiStudentEnvelopeRequest<StudentWrongQuestionUploadResult>(
-        "/student/wrong-questions",
-        resolvedStudentId,
-        {
-          method: "POST",
-          headers: { "Idempotency-Key": `student-wrong-${wrongFile.name}-${wrongFile.size}-${Date.now()}` },
-          body: formData,
-        },
-      );
-      await loadWrongQuestion(result.wrong_question_id, resolvedStudentId, true);
-      setMessage("错题已上传，识别结果已同步。");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "错题上传失败");
-    } finally {
-      setWrongBusy(false);
-    }
-  }
-
-  async function loadWrongQuestion(wrongQuestionId: string, resolvedStudentId = studentId.trim() || CLIENT_CONTEXT.studentId, quiet = false) {
-    try {
-      const detail = await apiStudentEnvelopeRequest<StudentWrongQuestionDetail>(
-        `/student/wrong-questions/${encodeURIComponent(wrongQuestionId)}?student_id=${encodeURIComponent(resolvedStudentId)}`,
-        resolvedStudentId,
-      );
-      setWrongQuestion(detail);
-      if (!quiet) setMessage(detail.status === "recognized" ? "识别完成，请确认知识点。" : `当前状态：${detail.status}`);
-    } catch (err) {
-      if (!quiet) setError(err instanceof Error ? err.message : "错题识别结果加载失败");
-    }
-  }
-
-  async function confirmWrongQuestion() {
-    if (!wrongQuestion) return;
-    if (!candidateIds.length) {
-      setError("暂无可确认的知识点候选。");
-      return;
-    }
-    const resolvedStudentId = studentId.trim() || CLIENT_CONTEXT.studentId;
-    setWrongBusy(true);
-    setError("");
-    try {
-      await apiStudentEnvelopeRequest<{ wrong_question_id: string; status: string }>(
-        `/student/wrong-questions/${encodeURIComponent(wrongQuestion.wrong_question_id)}/confirm?student_id=${encodeURIComponent(resolvedStudentId)}`,
-        resolvedStudentId,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            stem_html: wrongQuestion.question.stem_html || `<p>${wrongQuestion.question.stem_text || ""}</p>`,
-            question_type: wrongQuestion.question.question_type || "solution",
-            knowledge_point_ids: candidateIds,
-          }),
-        },
-      );
-      await loadWrongQuestion(wrongQuestion.wrong_question_id, resolvedStudentId, true);
-      setMessage("错题已确认，可以开始引导讲解。");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "错题确认失败");
-    } finally {
-      setWrongBusy(false);
-    }
-  }
-
-  async function requestGuidedExplanation(mode = "hint") {
-    if (!wrongQuestion) return;
-    const resolvedStudentId = studentId.trim() || CLIENT_CONTEXT.studentId;
-    setWrongBusy(true);
-    setError("");
-    try {
-      const result = await apiStudentEnvelopeRequest<StudentGuidedExplanation>(
-        `/student/wrong-questions/${encodeURIComponent(wrongQuestion.wrong_question_id)}/explanation/next?student_id=${encodeURIComponent(resolvedStudentId)}`,
-        resolvedStudentId,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            current_step_index: guidedExplanation?.step_index ?? 0,
-            student_input: "",
-            mode,
-          }),
-        },
-      );
-      setGuidedExplanation(result);
-      setMessage("已生成下一步讲解。");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "讲解生成失败");
-    } finally {
-      setWrongBusy(false);
-    }
-  }
-
-  async function submitAnswer(isCorrect: boolean) {
-    if (!selected) {
-      setError("当前没有可提交的题目。");
-      return;
-    }
-    const resolvedStudentId = studentId.trim() || CLIENT_CONTEXT.studentId;
-    setBusy(true);
-    setError("");
-    try {
-      const result = await apiStudentEnvelopeRequest<StudentPracticeAnswerResult>(
-        "/student/practice/answers",
-        resolvedStudentId,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Idempotency-Key": `student-ui-${selected.bank_question_id}-${Date.now()}`,
-          },
-          body: JSON.stringify({
-            student_id: resolvedStudentId,
-            bank_question_id: selected.bank_question_id,
-            answer_text: answerText,
-            is_correct: isCorrect,
-            used_seconds: 42,
-          }),
-        },
-      );
-      setAnswerResult(result);
-      await loadProgress(resolvedStudentId, true);
-      await loadReport(resolvedStudentId, true);
-      await loadHistory(resolvedStudentId, historyFilter, true);
-      setMessage(result.detail || "作答已保存。");
-    } catch (err) {
-      setAnswerResult(null);
-      setError(err instanceof Error ? err.message : "作答提交失败");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <main className="student-page">
-      <ProductNav mode="student" studentId={studentId} />
-      <header className="student-hero">
-        <div>
-          <p className="eyebrow">学生练习</p>
-          <h1>学生练习</h1>
-        </div>
-        <div className="student-identity">
-          <label>
-            <span>学生</span>
-            <input value={studentId} onChange={(event) => setStudentId(event.target.value)} />
-          </label>
-          <button className="primary" onClick={() => void loadRecommendations()} disabled={busy}>
-            {busy ? "加载中" : "刷新"}
-          </button>
-          <a className="button-link" href={`/?apiBase=${encodeURIComponent(API_BASE)}`}>
-            教师端
-          </a>
-          <IdentitySwitcher mode="student" displayStudentId={studentId} />
-        </div>
+      <header className="workspace-heading">
+        <h1>我的学习空间</h1>
+        <button onClick={() => void loadRecommendations()} disabled={busy}>{busy ? "加载中" : "刷新学习记录"}</button>
       </header>
+      <nav className="campus-section-nav" aria-label="学生学习">
+        {studentTabs.map(([id, title]) => <a key={id} href={`#${id}`} aria-current={tab === id ? "page" : undefined}>{title}</a>)}
+        <a href={scienceUrl("student", "#tutor")}>AI 答疑 ↗</a>
+      </nav>
 
       {(message || error) && (
         <div className={error ? "alert error" : "alert"}>{error || message}</div>
       )}
 
-      <section className="student-report-shell" aria-label="个人学习报告">
+      <section hidden={tab !== "student-report"} id="student-report" className="student-report-shell" aria-label="个人学习报告">
         <article className="student-report-card primary-report">
           <div className="student-card-head">
             <span>个人学习报告</span>
@@ -4342,7 +3779,7 @@ function StudentPracticeApp() {
             <strong>{report ? studentReportLevelText(report.summary.report_level) : "等待数据"}</strong>
             <span>
               {report
-                ? `正确率 ${pct(report.summary.accuracy_rate)} · 平均掌握度 ${pct(report.summary.average_mastery_rate)}`
+                ? (report.summary.answer_count ? `正确率 ${pct(report.summary.accuracy_rate)} · 平均掌握度 ${pct(report.summary.average_mastery_rate)}` : "完成练习后查看正确率与掌握度")
                 : "刷新后生成学生学习画像"}
             </span>
           </div>
@@ -4360,7 +3797,7 @@ function StudentPracticeApp() {
               <strong>{reportWeak.length}</strong>
             </div>
           </div>
-          <button onClick={() => void loadReport()} disabled={busy || wrongBusy}>
+          <button onClick={() => void loadReport()} disabled={busy}>
             刷新报告
           </button>
         </article>
@@ -4372,11 +3809,12 @@ function StudentPracticeApp() {
           </div>
           {reportWeak.length ? (
             <div className="student-report-list">
-              {reportWeak.slice(0, 4).map((item) => (
-                <div key={item.knowledge_point_id} className="student-report-row">
+              {reportWeak.map((item) => (
+                <button key={item.knowledge_point_id} type="button" className="student-report-row student-point-link"
+                  disabled={busy} onClick={() => focusPractice(item)} aria-label={`练习${item.knowledge_point_name || item.knowledge_point_id}`}>
                   <span>{item.knowledge_point_name || item.knowledge_point_id}</span>
-                  <strong>{pct(item.mastery_rate)}</strong>
-                </div>
+                  <strong>{pct(item.mastery_rate)} · 练习 →</strong>
+                </button>
               ))}
             </div>
           ) : (
@@ -4394,7 +3832,6 @@ function StudentPracticeApp() {
               {reportActions.map((action) => (
                 <div key={`${action.action_type}-${action.priority}`} className={`student-action ${action.priority}`}>
                   <strong>{studentActionText(action.action_type)}</strong>
-                  <span>{action.knowledge_point_ids.slice(0, 2).join(" · ") || action.priority}</span>
                 </div>
               ))}
             </div>
@@ -4404,148 +3841,11 @@ function StudentPracticeApp() {
         </article>
       </section>
 
-      <section className="student-wrong-shell" aria-label="错题识别">
-        <article className="student-wrong-card">
-          <div className="student-card-head">
-            <span>错题识别</span>
-            <em>{wrongQuestion?.status || "未上传"}</em>
-          </div>
-          <FileInput
-            accept="image/png,image/jpeg,image/webp"
-            file={wrongFile}
-            label="上传错题图片"
-            note="支持 PNG / JPG / WebP，识别后可确认知识点"
-            onChange={setWrongFile}
-          />
-          <div className="student-submit-row">
-            <button onClick={() => void uploadWrongQuestion()} disabled={wrongBusy || !wrongFile}>
-              {wrongBusy ? "处理中" : "上传识别"}
-            </button>
-            <button
-              onClick={() => wrongQuestion && void loadWrongQuestion(wrongQuestion.wrong_question_id)}
-              disabled={wrongBusy || !wrongQuestion}
-            >
-              刷新识别
-            </button>
-          </div>
-        </article>
+      <div hidden={tab !== "notebook"}><WrongNotebook key={studentId} studentId={studentId.trim() || CLIENT_CONTEXT.studentId}
+        apiBase={API_BASE} headers={studentHeaders} request={apiStudentEnvelopeRequest}
+        onFiled={() => { void loadRecommendations(); }} /></div>
 
-        {wrongQuestion ? (
-          <article className="student-wrong-card">
-            <div className="student-card-head">
-              <span>{wrongQuestion.question.question_type || "识别题目"}</span>
-              <em>{wrongQuestion.wrong_question_id}</em>
-            </div>
-            <div
-              className="student-question-body"
-              dangerouslySetInnerHTML={{
-                __html: wrongQuestion.question.stem_html || `<p>${wrongQuestion.question.stem_text || "等待识别结果"}</p>`,
-              }}
-            />
-            <div className="student-candidate-list">
-              {wrongQuestion.knowledge_candidates.length ? (
-                wrongQuestion.knowledge_candidates.map((candidate) => (
-                  <div key={candidate.knowledge_point_id} className="student-candidate">
-                    <strong>{candidate.knowledge_point_name || candidate.knowledge_point_id}</strong>
-                    <span>{candidate.confidence ? pct(candidate.confidence) : "置信度未返回"}</span>
-                    {candidate.reason ? <em>{candidate.reason}</em> : null}
-                  </div>
-                ))
-              ) : (
-                <p className="student-muted">暂无知识点候选。</p>
-              )}
-            </div>
-            <div className="student-submit-row">
-              <button
-                className="primary"
-                onClick={() => void confirmWrongQuestion()}
-                disabled={wrongBusy || !candidateIds.length || !["recognized", "confirmed"].includes(wrongQuestion.status)}
-              >
-                确认知识点
-              </button>
-              <button
-                onClick={() => void requestGuidedExplanation("hint")}
-                disabled={wrongBusy || !["confirmed", "learning"].includes(wrongQuestion.status)}
-              >
-                下一步提示
-              </button>
-              <button
-                onClick={() => void requestGuidedExplanation("summary")}
-                disabled={wrongBusy || !["confirmed", "learning"].includes(wrongQuestion.status)}
-              >
-                总结思路
-              </button>
-            </div>
-            {guidedExplanation ? (
-              <div className="student-guidance">
-                <span>Step {guidedExplanation.step_index}</span>
-                <p>{guidedExplanation.content}</p>
-              </div>
-            ) : null}
-          </article>
-        ) : null}
-      </section>
-
-      <section className="student-progress-shell" aria-label="学习进度">
-        <div className="student-progress-cards">
-          <article>
-            <span>累计作答</span>
-            <strong>{progress?.answer_count ?? 0}</strong>
-            <em>{progress ? `${progress.correct_count} 题正确` : "等待同步"}</em>
-          </article>
-          <article>
-            <span>正确率</span>
-            <strong>{progress ? pct(progress.accuracy_rate) : "--"}</strong>
-            <em>{progress?.source === "p3-http" ? "实时同步" : "本地记录"}</em>
-          </article>
-          <article>
-            <span>知识点</span>
-            <strong>{progress?.mastery_count ?? 0}</strong>
-            <em>按掌握度排序</em>
-          </article>
-        </div>
-        <div className="student-progress-detail">
-          <article>
-            <div className="student-panel-head">
-              <span>薄弱知识点</span>
-              <strong>{weakMastery.length} 项</strong>
-            </div>
-            {weakMastery.length ? (
-              <div className="student-mastery-list">
-                {weakMastery.map((item) => (
-                  <div key={item.knowledge_point_id} className="student-mastery-row">
-                    <span>{item.knowledge_point_name || item.knowledge_point_id}</span>
-                    <strong>{pct(item.mastery_rate)}</strong>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="student-muted">完成一次练习后生成掌握度。</p>
-            )}
-          </article>
-          <article>
-            <div className="student-panel-head">
-              <span>最近作答</span>
-              <strong>{recentAnswers.length} 条</strong>
-            </div>
-            {recentAnswers.length ? (
-              <div className="student-recent-list">
-                {recentAnswers.map((item) => (
-                  <div key={item.answer_record_id} className={item.is_correct ? "student-recent-row correct" : "student-recent-row"}>
-                    <span>{item.bank_question_id}</span>
-                    <strong>{item.is_correct ? "正确" : "待巩固"}</strong>
-                    <em>{item.answer_text || "未填答案"} · {item.used_seconds}s</em>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="student-muted">暂无作答记录。</p>
-            )}
-          </article>
-        </div>
-      </section>
-
-      <section className="student-history-shell" aria-label="练习历史">
+      <section hidden={tab !== "student-history"} id="student-history" className="student-history-shell" aria-label="练习历史">
         <div className="student-history-head">
           <div>
             <span>练习历史</span>
@@ -4596,21 +3896,27 @@ function StudentPracticeApp() {
         )}
       </section>
 
-      <section className="student-practice-layout">
+      <section hidden={tab !== "student-practice"} id="student-practice" className="student-practice-layout">
         <aside className="student-practice-list">
           <div className="student-panel-head">
-            <span>{source === "p3-http" ? "题库推荐" : "本地推荐"}</span>
+            <label htmlFor="practice-focus">练习范围</label>
             <strong>{items.length} 题</strong>
           </div>
+          <select id="practice-focus" disabled={busy} value={practicePoint?.knowledge_point_id || ""}
+            onChange={event => focusPractice(reportWeak.find(item => item.knowledge_point_id === event.target.value) || null)}>
+            <option value="">全部推荐</option>
+            {practicePoint && !reportWeak.some(item => item.knowledge_point_id === practicePoint.knowledge_point_id) &&
+              <option value={practicePoint.knowledge_point_id}>{practicePoint.knowledge_point_name || practicePoint.knowledge_point_id}</option>}
+            {reportWeak.map(item =>
+              <option key={item.knowledge_point_id} value={item.knowledge_point_id}>{item.knowledge_point_name || item.knowledge_point_id}</option>)}
+          </select>
           {items.length ? (
             items.map((item, index) => (
               <button
                 key={item.bank_question_id}
                 className={`student-practice-item ${item.bank_question_id === selected?.bank_question_id ? "active" : ""}`}
-                onClick={() => {
-                  setSelectedId(item.bank_question_id);
-                  setAnswerResult(null);
-                }}
+                disabled={busy}
+                onClick={() => setSelectedId(item.bank_question_id)}
               >
                 <span>练习 {index + 1}</span>
                 <strong>{htmlPreview(item.content_html, 54) || item.bank_question_id}</strong>
@@ -4618,7 +3924,7 @@ function StudentPracticeApp() {
               </button>
             ))
           ) : (
-            <div className="student-list-empty">暂无推荐题</div>
+            <div className="student-list-empty">{busy ? "正在加载…" : error ? "题目未载入" : "暂无匹配题目"}</div>
           )}
         </aside>
 
@@ -4630,60 +3936,34 @@ function StudentPracticeApp() {
                 <em>{selected.bank_question_id}</em>
               </div>
               <div className="student-question-body" dangerouslySetInnerHTML={{ __html: selected.content_html }} />
+              <div className="practice-diagrams">
+                {selected.images?.filter(img => img?.asset_url?.startsWith("/api/assets/") && (!img.role || img.role === "stem" || isOptionImageRole(img.role))).map((img, index) => {
+                  const label = isOptionImageRole(img.role) ? `选项 ${img.role?.split("_").pop()}` : `题图 ${index + 1}`;
+                  return <figure key={img.image_id || img.asset_url}><img src={questionImageUrl(img.asset_url!)} alt={label} /><figcaption>{label}</figcaption></figure>;
+                })}
+              </div>
               <div className="student-reason">
                 <span>推荐依据</span>
                 <p>{selected.recommend_reason}</p>
               </div>
-              <div className="student-answer-row">
-                {["A", "B", "C", "D"].map((option) => (
-                  <button
-                    key={option}
-                    className={answerText === option ? "active" : ""}
-                    onClick={() => setAnswerText(option)}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-              <div className="student-submit-row">
-                <button onClick={() => void submitAnswer(false)} disabled={busy}>
-                  标记错题
-                </button>
-                <button className="primary" onClick={() => void submitAnswer(true)} disabled={busy}>
-                  提交正确
-                </button>
-              </div>
-              {answerResult && (
-                <div className="student-answer-result">
-                  <div>
-                    <span>记录</span>
-                    <strong>{answerResult.answer_record_id}</strong>
-                  </div>
-                  {answerResult.updated_mastery.length ? (
-                    <div className="mastery-grid">
-                      {answerResult.updated_mastery.map((item) => (
-                        <div key={item.knowledge_point_id} className="mastery-chip">
-                          <span>{item.knowledge_point_name || item.knowledge_point_id}</span>
-                          <strong>{pct(item.mastery_rate)}</strong>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p>{answerResult.source === "p3-http" ? "本次作答未产生掌握度变化。" : "题库服务暂不可用，本地仅返回作答回执。"}</p>
-                  )}
-                </div>
-              )}
+              {items.map(item => <StudentAnswer key={item.bank_question_id}
+                active={tab === "student-practice" && selected.bank_question_id === item.bank_question_id} online={source === "p3-http"}
+                studentId={studentId} questionId={item.bank_question_id} busy={busy} setBusy={setBusy}
+                request={apiStudentEnvelopeRequest} onSave={async () => {
+                  await Promise.all([loadReport(studentId, true), loadHistory(studentId, historyFilter, true)]);
+                  setMessage("作答已保存。");
+                }} />)}
             </>
           ) : (
             <div className="student-empty">
-              <strong>等待推荐题</strong>
-              <span>刷新后显示学生练习。</span>
+              <strong>{busy ? "正在读取练习" : error ? "练习暂不可用" : practicePoint ? "该知识点暂无已审核的练习题" : "暂无推荐练习"}</strong>
+              {practicePoint && !busy && <button type="button" onClick={() => focusPractice(null)}>查看全部推荐</button>}
             </div>
           )}
         </article>
       </section>
 
-      <footer>校园智能学情系统 · 学生端</footer>
+
     </main>
   );
 }
@@ -4720,509 +4000,28 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-/* Math/science decorative motifs: floating formulas, geometric shapes, symbols.
- * All positions are normalized to 0-100 of viewport and use vw/vh + absolute positioning.
- */
-const FORMULA_TOKENS = [
-  { text: "a² + b² = c²",        size: 22, x: 6,  y: 14, color: "var(--brand)",      drift: 26, delay: 0   },
-  { text: "e^(iπ) + 1 = 0",      size: 28, x: 78, y: 24, color: "var(--brand-bright)", drift: 32, delay: 4   },
-  { text: "∫ f(x) dx",           size: 32, x: 14, y: 62, color: "var(--brand)",      drift: 28, delay: 8   },
-  { text: "Σᵢ₌₁ⁿ xᵢ",            size: 26, x: 60, y: 78, color: "var(--brand-bright)", drift: 30, delay: 2   },
-  { text: "sin²θ + cos²θ = 1",   size: 18, x: 30, y: 38, color: "var(--ink-3)",      drift: 24, delay: 6   },
-  { text: "f(x) = ax + b",       size: 22, x: 86, y: 60, color: "var(--brand)",      drift: 34, delay: 12  },
-  { text: "∇ · E = ρ/ε₀",        size: 24, x: 22, y: 84, color: "var(--brand-bright)", drift: 28, delay: 10  },
-  { text: "lim n→∞",             size: 20, x: 50, y: 12, color: "var(--ink-3)",      drift: 22, delay: 14  },
-  { text: "π ≈ 3.14159",          size: 18, x: 70, y: 46, color: "var(--brand)",      drift: 26, delay: 16  },
-  { text: "dy/dx",               size: 26, x: 38, y: 70, color: "var(--brand-bright)", drift: 30, delay: 18  },
-  { text: "E = mc²",              size: 24, x: 4,  y: 50, color: "var(--brand)",      drift: 28, delay: 1   },
-  { text: "∞",                   size: 64, x: 92, y: 8,  color: "var(--brand-soft-2)", drift: 40, delay: 5   },
-  { text: "∀ x ∈ ℝ",              size: 20, x: 6,  y: 86, color: "var(--ink-3)",      drift: 24, delay: 7   },
-  { text: "P(A|B) = P(B|A)P(A) / P(B)", size: 14, x: 44, y: 90, color: "var(--ink-3)", drift: 20, delay: 9 },
-  { text: "Δx → 0",              size: 22, x: 84, y: 86, color: "var(--brand)",      drift: 26, delay: 11  },
-];
-
-const GEOMETRY_TOKENS = [
-  { shape: "hex",      x: 12, y: 18, size: 60, rotate: -6,  drift: 36, delay: 0 },
-  { shape: "circle",   x: 88, y: 28, size: 48, rotate: 0,   drift: 32, delay: 6 },
-  { shape: "pentagon", x: 8,  y: 78, size: 52, rotate: 0,   drift: 40, delay: 12 },
-  { shape: "diamond",  x: 90, y: 80, size: 40, rotate: 28,  drift: 30, delay: 4 },
-];
-
-const PARTICLE_FIELD = [
-  { x:  4,  y:  8,  r: 1.6, kind: "bright" },
-  { x:  9,  y: 32,  r: 1.2, kind: "dim" },
-  { x: 14,  y: 70,  r: 1.8, kind: "bright" },
-  { x: 22,  y: 18,  r: 1.0, kind: "dim" },
-  { x: 28,  y: 88,  r: 1.6, kind: "bright" },
-  { x: 33,  y: 44,  r: 1.4, kind: "dim" },
-  { x: 40,  y: 12,  r: 1.8, kind: "bright" },
-  { x: 46,  y: 76,  r: 1.2, kind: "dim" },
-  { x: 52,  y: 28,  r: 1.6, kind: "bright" },
-  { x: 58,  y: 60,  r: 1.0, kind: "dim" },
-  { x: 63,  y:  6,  r: 1.6, kind: "bright" },
-  { x: 68,  y: 92,  r: 1.4, kind: "dim" },
-  { x: 74,  y: 38,  r: 1.8, kind: "bright" },
-  { x: 81,  y: 14,  r: 1.2, kind: "dim" },
-  { x: 86,  y: 64,  r: 1.6, kind: "bright" },
-  { x: 92,  y: 30,  r: 1.4, kind: "dim" },
-  { x: 96,  y: 82,  r: 1.6, kind: "bright" },
-  { x: 18,  y: 54,  r: 1.0, kind: "dim" },
-  { x: 50,  y: 48,  r: 1.4, kind: "dim" },
-  { x: 78,  y: 50,  r: 1.2, kind: "dim" },
-];
-
-type ShapeKind = "triangle" | "hex" | "circle" | "square" | "diamond" | "pentagon";
-
-function shapePath(shape: ShapeKind, size: number): string {
-  const r = size / 2;
-  const cx = 0, cy = 0;
-  switch (shape) {
-    case "triangle":
-      return `M 0 ${-r} L ${r * 0.866} ${r * 0.5} L ${-r * 0.866} ${r * 0.5} Z`;
-    case "hex":
-      return [0, 60, 120, 180, 240, 300]
-        .map((deg) => {
-          const rad = (deg * Math.PI) / 180;
-          return `${cx + r * Math.cos(rad)} ${cy + r * Math.sin(rad)}`;
-        })
-        .map((p, i) => (i === 0 ? `M ${p}` : `L ${p}`))
-        .join(" ") + " Z";
-    case "circle":
-      return `M ${r} 0 A ${r} ${r} 0 1 1 ${-r} 0 A ${r} ${r} 0 1 1 ${r} 0 Z`;
-    case "square":
-      return `M ${-r} ${-r} L ${r} ${-r} L ${r} ${r} L ${-r} ${r} Z`;
-    case "diamond":
-      return `M 0 ${-r} L ${r} 0 L 0 ${r} L ${-r} 0 Z`;
-    case "pentagon":
-      return [0, 72, 144, 216, 288]
-        .map((deg) => {
-          const rad = ((deg - 90) * Math.PI) / 180;
-          return `${cx + r * Math.cos(rad)} ${cy + r * Math.sin(rad)}`;
-        })
-        .map((p, i) => (i === 0 ? `M ${p}` : `L ${p}`))
-        .join(" ") + " Z";
-  }
-}
-
-function BackgroundCanvas() {
-  const canvasRef = React.useRef<HTMLDivElement | null>(null);
-  const burstRefs = React.useRef<Array<SVGCircleElement | null>>([]);
-  const [scrollY, setScrollY] = React.useState(0);
-  const [docHeight, setDocHeight] = React.useState(1);
-  const [mouse, setMouse] = React.useState({ x: 0.5, y: 0.5 });
-
-  React.useEffect(() => {
-    const update = () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollY(window.scrollY);
-      setDocHeight(Math.max(1, h));
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  React.useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      setMouse({
-        x: e.clientX / window.innerWidth,
-        y: e.clientY / window.innerHeight,
-      });
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
-  }, []);
-
-  // Section enter/exit observer.
-  // Strategy:
-  //  • Each section plays its randomly-chosen entry animation EXACTLY ONCE
-  //    — the very first time it intersects the viewport. After that, the
-  //    section simply stays visible (.in-view stays on). Subsequent up/down
-  //    scrolls never replay the animation, so the page feels stable.
-  //  • The "already played" state is persisted in sessionStorage so HMR /
-  //    page reload during development doesn't replay on first scroll-in.
-  //  • The class is still added in a rAF so the add + reflow happen in one
-  //    paint tick (defends against the "stuck mid-frame" bug).
-  //  • Hero/header sections at the very top of the page are auto-marked
-  //    on mount so they don't animate on the initial page load.
-  React.useEffect(() => {
-    const sections = Array.from(document.querySelectorAll("section, .teacher-hero")) as HTMLElement[];
-    const ENTRY_FX = [
-      "fx-particles",
-      "fx-flip",
-      "fx-blur-rise",
-      "fx-slide-left",
-      "fx-slide-right",
-      "fx-zoom",
-      "fx-rotate-in",
-      "fx-stagger-grid",
-    ];
-    const chooseFx = () => ENTRY_FX[(Math.random() * ENTRY_FX.length) | 0];
-    const SEEN_KEY = "cd.replayedEntrySet.v1";
-
-    const loadSeen = (): Set<string> => {
-      try {
-        const raw = sessionStorage.getItem(SEEN_KEY);
-        return new Set(raw ? (JSON.parse(raw) as string[]) : []);
-      } catch {
-        return new Set();
-      }
-    };
-    const saveSeen = (set: Set<string>) => {
-      try {
-        sessionStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(set)));
-      } catch {
-        /* ignore quota errors */
-      }
-    };
-
-    const seen = loadSeen();
-    const identity = (el: HTMLElement) =>
-      el.getAttribute("data-section-idx") || el.id || el.className || "anon";
-
-    // Sections already visible on mount (e.g. the page hero) shouldn't animate
-    // either — mark them as already-seen immediately.
-    sections.forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      const inViewport = rect.top < window.innerHeight && rect.bottom > 0;
-      if (inViewport) seen.add(identity(el));
-    });
-    saveSeen(seen);
-
-    const playEntry = (el: HTMLElement) => {
-      const key = identity(el);
-      if (seen.has(key)) {
-        // Already played: just keep it visible, no animation.
-        requestAnimationFrame(() => {
-          el.classList.remove(...ENTRY_FX);
-          el.classList.add("in-view", "entry-played");
-        });
-        return;
-      }
-      seen.add(key);
-      saveSeen(seen);
-
-      requestAnimationFrame(() => {
-        el.classList.remove("in-view", "entry-played", ...ENTRY_FX);
-        void el.offsetWidth;
-        el.classList.add(chooseFx());
-        el.classList.add("in-view");
-      });
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const el = entry.target as HTMLElement;
-          if (entry.isIntersecting) {
-            playEntry(el);
-            const idxAttr = el.getAttribute("data-section-idx");
-            const idx = idxAttr ? Number(idxAttr) : 0;
-            const burst = burstRefs.current[idx];
-            if (burst) {
-              burst.classList.remove("bursting");
-              void burst.getBoundingClientRect();
-              burst.classList.add("bursting");
-            }
-          } else {
-            el.classList.remove("in-view");
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -10% 0px" },
-    );
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
-  }, []);
-
-  const progress = Math.min(1, scrollY / docHeight);
-  const translate = scrollY * 0.18;
-  const ringOffsetX = (mouse.x - 0.5) * 30;
-  const ringOffsetY = (mouse.y - 0.5) * 30;
-  const mouseOffsetX = (mouse.x - 0.5) * 20;
-  const mouseOffsetY = (mouse.y - 0.5) * 20;
-
-  const sectionCount = 9;
-  return (
-    <>
-      <div
-        ref={canvasRef}
-        className="bg-canvas"
-        aria-hidden="true"
-        style={
-          {
-            "--scroll-progress": progress.toFixed(4),
-            "--mouse-x": mouse.x.toFixed(3),
-            "--mouse-y": mouse.y.toFixed(3),
-            transform: `translate3d(0, ${translate * -0.04}px, 0)`,
-          } as React.CSSProperties
-        }
-      >
-        {/* Soft gradient bands */}
-        <div className="bg-band b1" />
-        <div className="bg-band b2" />
-        <div className="bg-band b3" />
-
-        {/* Parallaxed concentric circles */}
-        <div
-          className="bg-ring r1"
-          style={{ transform: `translate3d(${ringOffsetX}px, ${ringOffsetY}px, 0)` }}
-        />
-        <div
-          className="bg-ring r2"
-          style={{ transform: `translate3d(${-ringOffsetX * 0.7}px, ${ringOffsetY * 0.7}px, 0)` }}
-        />
-        <div
-          className="bg-ring r3"
-          style={{ transform: `translate3d(${ringOffsetX * 0.5}px, ${-ringOffsetY * 0.5}px, 0)` }}
-        />
-
-        {/* Tech blueprint grid */}
-        <div
-          className="bg-grid"
-          style={{ opacity: 0.1 + progress * 0.18 }}
-          aria-hidden="true"
-        />
-
-        {/* Floating math formulas */}
-        <div className="bg-formulas" aria-hidden="true">
-          {FORMULA_TOKENS.map((f, idx) => (
-            <span
-              key={`f-${idx}`}
-              className="bg-formula"
-              style={{
-                left: `${f.x}%`,
-                top: `${f.y}%`,
-                fontSize: `${f.size}px`,
-                color: f.color,
-                ["--drift" as string]: `${f.drift}s`,
-                ["--drift-delay" as string]: `${f.delay}s`,
-                transform: `translate3d(${mouseOffsetX * 0.4}px, ${mouseOffsetY * 0.4}px, 0)`,
-              } as React.CSSProperties}
-            >
-              {f.text}
-            </span>
-          ))}
-        </div>
-
-        {/* Geometric shapes */}
-        <svg className="bg-geometry" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {GEOMETRY_TOKENS.map((g, idx) => (
-            <g
-              key={`g-${idx}`}
-              className="bg-shape"
-              style={
-                {
-                  ["--drift" as string]: `${g.drift}s`,
-                  ["--drift-delay" as string]: `${g.delay}s`,
-                } as React.CSSProperties
-              }
-            >
-              <g
-                transform={`translate(${g.x} ${g.y}) rotate(${g.rotate})`}
-              >
-                <g className="bg-shape-rotor">
-                  <path
-                    d={shapePath(g.shape as ShapeKind, g.size)}
-                    fill="none"
-                    stroke="var(--brand)"
-                    strokeWidth="0.2"
-                    strokeOpacity="0.5"
-                  />
-                  {g.shape === "circle" && (
-                    <text
-                      x="0" y="0"
-                      textAnchor="middle" dominantBaseline="central"
-                      fontSize={g.size * 0.4} fill="var(--brand)" fillOpacity="0.4"
-                      fontFamily="ui-sans-serif"
-                    >
-                      π
-                    </text>
-                  )}
-                </g>
-              </g>
-            </g>
-          ))}
-        </svg>
-
-        {/* Particle dots */}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="bg-particle-svg">
-          {PARTICLE_FIELD.map((p, idx) => (
-            <circle
-              key={`p-${idx}`}
-              className={`bg-particle ${p.kind}`}
-              cx={p.x}
-              cy={p.y}
-              r={p.r / 6}
-              style={{ animationDelay: `${(idx % 6) * 0.7}s` }}
-            />
-          ))}
-        </svg>
-
-        {/* Section-triggered bursts */}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="bg-burst-svg">
-          {Array.from({ length: sectionCount }, (_, idx) => (
-            <g key={`b-${idx}`} className="bg-burst-group" data-section-idx={String(idx)}>
-              <circle
-                ref={(el) => {
-                  burstRefs.current[idx] = el;
-                }}
-                className="bg-burst"
-                cx={20 + (idx * 73) % 80}
-                cy={50}
-                r="0"
-              />
-            </g>
-          ))}
-        </svg>
-      </div>
-
-      <div className="scroll-progress" aria-hidden="true">
-        <span style={{ transform: `scaleX(${progress})` }} />
-      </div>
-    </>
-  );
-}
-
-function HeroVisual({ examItems, facts }: {
-  examItems: ExamSummary[];
-  facts: DemoReadiness["facts"] | null;
-}) {
-  const paper = facts?.paper_count ?? 0;
-  const questions = facts?.question_count ?? 0;
-  const knowledge = facts?.knowledge_point_count ?? 0;
-  const lessons = facts?.lesson_plan_count ?? 0;
-  const examCount = facts?.exam_count ?? examItems.length;
-  const practice = facts?.practice_pack_count ?? 0;
-
-  const [tick, setTick] = React.useState(0);
-  React.useEffect(() => {
-    const id = window.setInterval(() => setTick((n) => (n + 1) % 6), 2400);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const tickerMessages = [
-    `已识别 ${questions.toLocaleString()} 道题，覆盖 ${knowledge.toLocaleString()} 个知识点`,
-    `系统累计生成 ${lessons.toLocaleString()} 份讲评报告`,
-    `本周期新增 ${practice.toLocaleString()} 套分层练习`,
-    `本次共有 ${examCount.toLocaleString()} 场考试等待分析`,
-    `文档库中 ${paper.toLocaleString()} 份试卷正在等待教师调用`,
-    `智能矫正系统已就绪，可对每个薄弱点进行二次诊断`,
-  ];
-
-  const topExams = examItems.slice(0, 3);
-  const totalQuestions = examItems.reduce((sum, item) => sum + (item.question_count || 0), 0);
-  const confirmedShare = topExams.length
-    ? Math.round(
-        (topExams.filter((item) => item.status === "diagnosed" || item.status === "lesson_generated").length /
-          topExams.length) *
-          100,
-      )
-    : 0;
-
-  return (
-    <div className="hero-visual" aria-label="考试数据分析">
-      <div className="hv-scan" aria-hidden="true" />
-      <div className="hv-frame">
-        <div className="hv-chrome">
-          <div className="hv-dots">
-            <span /><span /><span />
-          </div>
-          <div className="hv-title">
-            <span className="hv-title-icon" aria-hidden="true" />
-            <strong>考试数据分析</strong>
-            <em>LIVE</em>
-          </div>
-          <div className="hv-meta">
-            <span>{new Date().toLocaleDateString("zh-CN")}</span>
-          </div>
-        </div>
-
-        <div className="hv-stats">
-          <div className="hv-stat primary">
-            <span className="hv-stat-label">累计考试</span>
-            <strong className="hv-stat-value">{examCount.toLocaleString()}</strong>
-            <span className="hv-stat-trend up">
-              <em aria-hidden="true">▲</em>
-              +{Math.max(1, Math.round(examCount * 0.06))}
-            </span>
-          </div>
-          <div className="hv-stat">
-            <span className="hv-stat-label">题库</span>
-            <strong className="hv-stat-value">{questions.toLocaleString()}</strong>
-            <span className="hv-stat-trend up">
-              <em aria-hidden="true">▲</em>
-              +{Math.max(8, Math.round(questions * 0.012))}
-            </span>
-          </div>
-          <div className="hv-stat">
-            <span className="hv-stat-label">知识点</span>
-            <strong className="hv-stat-value">{knowledge.toLocaleString()}</strong>
-            <span className="hv-stat-trend">
-              <em aria-hidden="true">●</em>
-              稳定
-            </span>
-          </div>
-          <div className="hv-stat">
-            <span className="hv-stat-label">已生成教案</span>
-            <strong className="hv-stat-value">{lessons.toLocaleString()}</strong>
-            <span className="hv-stat-trend up">
-              <em aria-hidden="true">▲</em>
-              +{Math.max(3, Math.round(lessons * 0.04))}
-            </span>
-          </div>
-        </div>
-
-        <div className="hv-exams">
-          <div className="hv-exams-head">
-            <strong>最近考试</strong>
-            <em>{topExams.length} / {examItems.length}</em>
-          </div>
-          {topExams.length ? (
-            <ul>
-              {topExams.map((item) => (
-                <li key={item.exam_id}>
-                  <span className={`hv-exam-dot hv-status-${item.status}`} aria-hidden="true" />
-                  <span className="hv-exam-name">
-                    {item.name || item.exam_id}
-                  </span>
-                  <span className="hv-exam-meta">{item.question_count} 题</span>
-                  <span className="hv-exam-status">{examStatusText(item.status)}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="hv-exams-empty">尚未导入任何考试</div>
-          )}
-        </div>
-
-        <div className="hv-ticker" aria-live="polite">
-          <span className="hv-ticker-dot" aria-hidden="true" />
-          <span className="hv-ticker-text" key={tick}>
-            {tickerMessages[tick]}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
+function loadCampusReadiness() {
+  return apiEnvelopeRequest<DemoReadiness>("/api/demo/readiness");
 }
 
 function Root() {
   const view = new URLSearchParams(window.location.search).get("view");
+  const legacyExamLink = /^#(teacher-tools|workspace|overview|review|questions|knowledge|practice|report)$/.test(window.location.hash);
+  const mode: WorkspaceMode = view === "school" || view === "teacher" || view === "parent" || view === "student" || view === "admin"
+    ? view : legacyExamLink ? "teacher" : "home";
   React.useEffect(() => {
-    document.title =
-      view === "student"
-        ? "校园智能学情系统 · 学生练习"
-        : view === "admin"
-          ? "校园智能学情系统 · 管理后台"
-          : "Campus 智能讲评 · 教师端";
-  }, [view]);
-  if (view === "student") return <StudentPracticeApp />;
-  return <App adminMode={view === "admin"} />;
+    const titles = {home: "智慧校园工作台", school: "学校空间", teacher: "教师工作台", parent: "家长空间", student: "学生空间", admin: "管理后台"};
+    document.title = `${titles[mode]} · Campus`;
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target && mode !== "student") target.scrollIntoView();
+  }, [mode]);
+  return <CampusShell mode={mode} appearance={<ThemeToggle />} identity={mode !== "home" && <IdentitySwitcher mode={mode} />}>
+    {mode === "home" ? <CampusHome loadReadiness={loadCampusReadiness} />
+      : mode === "student" ? <StudentPracticeApp />
+      : mode === "parent" || mode === "school" ? <RoleDashboard mode={mode} apiBase={API_BASE} tenantId={CLIENT_CONTEXT.tenantId}
+          authToken={CLIENT_CONTEXT.authToken} actorId={CLIENT_CONTEXT[`${mode}Id`]} />
+      : <App adminMode={mode === "admin"} />}
+  </CampusShell>;
 }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(<Root />);

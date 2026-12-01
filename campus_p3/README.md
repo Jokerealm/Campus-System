@@ -44,12 +44,14 @@ Mock 请求头可由客户端自行填写，不能用于生产鉴权。当前只
 
 ## P1 模式
 
-默认 `P1_CLIENT_MODE=mock`，无需运行 P1 即可完成错题识别和引导讲解流程。
+默认 `P1_CLIENT_MODE=http`，学生上传的原图通过签名链接交给识别服务。本地启动脚本自动连接 P2 中的 P1 接口。Windows 使用已安装的系统 OCR 语言，Linux 使用 Tesseract（中文需要 chi_sim）。没有识别结果时可对照原图补录。
+
+`P1_CLIENT_MODE=mock` 仅适用于使用固定试题的接口测试。
 Docker Compose 会读取 `.env` 中的 P1 配置。P1 运行在宿主机时可使用：
 
 ```dotenv
 P1_CLIENT_MODE=http
-P1_BASE_URL=http://host.docker.internal:8101/api/ai/v1
+P1_BASE_URL=http://host.docker.internal:8000/api/ai/v1
 P1_TIMEOUT_SECONDS=10
 P1_SERVICE_ID=p3-service
 P1_AUTH_TOKEN=

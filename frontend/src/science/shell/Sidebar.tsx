@@ -15,7 +15,7 @@ export function Sidebar({ subject, activeId, onSubject, onHome, onOpen }: Props)
   const groups = groupBySubject(subject);
 
   return (
-    <aside className="panel flex w-[258px] shrink-0 flex-col border-r">
+    <aside className="science-sidebar panel flex shrink-0 flex-col">
       <div className="flex gap-1.5 px-3 py-2.5">
         {(
           [

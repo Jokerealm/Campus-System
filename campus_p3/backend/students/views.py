@@ -1,4 +1,5 @@
 import hashlib
+from html import unescape
 import json
 import mimetypes
 from pathlib import Path
@@ -7,7 +8,7 @@ from urllib.parse import quote
 from django.conf import settings
 from django.core import signing
 from django.db import IntegrityError, transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.http import FileResponse, Http404
 from django.utils import timezone
 from drf_spectacular.utils import (
@@ -29,10 +30,11 @@ from core.exceptions import (
 )
 from core.permissions import IsStudent
 from core.responses import api_response
-from resources.models import QuestionBankItem
+from resources.models import KnowledgePoint, QuestionBankItem
 from resources.services import get_knowledge_points_by_public_ids
 
 from .models import ExplanationInteraction, PracticeAnswer, StudentMastery, WrongQuestion
+from .answer_review import compare_answer, reference_text
 from .p1_client import get_p1_client
 from .serializers import (
     ExplanationNextSerializer,
@@ -49,6 +51,7 @@ from .services import (
     generate_interaction_id,
     generate_wrong_question_id,
     get_owned_wrong_question,
+    notebook_topic,
     recommend_questions,
     record_practice_answer,
     serialize_wrong_question,
@@ -141,6 +144,35 @@ class WrongQuestionFileView(APIView):
 
 class WrongQuestionUploadView(StudentAPIView):
     parser_classes = [MultiPartParser, FormParser]
+
+    def get(self, request):
+        try:
+            offset = max(0, int(request.query_params.get("offset", 0)))
+            limit = min(50, max(1, int(request.query_params.get("limit", 12))))
+        except ValueError as exc:
+            raise ValidationError("Invalid notebook page") from exc
+        questions = WrongQuestion.objects.filter(
+            tenant_id=request.user.tenant_id, student_id=request.user.identifier,
+        ).prefetch_related("confirmed_knowledge_points")
+        subject = request.query_params.get("subject", "").strip()
+        term = request.query_params.get("q", "").strip()
+        if subject:
+            questions = questions.filter(subject=subject)
+        if term:
+            questions = questions.filter(
+                Q(question__stem_text__icontains=term) | Q(question__stem_html__icontains=term)
+                | Q(question__topic__icontains=term) | Q(confirmed_knowledge_points__name__icontains=term)
+            ).distinct()
+        items = []
+        for record in questions[offset:offset + limit]:
+            question = record.question
+            items.append({
+                "wrong_question_id": record.wrong_question_id, "status": record.status,
+                "stem": unescape(_html_preview(question.get("stem_html"))) or question.get("stem_text", "")[:120],
+                "topic": notebook_topic(record), "subject": record.subject,
+                "created_at": record.created_at,
+            })
+        return api_response(request, data={"items": items, "total": questions.count()})
 
     @extend_schema(
         parameters=[
@@ -406,7 +438,20 @@ class WrongQuestionDetailView(StudentAPIView):
                 tenant_id=request.user.tenant_id,
                 student_id=request.user.identifier,
             )
-        return api_response(request, data=serialize_wrong_question(wrong_question))
+        detail = serialize_wrong_question(wrong_question)
+        # Candidates must be confirmable for this grade and catalog version.
+        candidates = detail["knowledge_candidates"]
+        known, _ = get_knowledge_points_by_public_ids(
+            [item["knowledge_point_id"] for item in candidates if item.get("knowledge_point_id")],
+            wrong_question.knowledge_point_version,
+        )
+        detail["knowledge_candidates"] = [
+            item for item in candidates
+            if (point := known.get(item.get("knowledge_point_id"))) and point.enabled
+            and point.subject == wrong_question.subject
+            and (not point.grade_range or str(wrong_question.grade) in map(str, point.grade_range))
+        ]
+        return api_response(request, data=detail)
 
     @staticmethod
     def _refresh_recognition(request, wrong_question):
@@ -508,6 +553,20 @@ class WrongQuestionDetailView(StudentAPIView):
         )
 
 
+class WrongQuestionPhotoView(StudentAPIView):
+    def get(self, request, wrong_question_id):
+        record = get_owned_wrong_question(
+            wrong_question_id=wrong_question_id,
+            tenant_id=request.user.tenant_id,
+            student_id=request.user.identifier,
+        )
+        try:
+            image = record.file.open("rb")
+        except (FileNotFoundError, ValueError) as exc:
+            raise Http404("photo unavailable") from exc
+        return FileResponse(image, content_type=mimetypes.guess_type(record.file.name)[0] or "application/octet-stream")
+
+
 class WrongQuestionConfirmView(StudentAPIView):
     @extend_schema(
         request=WrongQuestionConfirmSerializer,
@@ -544,13 +603,29 @@ class WrongQuestionConfirmView(StudentAPIView):
             if wrong_question.status not in {
                 WrongQuestion.Status.RECOGNIZED,
                 WrongQuestion.Status.CONFIRMED,
+                WrongQuestion.Status.RECOGNITION_FAILED,
+                WrongQuestion.Status.LEARNING,
+                WrongQuestion.Status.MASTERED,
             }:
                 raise ConflictError(
                     f"wrong question cannot be confirmed from status {wrong_question.status}"
                 )
 
+            point_ids = payload["knowledge_point_ids"]
+            if "topic" in payload:
+                # A reviewed label replaces previous IDs, including when a student clears it.
+                point_ids = []
+            if payload.get("topic"):
+                points = KnowledgePoint.objects.filter(
+                    name=payload["topic"], subject=wrong_question.subject,
+                    version=wrong_question.knowledge_point_version, enabled=True,
+                )
+                matches = [point.knowledge_point_id for point in points if
+                           not point.grade_range or str(wrong_question.grade) in map(str, point.grade_range)]
+                if len(matches) == 1:
+                    point_ids = matches
             knowledge_point_map, missing_ids = get_knowledge_points_by_public_ids(
-                payload["knowledge_point_ids"],
+                point_ids,
                 wrong_question.knowledge_point_version,
             )
             disabled_ids = [
@@ -585,12 +660,16 @@ class WrongQuestionConfirmView(StudentAPIView):
 
             question = dict(wrong_question.question)
             question["stem_html"] = payload["stem_html"]
+            for key in ("stem_text", "topic", "error_type"):
+                if key in payload:
+                    question[key] = payload[key]
             if "question_type" in payload:
                 question["question_type"] = payload["question_type"]
             wrong_question.question = question
-            wrong_question.status = WrongQuestion.Status.CONFIRMED
+            if wrong_question.status not in {WrongQuestion.Status.LEARNING, WrongQuestion.Status.MASTERED}:
+                wrong_question.status = WrongQuestion.Status.CONFIRMED
             wrong_question.save(update_fields=["question", "status", "updated_at"])
-            unique_ids = list(dict.fromkeys(payload["knowledge_point_ids"]))
+            unique_ids = list(dict.fromkeys(point_ids))
             wrong_question.confirmed_knowledge_points.set(
                 [knowledge_point_map[item_id] for item_id in unique_ids]
             )
@@ -600,6 +679,7 @@ class WrongQuestionConfirmView(StudentAPIView):
             data={
                 "wrong_question_id": wrong_question.wrong_question_id,
                 "status": wrong_question.status,
+                "confirmed_knowledge_point_ids": unique_ids,
             },
         )
 
@@ -640,10 +720,6 @@ class ExplanationNextView(StudentAPIView):
             item.knowledge_point_id
             for item in wrong_question.confirmed_knowledge_points.all()
         ]
-        if not knowledge_point_ids:
-            raise AIResultNeedsReviewError(
-                "confirmed question has no confirmed knowledge points"
-            )
 
         response = get_p1_client().guided_next(
             student_id=wrong_question.student_id,
@@ -692,6 +768,7 @@ class PracticeRecommendationView(StudentAPIView):
         parameters=[
             OpenApiParameter("student_id", OpenApiTypes.STR, OpenApiParameter.QUERY),
             OpenApiParameter("limit", OpenApiTypes.INT, OpenApiParameter.QUERY),
+            OpenApiParameter("knowledge_point_id", OpenApiTypes.STR, OpenApiParameter.QUERY),
         ],
         responses=inline_serializer(
             name="PracticeRecommendationResponse",
@@ -717,6 +794,7 @@ class PracticeRecommendationView(StudentAPIView):
             tenant_id=request.user.tenant_id,
             student_id=request.user.identifier,
             limit=filters["limit"],
+            knowledge_point_id=filters.get("knowledge_point_id", ""),
         )
         return api_response(request, data={"items": items})
 
@@ -951,9 +1029,14 @@ class PracticeAnswerView(StudentAPIView):
                 "data": inline_serializer(
                     name="PracticeAnswerData",
                     fields={
-                        "answer_record_id": serializers.CharField(),
+                        "status": serializers.ChoiceField(choices=["saved", "needs_self_assessment"]),
+                        "reference_answer": serializers.CharField(allow_blank=True),
+                        "explanation": serializers.CharField(allow_blank=True),
+                        "grading_method": serializers.CharField(required=False),
+                        "is_correct": serializers.BooleanField(required=False),
+                        "answer_record_id": serializers.CharField(required=False),
                         "updated_mastery": serializers.ListField(
-                            child=serializers.DictField()
+                            child=serializers.DictField(), required=False
                         ),
                     },
                 ),
@@ -975,12 +1058,20 @@ class PracticeAnswerView(StudentAPIView):
         except QuestionBankItem.DoesNotExist as exc:
             raise NotFound("approved question not found") from exc
 
+        reference = reference_text(question.answer_html)
+        feedback = {"reference_answer": reference, "explanation": reference_text(question.analysis_html)}
+        correctness = payload.get("is_correct")
+        method = "self" if correctness is not None else "reference"
+        if correctness is None:
+            correctness = compare_answer(question.question_type, reference, payload["answer_text"])
+        if correctness is None:
+            return api_response(request, data={"status": "needs_self_assessment", **feedback})
         answer, updated_mastery, _ = record_practice_answer(
             tenant_id=request.user.tenant_id,
             student_id=request.user.identifier,
             question=question,
             answer_text=payload["answer_text"],
-            is_correct=payload["is_correct"],
+            is_correct=correctness,
             used_seconds=payload["used_seconds"],
             idempotency_key=self.get_idempotency_key(request),
         )
@@ -989,5 +1080,9 @@ class PracticeAnswerView(StudentAPIView):
             data={
                 "answer_record_id": answer.answer_record_id,
                 "updated_mastery": updated_mastery,
+                "status": "saved",
+                "is_correct": answer.is_correct,
+                "grading_method": method,
+                **feedback,
             },
         )

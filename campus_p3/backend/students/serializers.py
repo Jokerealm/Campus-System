@@ -24,7 +24,7 @@ IMAGE_EXTENSIONS = {
 
 class WrongQuestionUploadSerializer(serializers.Serializer):
     student_id = serializers.CharField(allow_blank=False, max_length=64)
-    subject = serializers.ChoiceField(choices=["math"])
+    subject = serializers.ChoiceField(choices=["math", "physics", "chemistry", "chinese", "english", "biology", "other"])
     grade = serializers.CharField(allow_blank=False, max_length=16)
     image = serializers.FileField(allow_empty_file=False)
 
@@ -69,6 +69,9 @@ class WrongQuestionUploadSerializer(serializers.Serializer):
 
 class WrongQuestionConfirmSerializer(serializers.Serializer):
     stem_html = serializers.CharField(allow_blank=False)
+    stem_text = serializers.CharField(required=False, allow_blank=False, max_length=30000)
+    topic = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    error_type = serializers.CharField(required=False, allow_blank=True, max_length=64)
     question_type = serializers.CharField(
         required=False,
         allow_blank=False,
@@ -76,7 +79,7 @@ class WrongQuestionConfirmSerializer(serializers.Serializer):
     )
     knowledge_point_ids = serializers.ListField(
         child=serializers.CharField(allow_blank=False, max_length=64),
-        allow_empty=False,
+        allow_empty=True,
     )
 
 
@@ -88,6 +91,7 @@ class ExplanationNextSerializer(serializers.Serializer):
 
 class PracticeRecommendationQuerySerializer(serializers.Serializer):
     student_id = serializers.CharField(allow_blank=False, max_length=64)
+    knowledge_point_id = serializers.CharField(required=False, allow_blank=True, max_length=64)
     limit = serializers.IntegerField(required=False, min_value=1, max_value=50, default=5)
 
 
@@ -112,6 +116,6 @@ class PersonalReportQuerySerializer(serializers.Serializer):
 class PracticeAnswerRequestSerializer(serializers.Serializer):
     student_id = serializers.CharField(allow_blank=False, max_length=64)
     bank_question_id = serializers.CharField(allow_blank=False, max_length=64)
-    answer_text = serializers.CharField(allow_blank=True)
-    is_correct = serializers.BooleanField()
+    answer_text = serializers.CharField(allow_blank=False, max_length=10000)
+    is_correct = serializers.BooleanField(required=False)
     used_seconds = serializers.IntegerField(min_value=0, max_value=86_400)

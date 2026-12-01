@@ -13,7 +13,6 @@ import {
   Sparkles,
   Square,
   Trash2,
-  Wand2,
 } from 'lucide-react';
 import type { SimDef } from '../lib/types';
 import { SIMS } from '../registry';
@@ -23,6 +22,7 @@ import type { DemoSpec } from '../demo/types';
 import { DemoStage } from './DemoStage';
 
 interface Props {
+  theme: 'light' | 'dark';
   onOpenSim: (sim: SimDef) => void;
   seedSim?: SimDef;
   seedText?: string;
@@ -55,7 +55,7 @@ const SAMPLES: { label: string; text: string }[] = [
   { label: '化学 · 溶液与滴定', text: '取 20.00 mL 未知浓度的盐酸，用 0.1000 mol/L NaOH 滴定，终点消耗 18.60 mL，求盐酸的物质的量浓度与 pH=7 时的溶液组成。' },
 ];
 
-export function TutorPage({ onOpenSim, seedSim, seedText }: Props) {
+export function TutorPage({ onOpenSim, seedSim, seedText, theme }: Props) {
   const [text, setText] = useState(seedText ?? (seedSim ? `${seedSim.title}：${seedSim.blurb}` : ''));
   const [images, setImages] = useState<AskImage[]>([]);
   const [model, setModel] = useState('deepseek-flash');
@@ -255,32 +255,17 @@ export function TutorPage({ onOpenSim, seedSim, seedText }: Props) {
   };
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto w-full max-w-[1180px] px-6 pb-16 pt-5">
+    <div className="science-tutor h-full overflow-y-auto">
+      <div className="science-page-body">
         {/* 头部 */}
-        <div className="glass relative overflow-hidden rounded-[20px] p-5">
-          <div
-            className="pointer-events-none absolute -right-16 -top-20 h-[240px] w-[240px] rounded-full opacity-60 blur-3xl"
-            style={{ background: 'radial-gradient(circle, rgba(124,58,237,.35), transparent 65%)' }}
-          />
-          <div className="relative flex flex-wrap items-start gap-4">
-            <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-gradient-to-br from-[#7c3aed] to-[#2563eb] text-white shadow-lg">
-              <Wand2 size={20} />
-            </span>
-            <div className="min-w-[260px] flex-1">
-              <h1 className="text-[20px] font-semibold">
-                题目帮帮我
-              </h1>
-              <p className="muted mt-1 max-w-[640px] text-[12.5px] leading-relaxed">
-                输入题目，或粘贴题目截图。
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
+        <div className="catalog-heading tutor-heading">
+            <h1>AI 答疑</h1>
+            <div className="tutor-options flex flex-wrap items-center gap-2">
               <span className={`chip !cursor-default ${healthInfo?.hasKey ? 'chip-on' : ''}`}>
                 <Sparkles size={11} />
                 {healthInfo ? (healthInfo.hasKey ? '大模型通道就绪' : '未配 Key · 本地引擎') : '本地引擎'}
               </span>
-              <select className="field !h-8 !w-auto !py-0 text-[12px]" value={model} onChange={(e) => setModel(e.target.value)}>
+              <select className="field !h-8 !w-auto !py-0 text-[12px]" aria-label="答疑模型" value={model} onChange={(e) => setModel(e.target.value)}>
                 {(healthInfo?.models ?? ['deepseek-flash', 'deepseek-v4-pro']).map((m) => (
                   <option key={m} value={m}>
                     {m === 'deepseek-flash' ? 'DeepSeek-V4.1-Flash' : m}
@@ -300,7 +285,6 @@ export function TutorPage({ onOpenSim, seedSim, seedText }: Props) {
                 ))}
               </select>
             </div>
-          </div>
         </div>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
@@ -507,7 +491,7 @@ export function TutorPage({ onOpenSim, seedSim, seedText }: Props) {
         </div>
 
         {(demo || demoLoading) && (
-          <DemoStage spec={demo} loading={demoLoading} error={demoErr} theme={document.documentElement.classList.contains('light') ? 'light' : 'dark'} onRegenerate={() => void generateDemo(cleanAnswer)} />
+          <DemoStage spec={demo} loading={demoLoading} error={demoErr} theme={theme} onRegenerate={() => void generateDemo(cleanAnswer)} />
         )}
 
         <p className="muted mt-3 text-[10.5px] leading-relaxed">
