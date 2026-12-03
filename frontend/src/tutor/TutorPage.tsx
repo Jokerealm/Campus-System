@@ -1,6 +1,7 @@
 import { MathMarkdown } from "../MathMarkdown";
 import { subjectLabel, subjectsFor } from "../subjects";
 import { MathContent } from "../MathContent";
+import { CurriculumFigure, type Figure } from "../CurriculumFigure";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -44,7 +45,8 @@ interface HistoryItem {
   followUp?: string;
 }
 
-type CourseExample = { id: string; stage: string; subject: string; label: string; text: string; answer: string; analysis: string };
+type CourseExample = { id: string; stage: string; subject: string; label: string; text: string; answer: string; analysis: string; featured?: boolean; figure?: Figure };
+const PAGE_SIZE = 6;
 const SAMPLES: { label: string; text: string }[] = [
   ...LESSON_VIDEOS.map(lesson => ({ label: lesson.title, text: lesson.problem })),
   { label: '英语 · 现在完成时', text: '在 I have lived here since 2020. 中，为什么用现在完成时？怎样区分 since 和 for？' },
@@ -75,6 +77,8 @@ export function TutorPage(props: Props) {
 function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { historyKey: string | null }) {
   const [examples, setExamples] = useState<CourseExample[]>([]);
   const [sampleSubject, setSampleSubject] = useState("");
+  const [sampleStage, setSampleStage] = useState("");
+  const [samplePage, setSamplePage] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     fetch(API_BASE + '/curriculum/tutor-examples', {signal: controller.signal})
@@ -85,9 +89,16 @@ function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { histor
   }, []);
   const exampleSubjects = new Set(examples.map(q => subjectLabel(q.subject)));
   const visibleSubjects = subjectsFor().filter(s => exampleSubjects.has(s.name));
-  const suggested = sampleSubject ? examples.filter(q => subjectLabel(q.subject) === sampleSubject).map(q => ({
-    label: q.stage + " · " + q.label, text: q.text,
-  })) : SAMPLES;
+  const selectedExamples = examples.filter(q => subjectLabel(q.subject) === sampleSubject && (!sampleStage || q.stage === sampleStage))
+    .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+  const demoPicks = ['物理', '数学'].flatMap(subject => ['初中', '高中'].flatMap(stage =>
+    examples.filter(q => q.subject === subject && q.stage === stage && q.featured).slice(0, 1)
+  ));
+  const suggested = sampleSubject ? selectedExamples.map(q => ({
+    label: sampleStage ? q.label : q.stage + " · " + q.label, text: q.text,
+  })) : [...demoPicks.map(q => ({label: q.stage + q.subject + " · " + q.label, text: q.text})), ...SAMPLES];
+  const pages = Math.max(1, Math.ceil(suggested.length / PAGE_SIZE));
+  const pageIndex = Math.min(samplePage, pages - 1);
   const [text, setText] = useState(seedText ?? (seedSim ? `${seedSim.title}：${seedSim.blurb}` : ''));
   const [images, setImages] = useState<AskImage[]>([]);
   const [model, setModel] = useState('deepseek-flash');
@@ -258,7 +269,7 @@ function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { histor
       const item: HistoryItem = {
         id: String(Date.now()),
         time: Date.now(),
-        text: question.slice(0, 400),
+        text: question.slice(0, 16000),
         images: attached.length,
         answer: content.slice(0, 20000),
         followUp,
@@ -459,10 +470,14 @@ function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { histor
             </div>
 
             <div className="mt-3 border-t pt-2 hairline">
-              <div className="tutor-suggestions-head"><span>猜你想问</span>{visibleSubjects.length > 0 && <select className="field" aria-label="答疑示例学科" value={sampleSubject} onChange={e => setSampleSubject(e.target.value)}>
-                <option value="">推荐示例</option>{visibleSubjects.map(s => <option key={s.code}>{s.name}</option>)}</select>}</div>
+              <div className="tutor-suggestions-head"><span>猜你想问</span><div className="tutor-example-filters">
+                {visibleSubjects.length > 0 && <select className="field" aria-label="答疑示例学科" value={sampleSubject} onChange={e => { setSampleSubject(e.target.value); setSampleStage(""); setSamplePage(0); }}>
+                  <option value="">推荐示例</option>{visibleSubjects.map(s => <option key={s.code}>{s.name}</option>)}</select>}
+                {sampleSubject && <select className="field" aria-label="答疑示例学段" value={sampleStage} onChange={e => { setSampleStage(e.target.value); setSamplePage(0); }}>
+                  <option value="">全部学段</option><option>初中</option><option>高中</option></select>}
+              </div></div>
               <div className="flex flex-wrap gap-1.5">
-                {suggested.map((s) => (
+                {suggested.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE).map((s) => (
                   <button
                     key={s.text}
                     className="chip"
@@ -473,6 +488,8 @@ function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { histor
                   </button>
                 ))}
               </div>
+              {pages > 1 && <div className="tutor-example-pages"><span aria-live="polite">{pageIndex + 1} / {pages}</span>
+                <button type="button" className="chip" onClick={() => setSamplePage((pageIndex + 1) % pages)}>换一组 <ChevronRight size={13}/></button></div>}
             </div>
 
             {history.length > 0 && (
@@ -541,6 +558,7 @@ function TutorSession({ seedSim, seedText, theme, historyKey }: Props & { histor
             )}
 
             <div ref={answerRef} className="min-h-0 flex-1 overflow-y-auto pr-1">
+              {(answer || busy) && !answerImageCount && <CurriculumFigure figure={examples.find(q => q.text === answeredQuestion)?.figure}/>}
               {busy && !cleanAnswer && (
                 <div className="flex items-center gap-2 px-2 py-6 text-[12px] muted">
                   <Loader2 size={14} className="animate-spin" /> 正在读题、建模、推导…

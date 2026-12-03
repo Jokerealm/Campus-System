@@ -18,6 +18,8 @@
 .coach-pickers { display: flex; gap: 12px; flex-wrap: wrap; }
 .coach-pickers label { display: grid; gap: 4px; min-width: 115px; font-size: .82rem; color: var(--ink-2); }
 .coach-pickers select, .coach-lesson-head select { width: auto; max-width: 100%; background: var(--panel-solid); color: var(--ink); }
+.coach-example-picker { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.coach-example-picker select { width: auto; max-width: 80%; }
 .coach-tools { display: grid; align-content: center; }
 .coach-tools a, .coach-tools button { display: grid; grid-template-columns: 22px 1fr 16px; gap: 14px; align-items: center; text-align: left; padding: 15px 4px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--ink); box-shadow: none; font-size: 1rem; }
 .coach-tools > :last-child { border-bottom: 0; }

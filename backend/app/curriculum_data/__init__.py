@@ -8,6 +8,7 @@ from pathlib import Path
 from campus_p3.backend.core.subjects import SUBJECT_NAMES, normalize_subject
 
 _DATA = Path(__file__).parent
+FIGURES = _DATA / "figures"
 
 
 @lru_cache(maxsize=2)
@@ -41,6 +42,11 @@ def load_catalog(*, include_archived: bool = False) -> dict:
                     raise ValueError(f"Duplicate question: {item['id']}")
                 seen.add(item["id"])
                 item.setdefault("options", [])
+                if figure := item.get("figure"):
+                    filename = figure["file"]
+                    if (Path(filename).name != filename or not filename.endswith(".png")
+                            or not (FIGURES / filename).is_file() or not figure["alt"].strip()):
+                        raise ValueError(f"Invalid figure: {item['id']}")
                 if not all(item[field].strip() for field in ("topic", "question_type", "stem", "answer", "analysis")) or item["points"] <= 0:
                     raise ValueError(f"Incomplete question: {item['id']}")
                 if item["options"]:

@@ -1,0 +1,696 @@
+[
+  {
+    "id": "junior-chinese-demo-01",
+    "course_id": "junior-chinese",
+    "example_title": "石阶上的两次停顿",
+    "topic": "文学阅读",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "校门口的石阶修平了。祖母照旧在第三步顿一顿，伸手摸墙。我正要提醒，她却笑道：“腿还记着那个豁口呢。”从前我总嫌她走得慢。这回，我也在第三步站了一会儿。\n结尾的“站了一会儿”与开头的“顿一顿”有何不同？",
+    "answer": "祖母的停顿是旧路留下的生活习惯，写出她曾经上下石阶的不便。“我”的停留是有意体会祖母的经历，表现出从嫌她慢到理解她的转变。",
+    "analysis": "先定位两个动作的主体，再从“照旧”“腿还记着”读出祖母的习惯，从“正要提醒”“这回”读出“我”的态度变化。写明两人的不同动因各得2分。"
+  },
+  {
+    "id": "junior-chinese-demo-02",
+    "course_id": "junior-chinese",
+    "example_title": "标本展牌的关联词",
+    "topic": "语言运用",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "为校园植物标本展选择一组关联词：“____一片叶子有轻微虫痕，____能保留叶脉和叶缘的特征，也可以成为观察材料。”",
+    "answer": "C",
+    "analysis": "先看句意：虫痕是让步条件；叶脉、叶缘仍可辨认是可以选用的充分条件。把“即使”和“只要”分别代入两个空，关系通顺。",
+    "options": [
+      "A. 既然；就",
+      "B. 因为；所以",
+      "C. 即使；只要",
+      "D. 无论；反而"
+    ]
+  },
+  {
+    "id": "junior-chinese-demo-03",
+    "course_id": "junior-chinese",
+    "example_title": "借书人的约定",
+    "topic": "古文阅读",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "阅读拟古短文：“里人借书于友，约旬日而还。及期，书未竟，乃归之。友曰：‘何不竟读？’答曰：‘书可复借，约不可失也。’”文中两处“竟”是什么意思？主人公为什么未读完就还书？",
+    "answer": "两处“竟”都指完成、终了，在这里指读完。主人公与朋友约好十天后还书，认为书可再借，承诺应按时兑现。",
+    "analysis": "“未竟”与“何不竟读”互相印证。先根据“及期”说明还书时间已到，再用末句说明人物的选择。字义2分，理由2分。"
+  },
+  {
+    "id": "junior-chinese-demo-04",
+    "course_id": "junior-chinese",
+    "example_title": "隔音窗展牌改词",
+    "topic": "说明性阅读",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "展牌这样介绍隔音窗：“两层玻璃中间留有空气层，可以减弱从室外传来的部分声音。”小林建议删掉“部分”，说这样更有说服力。结合原句说明能否删除，并指出展牌还介绍了哪项结构。",
+    "answer": "不能删。“部分”限定了减弱声音的范围，删除后容易让人误以为所有室外声音都会被同样减弱。展牌介绍了两层玻璃之间留有空气层的结构。",
+    "analysis": "先说明限定词限定的是哪一部分，再比较删词前后的表达范围。最后从句首提取看得见的结构，与隔音效果分开作答。"
+  },
+  {
+    "id": "senior-chinese-demo-01",
+    "course_id": "senior-chinese",
+    "example_title": "旧站房的铅笔线",
+    "topic": "现代文阅读",
+    "question_type": "阅读理解",
+    "points": 6,
+    "stem": "阅读片段：“老站房改成了阅览室，原来挂时刻表的位置装了一面白墙。我来补墙漆，搬开书架，看见一道矮矮的铅笔线，旁边写着‘阿春，七岁’。滚筒蘸足了漆，我却先搬来一张小凳，让孩子们站上去认那几个字。”滚筒与小凳这两件物品如何推动叙事并表现人物选择？",
+    "answer": "滚筒对应补墙的工作，预示铅笔线将被覆盖。小凳让孩子看清旧字，行动使故事从准备粉刷转向共同辨认。人物的迟疑与选择表现出对日常生活记忆的珍惜。",
+    "analysis": "按“物品用途—动作先后—价值选择”作答。指出滚筒造成的悬念、小凳带来的转折和人物意味，各2分；结尾并未交代墙的最终处理方式。"
+  },
+  {
+    "id": "senior-chinese-demo-02",
+    "course_id": "senior-chinese",
+    "example_title": "讲坛问卷的推理缺口",
+    "topic": "论述类阅读",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "阅读短评：“每次校园讲坛结束，愿意留下填表的同学多给出好评。因此，全校学生都希望下周继续讲坛，学校应立即增开两场。”指出从评价到结论的两处推理缺口，并各提出一种补充证据。",
+    "answer": "填表者可能偏向愿意留下的人，不能代表全校；可按年级抽样，纳入未参加者。对已办活动的好评也不能直接推出希望下周加场；可另行调查继续参加意向、可选场次或实际预约人数。",
+    "analysis": "先区分样本与目标人群，再区分“评价过去”与“预测需求”。每指出一处缺口得1分，给出针对性的证据各得2分。"
+  },
+  {
+    "id": "senior-chinese-demo-03",
+    "course_id": "senior-chinese",
+    "example_title": "雨水花池的校报稿",
+    "topic": "语言文字运用",
+    "question_type": "修改题",
+    "points": 4,
+    "stem": "校报写道：“通过把屋顶的排水管接进花池，使过去直接排走的雨水得到利用。这个做法大约节约了近两成的灌溉用水。”请修改两处语病，保持原意。",
+    "answer": "把屋顶的排水管接进花池，使过去直接排走的雨水得到利用。这个做法节约了近两成的灌溉用水。",
+    "analysis": "“通过……使……”在此遮蔽了主语，可删“通过”，也可重组句式；“大约”和“近”都表示约数，保留一个即可。每处2分。"
+  },
+  {
+    "id": "senior-chinese-demo-04",
+    "course_id": "senior-chinese",
+    "example_title": "春雨为何可喜",
+    "topic": "古诗鉴赏",
+    "question_type": "鉴赏题",
+    "points": 5,
+    "stem": "杜甫《春夜喜雨》写道：“随风潜入夜，润物细无声。”有人说“潜”字让雨像有意为之。结合“潜”和“细无声”，说明这两句写出了怎样的雨，又如何呼应题中的“喜”。",
+    "answer": "“潜”把雨写成趁夜悄然到来的有情之物。“细无声”写雨丝细密、落下几乎无声。这场雨默默滋养万物，诗人欣喜于春雨来得适时、润物有益。",
+    "analysis": "先说明用字如何作用于形象，再结合“润物”解释喜悦的原因。写出“潜”的拟人意味2分，雨的特点1分，联系润物与喜悦2分。"
+  },
+  {
+    "id": "junior-english-demo-01",
+    "course_id": "junior-english",
+    "example_title": "版画课的十分钟",
+    "topic": "阅读信息",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "Read the notice. “The art room opens at 3:30. The first print-making group starts at 3:45. Bring an old shirt. We provide paper and paint.” Max arrives at 3:35 with an old shirt. What can he do?",
+    "answer": "B",
+    "analysis": "3:35 is after the room opens and before the first group starts. Max already has the shirt, and the notice says paper and paint are provided.",
+    "options": [
+      "A. Join a group that started at 3:30.",
+      "B. Wait ten minutes and join the first group.",
+      "C. Go home for paint before joining.",
+      "D. Start the first group at 3:35."
+    ]
+  },
+  {
+    "id": "junior-english-demo-02",
+    "course_id": "junior-english",
+    "example_title": "舞台搬箱用哪个动词",
+    "topic": "语言运用",
+    "question_type": "填空题",
+    "points": 2,
+    "stem": "Complete the sentence with the correct form of “carry”: Before the show, the director made us ______ the empty boxes off the stage.",
+    "answer": "carry",
+    "analysis": "In the active pattern “make somebody do something”, the second verb is a bare infinitive. The past tense is already expressed by “made”; use “carry” after “us”."
+  },
+  {
+    "id": "junior-english-demo-03",
+    "course_id": "junior-english",
+    "example_title": "错过校车的会合地点",
+    "topic": "任务型阅读",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "Read Kim’s message: “Our bus leaves the east gate at eight. If you are late, please walk to the museum and meet us by its ticket desk at nine. Don't wait for us at the east gate.” Leo gets to the gate at 8:05 and finds the bus gone. Where and when should he meet the class? Answer in one English sentence.",
+    "answer": "He should meet the class by the museum ticket desk at nine.",
+    "analysis": "Use the instructions for a late arrival. The east gate and eight o’clock describe the bus departure; the museum ticket desk and nine o’clock describe the meeting. Award 2 points each for place and time."
+  },
+  {
+    "id": "junior-english-demo-04",
+    "course_id": "junior-english",
+    "example_title": "写一条浇花留言",
+    "topic": "书面表达",
+    "question_type": "写作题",
+    "points": 5,
+    "stem": "Your class needs a volunteer to water its two plants on Friday afternoon. You can help before 4 p.m. but do not know where the watering can is. Write a short English message offering help, giving your available time and asking for the can’s location.",
+    "answer": "I can water our two plants on Friday afternoon. I’m free before 4 p.m. Could you tell me where the watering can is?",
+    "analysis": "A complete message names the task, gives Friday afternoon and the time limit, and asks an understandable question. In the indirect question after “tell me”, use “where the watering can is”. Other natural phrasing earns credit."
+  },
+  {
+    "id": "senior-english-demo-01",
+    "course_id": "senior-english",
+    "example_title": "一条短路为何难走",
+    "topic": "阅读推断",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "Read the report: “Our map marked the quickest route through the park. During testing, wheelchairs could not pass the narrow gate on that route. In the next version we kept the distance figures and added gate widths.” What prompted the extra information?",
+    "answer": "D",
+    "analysis": "The distance figures were kept, so speed still mattered. The test showed that a route can be short yet physically unusable for some people; gate widths allow readers to judge accessibility.",
+    "options": [
+      "A. The park moved its gates.",
+      "B. The team no longer valued short routes.",
+      "C. Wheelchair users had asked for fewer distances.",
+      "D. Distance alone could not tell every user whether a route was usable."
+    ]
+  },
+  {
+    "id": "senior-english-demo-02",
+    "course_id": "senior-english",
+    "example_title": "开展前谁写好了标签",
+    "topic": "语法填空",
+    "question_type": "填空题",
+    "points": 2,
+    "stem": "Use the correct form of “complete”. By the time the exhibition doors opened last Saturday, the volunteers ______ all the labels.",
+    "answer": "had completed",
+    "analysis": "Both events happened in the past. The labels were finished before the doors opened, so mark the earlier action with the past perfect, “had” plus the past participle."
+  },
+  {
+    "id": "senior-english-demo-03",
+    "course_id": "senior-english",
+    "example_title": "为展览采访提建议",
+    "topic": "应用文写作",
+    "question_type": "写作题",
+    "points": 6,
+    "stem": "The English club plans to display interviews recorded in a noisy cafeteria. Write a message of 35–55 English words to the organiser. Suggest one way to make the interviews easier to follow and explain a benefit for visitors. Offer to help.",
+    "answer": "Could we put a short printed transcript beside each interview? The noise sometimes covers the speakers’ words, and a transcript would help visitors follow the main points at their own pace. I can check two transcripts after school on Thursday.",
+    "analysis": "Award 2 points for a practical suggestion, 2 for a specific benefit and 2 for a clear offer in a suitable tone. Captions or headphones are also acceptable if the benefit is explained."
+  },
+  {
+    "id": "senior-english-demo-04",
+    "course_id": "senior-english",
+    "example_title": "石墙观察如何变准确",
+    "topic": "语言运用",
+    "question_type": "完形填空",
+    "points": 3,
+    "stem": "Choose the best word. “For days Priya tried to sketch the stone wall from memory. Finally she returned to the site and noticed that each row leaned slightly inward. The visit turned a vague impression into a ______ observation.”",
+    "answer": "A",
+    "analysis": "“Each row leaned slightly inward” is a precise detail. The contrast with “a vague impression” therefore calls for “specific”; the passage gives no reason to call the observation accidental, doubtful or temporary.",
+    "options": [
+      "A. specific",
+      "B. temporary",
+      "C. doubtful",
+      "D. accidental"
+    ]
+  },
+  {
+    "id": "junior-history-demo-01",
+    "course_id": "junior-history",
+    "example_title": "展板上的丝路行旅",
+    "topic": "中国古代史",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "某展板把“西汉使者出使西域”“中原的丝织品向西流通”“西域的葡萄等传入中原”并列。最能涵盖这三条线索的展板标题是哪一个？",
+    "answer": "D",
+    "analysis": "先找共同对象：使者与物产都在中原和西域之间流动。再看方向：既有向西，也有向东。因此应概括为陆上丝绸之路促进交流。",
+    "options": [
+      "A. 江南地区的开发",
+      "B. 航海技术的进步",
+      "C. 科举制度的创立",
+      "D. 陆上丝绸之路与交流"
+    ]
+  },
+  {
+    "id": "junior-history-demo-02",
+    "course_id": "junior-history",
+    "example_title": "古桥究竟何时建",
+    "topic": "历史证据",
+    "question_type": "材料分析题",
+    "points": 4,
+    "stem": "一座古桥旁发现两条模拟资料。石碑落款为清代某年，正文记“重修桥面”；百年后的游记称“乡人相传此桥初建于明代”。若要证明古桥的始建年代，这两条资料分别能说明什么？",
+    "answer": "石碑可以证明落款时曾重修桥面，由此可推桥在重修前已存在，却未直接给出始建年代。游记证明成文时当地流传明代建桥的说法，其内容仍需更早的建桥记录或考古材料印证。",
+    "analysis": "分别辨认“重修”和“初建”、“作者见闻”和“记录传闻”。说明每条材料的证明范围各2分。"
+  },
+  {
+    "id": "junior-history-demo-03",
+    "course_id": "junior-history",
+    "example_title": "从家庭织布到工厂",
+    "topic": "世界近代史",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "教学情境：一名十八世纪后期英国纺织工人回忆，早年在家中自行安排织布，后来到工厂上工，要配合动力机器和统一作息。材料反映生产组织发生了怎样的变化？从劳动者角度指出一项具体影响。",
+    "answer": "生产由分散的家庭手工劳动转向集中在工厂中使用机器生产。工人需适应统一工时或与机器、其他工人配合，个人安排劳动节奏的空间减小。",
+    "analysis": "先从地点、工具和组织方式说明变化，再从回忆中提取“统一作息”或“配合机器”概括影响。变化和影响各2分。"
+  },
+  {
+    "id": "junior-history-demo-04",
+    "course_id": "junior-history",
+    "example_title": "近代企业主题卡",
+    "topic": "中国近代史",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "校史社把“轮船招商局”“江南制造总局”两张卡片归在同一组，最适合补入哪张主题卡片？",
+    "answer": "B",
+    "analysis": "轮船招商局体现兴办近代民用企业，江南制造总局体现兴办近代军事工业。两者都是洋务运动的代表性事业。",
+    "options": [
+      "A. 戊戌变法与制度改革",
+      "B. 洋务运动与近代企业",
+      "C. 新文化运动与白话文",
+      "D. 辛亥革命与共和政体"
+    ]
+  },
+  {
+    "id": "senior-history-demo-01",
+    "course_id": "senior-history",
+    "example_title": "缺页点名册的分母",
+    "topic": "史料实证",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "教学模拟材料：1910年前后，一所新式学堂的招生章程写“额定八十名”；同届点名册有六十三个姓名，册末两页缺失。能否据此断定“该届实际入学率为78.75%”？请说明两条理由，并提出一种可补查的资料。",
+    "answer": "不能。额定名额不等于求学人口或报考人数，无法直接用作入学率的分母；点名册缺页，六十三可能不是实录人数的全数。可核查完整入学注册簿、当年报考清册或学务报告。",
+    "analysis": "63÷80确为78.75%，但是否有历史意义取决于分子、分母的口径。分别评价两项口径各2分，提出与缺口匹配的材料2分。"
+  },
+  {
+    "id": "senior-history-demo-02",
+    "course_id": "senior-history",
+    "example_title": "从郡守任免看地方治理",
+    "topic": "中国古代制度",
+    "question_type": "简答题",
+    "points": 5,
+    "stem": "从“以郡守、县令治理地方，官员由中央任免”提取两项制度特征，并说明其中一项为什么有助于中央掌握地方。",
+    "answer": "地方按郡县设行政层级；地方主要官员由中央任免。任免权使地方长官的职位取决于中央，有助于中央控制地方行政。",
+    "analysis": "题干给出“分层治理”和“人事权”两条线索，各1分；以任免权说明中央与地方的联系可得3分，不宜直接断言所有地方事务都由中央亲自处理。"
+  },
+  {
+    "id": "senior-history-demo-03",
+    "course_id": "senior-history",
+    "example_title": "棉布价差为何收窄",
+    "topic": "世界经济史",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "教学模拟资料：同一种近代棉布在甲口岸的每匹售价由20降到16，乙地内陆的每匹售价由32降到20，两期品质和计价单位一致。计算两期地区价差，并说明仅凭这组数据能否证明价差收窄完全出自交通改善。",
+    "answer": "价差从每匹12降到4，缩小8。价差收窄与运输条件改善可能相符，但还可能受税费、竞争、各地供求等影响，需结合运价、税率或销售记录验证原因。",
+    "analysis": "先逐期用内陆价减去口岸价，再区分观察到的价格现象与对原因的解释。计算2分，说明解释边界2分，提出替代原因或所需证据2分。"
+  },
+  {
+    "id": "senior-history-demo-04",
+    "course_id": "senior-history",
+    "example_title": "读者来信如何跨越地域",
+    "topic": "历史解释",
+    "question_type": "论述题",
+    "points": 6,
+    "stem": "某博物馆拟以“报刊如何联结读者”为题写展签。教学模拟材料：甲报每周征集外埠读者来信，下期刊出节选；一位读者称自己读到邻县对本县水利的意见；另有来信提到报纸常因道路泥泞迟到。提出一个有限定的论点，用两条材料加以说明。",
+    "answer": "示例：报刊可让不同地区的读者交换对地方事务的看法，但交流的及时性受交通制约。邻县意见经报纸传到本县，显示交流跨越了行政边界；雨后迟报则说明这种联系存在时间限制。",
+    "analysis": "把主张限定为“可”“部分读者”或特定条件，避免把一个报刊推成全社会必然变化。论点2分，两项材料与论点间的解释各2分。"
+  },
+  {
+    "id": "junior-civics-demo-01",
+    "course_id": "junior-civics",
+    "example_title": "归还松动的三脚架",
+    "topic": "规则与责任",
+    "question_type": "情境题",
+    "points": 4,
+    "stem": "学校举办旧物交换会。同学小季领走相机三脚架时答应闭馆前归还，后来发现夹扣松动，而失主暂时没回消息。他应怎样处理实物并履行沟通责任？请各说一项做法。",
+    "answer": "先停止使用、妥善保管并按约定时间到归还点；如实说明发现松动的时间、状态和自己使用的情况，联系失主或老师共同确认后续处理。",
+    "analysis": "把“保护物品、按时交还”和“如实沟通、协商处理”各写具体得2分。不宜只说“负责”而不写可以落实的动作。"
+  },
+  {
+    "id": "junior-civics-demo-02",
+    "course_id": "junior-civics",
+    "example_title": "展板改稿如何沟通",
+    "topic": "友谊与交往",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "两名好友合作制作展板，小应几次把小秦的文字直接改掉。小秦最恰当的第一步是什么？",
+    "answer": "A",
+    "analysis": "具体说出发生的事情及感受，再提出可实行的共同审稿办法，可以表达边界，也给对方回应和合作的机会。",
+    "options": [
+      "A. 私下说明自己的感受，提议下次修改前一起商量。",
+      "B. 悄悄改掉小应的全部内容作为回应。",
+      "C. 直接向全班宣布今后不再合作。",
+      "D. 不问原因，请大家评选两人中谁更有才华。"
+    ]
+  },
+  {
+    "id": "junior-civics-demo-03",
+    "course_id": "junior-civics",
+    "example_title": "没填上问卷的同学",
+    "topic": "民主参与",
+    "question_type": "材料分析题",
+    "points": 4,
+    "stem": "校学生会征集食堂用餐建议。线上问卷收到100份，但午间值班、无法使用手机的同学说他们的用餐困难没有被问到。请提出一种补充收集意见的方式，并说明如何向全校反馈处理结果。",
+    "answer": "可到午间值班岗位访谈，或在食堂设置纸质意见卡并主动覆盖这些同学。汇总不同群体诉求后，公布哪些建议被采纳、如何落实以及暂缓项目的理由。",
+    "analysis": "针对题干中缺席的群体调整渠道得2分；说明处理结果和依据怎样公开、可查得2分。"
+  },
+  {
+    "id": "junior-civics-demo-04",
+    "course_id": "junior-civics",
+    "example_title": "让取件架旁的坡道畅通",
+    "topic": "公共利益",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "校内无障碍坡道毗邻快递架，包裹常临时堆在坡道上。请提出一项能兼顾取件便利和通行需求的具体安排，并解释理由。",
+    "answer": "在靠近快递架且不占坡道的位置划出临时放件区，安排在高峰期及时转移包裹。这样取件者仍能就近取件，轮椅或推车使用者也能通行。",
+    "analysis": "先找到两类需求，再评价措施对双方的实际效果。安排可执行得2分，说明如何兼顾双方各得1分。"
+  },
+  {
+    "id": "senior-civics-demo-01",
+    "course_id": "senior-civics",
+    "example_title": "果农为何共享设备",
+    "topic": "经济与社会",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "某山区几家果农分别购买分级设备，每户每周只用半天。后来大家按预约使用同一台设备，分摊保养费用。结合材料说明共享设备可能带来的两项经济效果，再提出一条保证合作可持续的规则。",
+    "answer": "合用设备可以减少重复购置、降低各户固定成本，也能提高设备利用率。可约定预约优先级和高峰期轮换办法，或明确维修费用如何分摊。",
+    "analysis": "从设备闲置读出利用率，从重复购置读出成本，再针对共同使用可能发生的时间或维修冲突设计规则。两项机制及一条规则各2分。"
+  },
+  {
+    "id": "senior-civics-demo-02",
+    "course_id": "senior-civics",
+    "example_title": "改编古曲与传承价值",
+    "topic": "哲学与文化",
+    "question_type": "辨析题",
+    "points": 6,
+    "stem": "一支民乐社团把古曲改编为重奏，保留主旋律，为不同乐器重新分配声部。有同学说：“只要改编，就已经失去传承价值。”结合这个例子辨析。",
+    "answer": "改编不必然排斥传承。保留主旋律有助于延续作品的可辨认特征，重配声部可使不同乐器共同参与并产生新的表达。还应考察改编是否理解作品内涵，不能只凭形式变化判断价值。",
+    "analysis": "先指出判断把“形式改变”绝对化，再用材料中的保留与变化分别论证；最后提出评价改编的条件。三点各2分。"
+  },
+  {
+    "id": "senior-civics-demo-03",
+    "course_id": "senior-civics",
+    "example_title": "寻找蓝封面反例",
+    "topic": "逻辑与思维",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "有人提出：“图书角里所有蓝色封面的书都是散文集。”若要用一条观察直接反驳这一全称判断，应找到哪一项？",
+    "answer": "C",
+    "analysis": "要否定“所有A都是B”，只需找出一个属于A却不属于B的实例。蓝色封面的地图册满足这个条件。其他颜色的书不在原判断的范围内。",
+    "options": [
+      "A. 一本绿色封面的散文集",
+      "B. 一本红色封面的地图册",
+      "C. 一本蓝色封面的地图册，且它不是散文集",
+      "D. 一本蓝色封面的散文集"
+    ]
+  },
+  {
+    "id": "senior-civics-demo-04",
+    "course_id": "senior-civics",
+    "example_title": "让书面建议进入议程",
+    "topic": "政治与法治",
+    "question_type": "探究题",
+    "points": 6,
+    "stem": "社区议事会上，听障居民提出了几条书面建议。主持人以“现场发言才算参与”为由略过。为了使协商更有代表性，请分别在会前、会中和会后提出一项可以执行的改进。",
+    "answer": "会前提供文字版议题与书面提交通道。会中将书面建议纳入同一讨论和记录程序，给提交者澄清机会。会后公开建议处理结果和理由，接受反馈。",
+    "analysis": "每一阶段的办法应具体对应“能够表达—得到讨论—看见回应”，各2分；可以采用实时文字、手语服务等其他可行办法。"
+  },
+  {
+    "id": "junior-chemistry-demo-01",
+    "course_id": "junior-chemistry",
+    "example_title": "由化合价写氮化镁",
+    "topic": "化学式与化合价",
+    "question_type": "填空题",
+    "points": 2,
+    "stem": "镁和氮形成的化合物中，镁为+2价，氮为−3价。用最简整数比写出该化合物的化学式。",
+    "answer": "Mg₃N₂",
+    "analysis": "化合物整体电中性。+2和−3的最小公倍数为6，三个镁对应+6，两个氮对应−6；把3和2分别写在Mg、N的右下角。"
+  },
+  {
+    "id": "junior-chemistry-demo-02",
+    "course_id": "junior-chemistry",
+    "example_title": "冷却后能析出多少晶体",
+    "topic": "溶解度与结晶",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "在两种温度下，某固体的溶解度分别为：40 ℃时40 g，20 ℃时25 g（均指每100 g水中能溶解的质量）。把140 g该物质的40 ℃饱和溶液冷却至20 ℃，水不蒸发，析出物不含结晶水。析出多少克晶体？剩余溶液有多少克？",
+    "answer": "析出15 g晶体，剩余溶液125 g。",
+    "analysis": "由40 ℃的溶解度可知，140 g饱和溶液含100 g水、40 g溶质。冷却后同样的水保留25 g溶质，析出40−25=15 g，剩余溶液质量为100+25=125 g。"
+  },
+  {
+    "id": "junior-chemistry-demo-03",
+    "course_id": "junior-chemistry",
+    "example_title": "比较食盐溶解快慢",
+    "topic": "科学探究",
+    "question_type": "实验探究题",
+    "points": 4,
+    "stem": "学生用相同质量、相同颗粒大小的食盐，在两杯等量水中测完全溶解时间。甲用20 ℃水并持续搅拌，乙用40 ℃水且不搅拌。两杯都能完全溶解。同学想比较水温的影响。指出设计缺陷，并提出可比较的一组条件。",
+    "answer": "温度和搅拌条件同时变化，无法把时间差单独归因于温度。可保持两杯都不搅拌（或都用相同方式搅拌），仅让水温分别为20 ℃和40 ℃，其余条件相同。",
+    "analysis": "研究对象是溶解快慢，比较指标是完全溶解所用时间。找出额外改变的变量得2分，把它控制一致并保留温度差异得2分。"
+  },
+  {
+    "id": "junior-chemistry-demo-04",
+    "course_id": "junior-chemistry",
+    "example_title": "从质子电子数判电荷",
+    "topic": "原子结构与离子",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "一种粒子的原子核有12个质子，核外共有10个电子。下列判断正确的是哪一项？",
+    "answer": "B",
+    "analysis": "质子带正电，电子带负电。12个质子与10个电子合计带2个单位的正电荷，因此是二价阳离子；中子数未给出。",
+    "options": [
+      "A. 它一定是中性原子。",
+      "B. 它带2个单位的正电荷。",
+      "C. 它一定有10个中子。",
+      "D. 它得到2个电子才成为现有状态的阳离子。"
+    ]
+  },
+  {
+    "id": "senior-chemistry-demo-01",
+    "course_id": "senior-chemistry",
+    "example_title": "逆反应的热量账",
+    "topic": "化学反应与能量",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "题设假想反应中，A(s)→B(s)的焓变为+35 kJ·mol⁻¹，B(s)→C(s)的焓变为−80 kJ·mol⁻¹。在相同条件下，2 mol C(s)全部转化为A(s)，体系吸收还是放出多少热量？以恒压且只做体积功计。",
+    "answer": "吸收90 kJ热量。",
+    "analysis": "先将两式相加，A→C的摩尔反应焓为35−80=−45 kJ·mol⁻¹。逆向C→A变为+45 kJ·mol⁻¹。2 mol的恒压热为2×45=90 kJ，正号表示体系吸热。"
+  },
+  {
+    "id": "senior-chemistry-demo-02",
+    "course_id": "senior-chemistry",
+    "example_title": "混合液的氯离子浓度",
+    "topic": "物质的量",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "将30.0 mL、0.200 mol·L⁻¹的氯化钾溶液与20.0 mL、0.100 mol·L⁻¹的氯化钙溶液混合。假定完全电离、体积可加，求混合液中氯离子的物质的量浓度。",
+    "answer": "0.200 mol·L⁻¹。",
+    "analysis": "KCl提供0.0300×0.200=0.00600 mol氯离子；CaCl₂提供2×0.0200×0.100=0.00400 mol。总量0.0100 mol除以总体积0.0500 L，得到0.200 mol·L⁻¹。"
+  },
+  {
+    "id": "senior-chemistry-demo-03",
+    "course_id": "senior-chemistry",
+    "example_title": "用浓度商判断平衡方向",
+    "topic": "化学平衡",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "在恒温密闭容器中，假想反应A(g) ⇌ B(g)的平衡常数K=4。某时刻测得[A]=0.40 mol·L⁻¹、[B]=0.80 mol·L⁻¹。保持温度和体积不变，反应接下来怎样进行？",
+    "answer": "A",
+    "analysis": "按反应式，浓度商Q=[B]/[A]=0.80/0.40=2。Q小于K，体系需使产物与反应物的浓度比增大，净反应向右；温度不变时K保持不变。",
+    "options": [
+      "A. 净反应向右，K不变。",
+      "B. 净反应向左，K不变。",
+      "C. 体系已经平衡，因为[B]较大。",
+      "D. 净反应向右，K逐渐降为2。"
+    ]
+  },
+  {
+    "id": "senior-chemistry-demo-04",
+    "course_id": "senior-chemistry",
+    "example_title": "钻石和石墨受力有何异",
+    "topic": "结构与性质",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "金刚石和石墨均由碳元素组成。金刚石中每个碳原子与四个近邻形成空间网状结构；石墨层内结合强、层间作用较弱。用结构解释为何金刚石很硬，而石墨晶体容易沿层面滑动。",
+    "answer": "金刚石的共价键连接成三维网络，明显改变晶体形状需破坏或显著扰动许多强键。石墨沿层间滑动主要克服较弱的层间作用，层内结构仍可大体保留。",
+    "analysis": "先指出受力时涉及的是三维网内还是层与层之间，再比较相互作用强弱。每种结构与相应性质的因果解释各2分。"
+  },
+  {
+    "id": "junior-biology-demo-01",
+    "course_id": "junior-biology",
+    "example_title": "校园池塘的食物链",
+    "topic": "生态系统",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "校园池塘边记录到水草、以水草为食的螺、以螺为食的鱼和能分解落叶的真菌。写出材料中的一条食物链，并说明真菌在生态系统中的作用。",
+    "answer": "水草→螺→鱼。真菌作为分解者，可将落叶中的有机物分解，促进物质循环。",
+    "analysis": "食物链从生产者出发，箭头从被食者指向取食者。真菌的分解作用与材料中由取食关系组成的这条食物链分开说明，各2分。"
+  },
+  {
+    "id": "junior-biology-demo-02",
+    "course_id": "junior-biology",
+    "example_title": "同株月季的叶片差异",
+    "topic": "遗传与变异",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "同一株月季剪下的两个枝条长成植株，栽在不同光照条件下，叶片大小有所不同。仅依据这一观察，哪项结论最严谨？",
+    "answer": "C",
+    "analysis": "表型还会受环境影响。观察到叶片差异不能单凭外观断定遗传物质改变，也不能从一对植株推断所有月季都如此。",
+    "options": [
+      "A. 叶片差异证明一定发生了遗传物质改变。",
+      "B. 所有月季在弱光下都会长出相同大小的叶片。",
+      "C. 叶片差异可能与栽培环境有关。",
+      "D. 剪枝繁殖的后代在不同环境中外形必然完全相同。"
+    ]
+  },
+  {
+    "id": "junior-biology-demo-03",
+    "course_id": "junior-biology",
+    "example_title": "用叶片称重比较失水",
+    "topic": "植物生理",
+    "question_type": "资料分析题",
+    "points": 4,
+    "stem": "桌上放有两片刚剪下、面积相近的同种叶片。甲叶片两面涂凡士林，乙不涂；两片叶柄切口均已密封。在相同环境下经过相同时间，甲减轻0.1 g，乙减轻0.8 g。哪片失水较多？处理差异怎样解释这一现象？",
+    "answer": "乙叶片失水较多。甲两面覆盖凡士林会阻碍叶面水分散失，包括通过气孔的蒸腾，因而在相同时间内质量下降较小。",
+    "analysis": "比较质量下降值，0.8大于0.1。两叶切口都密封，使结果主要反映叶面散失的差异。解释要将涂层与水分散失联系起来。"
+  },
+  {
+    "id": "junior-biology-demo-04",
+    "course_id": "junior-biology",
+    "example_title": "给池塘留一段草岸",
+    "topic": "生物多样性保护",
+    "question_type": "论证题",
+    "points": 4,
+    "stem": "某校园池塘准备清除岸边全部挺水植物，换成整齐的石岸。调查显示，蛙在浅水草丛中产卵，多种昆虫也在这里栖息。请提出一个兼顾观赏和保护的方案，并给出来自材料的理由。",
+    "answer": "可把一段硬化岸边用作观景点，其余浅水区保留本地挺水植物并设置观察距离。草丛为蛙提供繁殖环境，也为昆虫提供栖息场所，保留它们有助于维持多样性。",
+    "analysis": "方案应有明确空间或管理安排，并能回应观赏需求；理由需对应材料中的繁殖地或栖息地。可执行的方案2分，有证据的理由2分。"
+  },
+  {
+    "id": "senior-biology-demo-01",
+    "course_id": "senior-biology",
+    "example_title": "沿花丛取样准不准",
+    "topic": "种群生态",
+    "question_type": "资料分析题",
+    "points": 5,
+    "stem": "研究小组对某草地的一种多年生草本做样方调查。甲组沿明显花丛放置五个样方，均值为18株/m²；乙组在整块草地的随机坐标放置十个相同面积样方，均值为7株/m²。哪组的取样方式更适于估计整块草地的平均密度？说明理由并提出降低随机误差的一种办法。",
+    "answer": "选乙组。随机取样使密集区与稀疏区都有机会入样；甲组集中在花丛附近会偏向高密度区。可增加随机样方数量，或按生境面积分层后在各层随机取样并加权汇总。",
+    "analysis": "先区分系统性偏差和随机波动。选乙得1分，说明甲、乙代表性差异得2分，给出有助于提高估计精度的做法得2分。"
+  },
+  {
+    "id": "senior-biology-demo-02",
+    "course_id": "senior-biology",
+    "example_title": "离子逆梯度如何进入",
+    "topic": "物质跨膜运输",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "某植物细胞从外液吸收离子X。实验测得细胞内游离X的浓度高于外液，且实验已排除电势差对运输方向的影响。短时间抑制细胞供能后，吸收明显减弱。哪种解释最符合这些信息？",
+    "answer": "B",
+    "analysis": "排除电势差影响后，从外向内是从低浓度到高浓度。吸收还依赖能量供应，两条证据共同支持主动运输。仅凭这些现象不能区分主动运输的具体供能方式。",
+    "options": [
+      "A. X只靠简单扩散流入细胞。",
+      "B. 吸收过程至少有一部分可能属于主动运输。",
+      "C. X必然通过自由扩散逆浓度梯度移动。",
+      "D. 抑制供能证明细胞膜已经永久失去完整性。"
+    ]
+  },
+  {
+    "id": "senior-biology-demo-03",
+    "course_id": "senior-biology",
+    "example_title": "叶片的净吸收与总固定",
+    "topic": "植物生理",
+    "question_type": "数据分析",
+    "points": 5,
+    "stem": "在两种光照强度下，用同样大小的同种叶片测得单位时间净CO₂吸收量分别为3和7个单位。另在黑暗中测得呼吸释放CO₂为2个单位。假定两种光照下呼吸速率均与黑暗中相同，计算两种条件的总光合CO₂固定量，并指出亮光条件下净交换量为何低于总固定量。",
+    "answer": "总光合固定量分别为5和9个单位。亮处仍有呼吸作用释放CO₂，因此观测到的净吸收量是总固定量减去呼吸释放量。",
+    "analysis": "先列净吸收量=总固定量−呼吸释放量，再分别算3+2和7+2。写出两数各1分，列出收支关系并说明亮处呼吸仍进行得3分。"
+  },
+  {
+    "id": "senior-biology-demo-04",
+    "course_id": "senior-biology",
+    "example_title": "从隐性后代反推亲本",
+    "topic": "遗传规律",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "豌豆某相对性状由一对正常分离的等位基因控制，A对a完全显性。一株表现显性的豌豆与aa植株杂交，后代中出现隐性个体。不计突变和其他干扰。推断显性亲本的基因型；若它自交，一粒随机后代种子长成的植株表现隐性的理论概率是多少？",
+    "answer": "显性亲本为Aa。它自交时，后代为aa、表现隐性的理论概率为1/4。",
+    "analysis": "隐性后代aa必从显性亲本取得一个a；亲本本身显性，另一个等位基因须为A。Aa自交时，每个配子取a的概率均为1/2，结合为aa的概率是1/2×1/2=1/4。"
+  },
+  {
+    "id": "junior-geography-demo-01",
+    "course_id": "junior-geography",
+    "example_title": "步道图上长度换算",
+    "topic": "地图技能",
+    "question_type": "计算题",
+    "points": 4,
+    "stem": "一张平面图比例尺为1∶25 000。某段步道在图上分成相连的两段，沿图上步道量得2.4 cm和1.6 cm。按地图的水平距离计算，走完全段是多少千米？",
+    "answer": "1.0 km。",
+    "analysis": "先将同一路线上的两段相加得到4.0 cm。按比例尺乘25 000，得到实地水平距离100 000 cm，再换算为1 000 m，即1.0 km。"
+  },
+  {
+    "id": "junior-geography-demo-02",
+    "course_id": "junior-geography",
+    "example_title": "两条登山路线比缓陡",
+    "topic": "地形判读",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "从同一山脚到同一山顶有两条平直的登山路线。地图上甲线穿过200～600 m等高线的图上长度为2 cm，乙线穿过同一高程范围的图上长度为5 cm。两线所用地图比例尺相同。两条路线中哪条平均坡度较小？依据是什么？",
+    "answer": "乙线平均坡度较小。两线的高差相同，乙线图上长度更大，在同一比例尺下对应更长的水平距离。相同高差分布在更长的水平距离上，平均坡度较小。",
+    "analysis": "依次比较高差、水平距离两个因素。不可只根据某段等高线形状推断整条路线的平均陡缓。"
+  },
+  {
+    "id": "junior-geography-demo-03",
+    "course_id": "junior-geography",
+    "example_title": "两个月能看出什么气候",
+    "topic": "气候资料",
+    "question_type": "资料分析题",
+    "points": 4,
+    "stem": "北半球某地1月平均气温5 ℃、降水85 mm，7月平均气温26 ℃、降水6 mm。只依据这两个月的资料，比较冬夏的冷暖和干湿；若要判断全年气候类型，还应怎样补充资料？",
+    "answer": "这两个代表月中，冬月温和而较湿，夏月炎热而较干。判断全年气候类型应补充其余月份并使用多年平均气温和降水资料，明确全年季节分配。",
+    "analysis": "先比较温差和降水差，再注意两个单月不等于全年变化。描述代表月得2分，说出月份和多年尺度的补充需求得2分。"
+  },
+  {
+    "id": "junior-geography-demo-04",
+    "course_id": "junior-geography",
+    "example_title": "温带的白昼为何变长",
+    "topic": "地球运动",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "同在北半球温带的一座城市，夏至附近晴天白昼通常比冬至附近长。导致一年中这种昼长变化的主要原因是哪一项？",
+    "answer": "A",
+    "analysis": "地球公转时地轴具有倾斜，太阳直射点在南北回归线之间往返，使该地昼弧长度随季节变化。自转本身造成昼夜交替，但不能单独解释季节性变化。",
+    "options": [
+      "A. 地球绕日公转，地轴相对公转轨道面保持倾斜。",
+      "B. 地球每天自转的方向在冬夏相反。",
+      "C. 地球公转轨道上的每一处到太阳的距离都相等。",
+      "D. 该地的纬度每半年在南北半球之间变化。"
+    ]
+  },
+  {
+    "id": "senior-geography-demo-01",
+    "course_id": "senior-geography",
+    "example_title": "流域一年存下多少水",
+    "topic": "水循环",
+    "question_type": "计算题",
+    "points": 5,
+    "stem": "某内陆小流域在一年内降水量为710 mm，蒸散量为460 mm，流域出口径流量折合水深220 mm。忽略跨流域的地下水交换和人工调水，计算流域储水量的年变化（以水深计），并说明正负号的含义。",
+    "answer": "储水量增加30 mm。",
+    "analysis": "按同一时段、水深单位写水平衡：储水变化=降水−蒸散−径流=710−460−220=+30 mm。正号表示流域水库、土壤和地下水等储水的合计增加，不能据此判定每一部分都增加。"
+  },
+  {
+    "id": "senior-geography-demo-02",
+    "course_id": "senior-geography",
+    "example_title": "晴夜山坡的下行风",
+    "topic": "大气运动",
+    "question_type": "材料分析题",
+    "points": 5,
+    "stem": "某山谷夜间晴朗、背景风弱。监测显示，同一海拔的山坡近地面空气比谷中心空气更冷，坡面出现下行气流。解释夜间下坡风形成的原因；若大尺度背景风增强，局地风的观测会受到怎样的影响？",
+    "answer": "夜间坡面通过辐射散热，其附近空气冷却、密度增大，受重力作用沿坡下滑，形成下坡风。背景风增强会叠加甚至掩盖局地环流，实测风向风速未必清楚反映热力环流。",
+    "analysis": "按“地面失热—贴地空气冷却—下沉沿坡”解释形成过程，再区分大尺度与局地风的贡献。成因3分，背景风影响2分。"
+  },
+  {
+    "id": "senior-geography-demo-03",
+    "course_id": "senior-geography",
+    "example_title": "游客与湿地鸟巢数",
+    "topic": "区域发展",
+    "question_type": "资料分析题",
+    "points": 6,
+    "stem": "某地以年接待游客数评估湿地旅游。三年内访客从8万增至14万，核心区繁殖鸟巢数从120降至85。管理者据此认定旅游是鸟巢减少的唯一原因。请评价这一判断，给出两项后续监测内容以及一项兼顾游览和保护的措施。",
+    "answer": "两项指标同期变化只说明可能有关，不能排除水位、食物等其他变化。可监测核心区游客进入的频次，同时监测水位或食物资源，也可设置对照区域。可在繁殖季限制核心区游览，并在外围设置观察点。",
+    "analysis": "评价因果证据2分，两项分别涉及干扰与其他因素的监测各1分，措施能把游览与核心区保护联系起来得2分。"
+  },
+  {
+    "id": "senior-geography-demo-04",
+    "course_id": "senior-geography",
+    "example_title": "维修中心应靠近哪里",
+    "topic": "产业区位",
+    "question_type": "综合题",
+    "points": 6,
+    "stem": "一家精密仪器维修中心备选两址。甲址租金较低，距机场货运站90 km，周边技术人员少；乙址租金较高，距货运站8 km，邻近职业技术学院。业务需频繁接收外地送修的高值仪器，且交付时间短。选择较合适的地点，并说明一种可能改变这个选择的条件。",
+    "answer": "根据给定业务，乙址较合适。靠近货运站有利于缩短收发时间，邻近技术学院有利于招聘或培训维修人员。若业务转为主要服务甲址周边客户，或乙址租金超过节省费用和时效收益，选择可能改变。",
+    "analysis": "选址应服从企业的具体需要。说明时效与技术劳动力两条证据各2分，给出能改变成本收益比较的具体条件2分。"
+  }
+]

@@ -3,6 +3,7 @@
 from decimal import Decimal
 from hashlib import sha256
 from io import BytesIO
+from pathlib import Path
 from uuid import UUID, uuid4
 
 from docx import Document
@@ -11,7 +12,7 @@ from docx.shared import Cm, Pt
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from app.curriculum_data import load_catalog
+from app.curriculum_data import FIGURES, load_catalog
 from app.notebook_docx import clean, setup_print_document
 from app.persistence import P2SQLiteStore
 from campus_p3.backend.core.subjects import subject_name
@@ -96,7 +97,13 @@ def export_word(paper: dict, *, answers: bool) -> bytes:
         stem.add_run(f"{n}.  ").bold = True
         stem.add_run(f"{q['question_type']}（{q['points']:g} 分）  ").bold = True
         stem.add_run(clean(q["stem"]))
-        stem.paragraph_format.keep_with_next = bool(q["options"])
+        if figure := q.get("figure"):
+            picture = doc.add_paragraph()
+            picture.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            picture.paragraph_format.keep_with_next = bool(q["options"])
+            shape = picture.add_run().add_picture(str(FIGURES / Path(figure["file"]).name), width=Cm(10))
+            shape._inline.docPr.set("descr", figure["alt"])
+        stem.paragraph_format.keep_with_next = bool(q["options"] or figure)
         for i, option in enumerate(q["options"]):
             line = doc.add_paragraph(clean(option))
             line.paragraph_format.left_indent = Cm(0.6)

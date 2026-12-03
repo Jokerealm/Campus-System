@@ -843,9 +843,13 @@ def curriculum_tutor_examples():
     catalog = load_catalog()
     examples = []
     for course in catalog["courses"]:
-        questions = [q for q in catalog["questions"] if q["course_id"] == course["id"]]
-        for q in questions[:2]:
-            examples.append({"id": q["id"], "stage": course["stage"], "subject": course["subject"], "label": q["topic"],
+        questions = [q for q in catalog["questions"] if q["course_id"] == course["id"] and not q.get("listening")]
+        for index, q in enumerate(questions):
+            if index >= 2 and not q.get("example_title"):
+                continue
+            examples.append({"id": q["id"], "stage": course["stage"], "subject": course["subject"], "label": q.get("example_title") or q["topic"], "topic": q["topic"],
+                             "featured": bool(q.get("example_title")),
+                             **({"figure": q["figure"]} if q.get("figure") else {}),
                              "text": "\n".join([q["stem"], *q["options"]]), "answer": q["answer"], "analysis": q["analysis"]})
     return ok(examples)
 

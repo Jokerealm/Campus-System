@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, Download, FileText, History, ListPlus, Plus, Trash2 } from "lucide-react";
 import { MathContent } from "./MathContent";
+import { CurriculumFigure, type Figure } from "./CurriculumFigure";
 import { ListeningPlayer, type Listening } from "./ListeningPlayer";
 import { subjectLabel } from "./subjects";
 import "./paper-composer.css";
@@ -9,7 +10,7 @@ type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
 export type DownloadWord = (id: string, title: string, answers: boolean) => Promise<void>;
 export type Course = { id: string; stage: string; subject: string; assessment: string; topics: string[]; question_types: string[]; source_ids: string[] };
 type Source = { id: string; title: string; url: string };
-export type Question = { id: string; course_id: string; topic: string; question_type: string; stem: string; options: string[]; answer: string; analysis: string; points: number; source_ids: string[]; listening?: Listening };
+export type Question = { id: string; course_id: string; topic: string; question_type: string; stem: string; options: string[]; answer: string; analysis: string; points: number; source_ids: string[]; listening?: Listening; example_title?: string; figure?: Figure };
 export type Bank = { sources: Source[]; courses: Course[]; questions: Question[] };
 type PaperSummary = { id: string; title: string; course_id: string; stage: string; subject: string; created_at: string; question_count: number; total_points: number };
 type Paper = PaperSummary & { items: Question[]; sources: Source[] };
@@ -48,6 +49,7 @@ function SourceLinks({ sources }: { sources: Source[] }) {
 
 function QuestionBody({ question }: { question: Question }) {
   return <><MathContent text={question.stem} className="paper-stem" />
+    <CurriculumFigure figure={question.figure}/>
     {question.listening && <ListeningPlayer listening={question.listening}/>}
     {question.options.length > 0 && <ul className="paper-options">{question.options.map((option, index) =>
       <li key={index}><MathContent text={option} as="span"/></li>)}</ul>}

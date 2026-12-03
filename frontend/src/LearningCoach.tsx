@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, BookOpen, Camera, Check, ChevronRight, CirclePlay, ClipboardCheck, RotateCcw, Sparkles, Target, TrendingUp } from "lucide-react";
 import { LessonLibrary, RelatedLessonVideo } from "./lesson-videos/LessonVideo";
 import { MathContent } from "./MathContent";
+import { CurriculumFigure, type Figure } from "./CurriculumFigure";
 import { gradeNames } from "./subjects";
 import { ListeningPlayer, type Listening } from "./ListeningPlayer";
 import { openTutorWithQuestion, tutorHistoryKey } from "./tutor-session";
@@ -12,7 +13,7 @@ export type CoachReport = {
   profile: { grade: string; book: string } | null;
   courses: CourseProfile[];
   grades: string[]; books: string[]; weak: string[]; next_review: string | null;
-  lessons: { topic: string; method: string; example: string; listening?: Listening }[];
+  lessons: { id?: string; title?: string; topic: string; method: string; example: string; listening?: Listening; figure?: Figure }[];
   recent: { id: string; kind: string; date: string; correct: number; graded?: number; total: number; topics: string[] }[];
   by_subject?: { subject: string; total: number; graded: number; correct: number }[];
   notebook_attempts?: number;
@@ -21,7 +22,7 @@ export type CoachReport = {
 };
 type QuizKind = "diagnosis" | "practice" | "review";
 type Quiz = { id: string; kind: QuizKind; date: string | null; questions: {
-  id: string; topic: string; stem: string; grading?: "choice" | "multiple" | "reference"; options?: string[]; correct?: boolean | null; answer?: string; response?: string; explanation?: string; listening?: Listening;
+  id: string; topic: string; stem: string; grading?: "choice" | "multiple" | "reference"; options?: string[]; correct?: boolean | null; answer?: string; response?: string; explanation?: string; listening?: Listening; figure?: Figure;
 }[] };
 type Request = <T>(path: string, studentId: string, init?: RequestInit) => Promise<T>;
 function quizScore(correct: number, total: number, graded = total) {
@@ -56,6 +57,7 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
   const [edit, setEdit] = useState(window.location.hash === "#coach?courses");
   const [panel, setPanel] = useState<"today" | "lesson" | "quiz" | "report" | "videos">("today");
   const [selectedTopic, setTopic] = useState("");
+  const [exampleId, setExampleId] = useState("");
   const [practiceTopic, setPracticeTopic] = useState("");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -84,7 +86,8 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
   }, [studentId, request]);
 
   const topic = state?.lessons.find(l => l.topic === selectedTopic)?.topic || state?.weak[0] || state?.lessons[0]?.topic || "";
-  const lesson = state?.lessons.find(l => l.topic === topic);
+  const topicLessons = state?.lessons.filter(l => l.topic === topic) || [];
+  const lesson = topicLessons.find(l => l.id === exampleId) || topicLessons[0];
   const measured = Boolean(state?.next_review);
   const focusOutput = () => window.requestAnimationFrame(() => output.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   function openPanel(next: typeof panel) { setPanel(next); setError(""); focusOutput(); }
@@ -212,8 +215,11 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
         {panel === "report" && <div className="coach-card"><h3>陪跑报告</h3><CoachProgress data={state}/>
           {state.profile && !practiceOnly && <button disabled={busy} onClick={() => begin(measured ? "review" : "diagnosis")}><RotateCcw size={16}/>{measured ? "做一次阶段复测" : "开始基础诊断"}</button>}</div>}
         {panel === "lesson" && lesson && <div className="coach-card">
-          <div className="coach-lesson-head"><h3><BookOpen size={20}/>同步学习</h3><select aria-label="选择知识点" value={topic} onChange={e => setTopic(e.target.value)}>{state.lessons.map(l => <option key={l.topic}>{l.topic}</option>)}</select></div>
-          <h4><MathContent as="span" text={lesson.topic} /></h4><MathContent text={lesson.method} />
+          <div className="coach-lesson-head"><h3><BookOpen size={20}/>同步学习</h3><select aria-label="选择知识点" value={topic} onChange={e => { setTopic(e.target.value); setExampleId(""); }}>{[...new Set(state.lessons.map(l => l.topic))].map(t => <option key={t}>{t}</option>)}</select></div>
+          {topicLessons.length > 1 ? <label className="coach-example-picker">例题<select aria-label="选择讲解例题" value={lesson.id} onChange={e => setExampleId(e.target.value)}>
+            {topicLessons.map(l => <option key={l.id} value={l.id}>{l.title || l.topic}</option>)}</select></label> : <h4><MathContent as="span" text={lesson.title || lesson.topic} /></h4>}
+          <MathContent text={lesson.method} />
+          <CurriculumFigure figure={lesson.figure}/>
           {lesson.listening && <ListeningPlayer listening={lesson.listening}/>}<blockquote><MathContent text={lesson.example} /></blockquote>
           <button disabled={busy} className="primary" onClick={() => begin("practice")}><Target size={16}/>练习这个考点</button>
           <RelatedLessonVideo problem={lesson.example} topic={topic}/></div>}
@@ -222,6 +228,7 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
             {quiz.date && <strong>{quizScore(quiz.questions.filter(q => q.correct).length, quiz.questions.length, quiz.questions.filter(q => q.correct != null).length)}</strong>}</div>
           {quiz.questions.map((q, i) => <div className="coach-question" key={q.id}>
             <label htmlFor={`ans-${q.id}`}><b>{i + 1}.</b> <MathContent as="span" text={q.stem} /></label>
+            <CurriculumFigure figure={q.figure}/>
             {q.listening && <ListeningPlayer listening={q.listening}/>}
             {Boolean(q.options?.length) && <div className="coach-options">{q.options!.map((option, n) => {
               const letter = String.fromCharCode(65 + n);

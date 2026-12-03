@@ -38,6 +38,12 @@ def check(path):
             reference += q["correct"] is None
         state, history = coach.report(path, "a", "s")
         assert state["weak"] == [] and state["lessons"] and len(state["recent"]) == 1
+        lessons = {lesson["id"]: lesson for lesson in state["lessons"]}
+        assert {lesson["topic"] for lesson in lessons.values()} == set(course["topics"])
+        for item in questions.values():
+            if item["course_id"] == course["id"] and item.get("example_title"):
+                lesson = lessons[item["id"]]
+                assert lesson["title"] == item["example_title"] and lesson.get("figure") == item.get("figure")
         targeted = coach.start(path, "a", "s", coach.QuizInput(kind="practice", topic=course["topics"][0]))
         assert all(q["topic"] == course["topics"][0] for q in targeted["questions"])
     assert graded and reference and len(history) == graded + reference

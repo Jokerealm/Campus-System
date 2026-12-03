@@ -74,6 +74,7 @@ def catalog_quiz(pool, topic, seen, rng):
     others = sorted(candidates[1:], key=lambda q: (q["stem"] in seen, q["topic"] == first["topic"]))
     return [{"id": uuid4().hex, "bank_id": q["id"], "topic": q["topic"], "stem": q["stem"],
              "question_type": q["question_type"], "options": q["options"], "answer": q["answer"],
+             **({"figure": q["figure"]} if q.get("figure") else {}),
              **({"listening": q["listening"]} if q.get("listening") else {}),
              "grading": grading_mode(q),
              "explanation": q["analysis"]} for q in [first, *others[:1]]]
@@ -185,7 +186,7 @@ def _public_quiz(row):
     result = []
     for q in questions:
         item = {k: q[k] for k in ("id", "topic", "stem")}
-        item.update({k: q[k] for k in ("options", "grading", "question_type", "bank_id") if k in q})
+        item.update({k: q[k] for k in ("options", "grading", "question_type", "bank_id", "figure") if k in q})
         if q.get("listening"):
             media = q["listening"]
             item["listening"] = media if row["submitted_at"] else {k: media[k] for k in ("lang", "audio")}
@@ -286,10 +287,15 @@ def report(path, tenant, student):
     catalog = load_catalog()
     course = course_for(profile["book"]) if profile else None
     if course:
-        worked = {q["topic"]: q for q in course_questions(course["id"])}
-        lessons = [{"topic": topic, "method": example["stem"] + ("\n" + "\n".join(example["options"]) if example["options"] else ""),
-                    **({"listening": example["listening"]} if example.get("listening") else {}),
-                    "example": example["answer"] + "　" + example["analysis"]} for topic, example in worked.items()]
+        pool = course_questions(course["id"])
+        # Keep one standard example for every topic, alongside the worked examples selected for teaching.
+        standard = {q["topic"]: q for q in pool if not q.get("example_title")}
+        worked = [q for q in pool if q.get("example_title") or standard.get(q["topic"]) is q]
+        lessons = [{"topic": q["topic"], "id": q["id"], "title": q.get("example_title", q["topic"]),
+                    "method": "\n".join([q["stem"], *q["options"]]),
+                    **({"figure": q["figure"]} if q.get("figure") else {}),
+                    **({"listening": q["listening"]} if q.get("listening") else {}),
+                    "example": q["answer"] + "　" + q["analysis"]} for q in worked]
     else:
         lessons = [{"topic": t, "method": LESSONS[t][0], "example": LESSONS[t][1]}
                    for t in TOPICS[profile["book"]][profile["grade"]]] if profile else []

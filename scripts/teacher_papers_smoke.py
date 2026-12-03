@@ -75,8 +75,14 @@ def check(db_path):
             course = next(c for c in overview["courses"] if c["stage"] == "初中" and c["subject"] == "数学")
             rows = client.get(bank, params={"course_id": course["id"]}).json()["data"]["questions"]
             assert len(rows) >= 2 and all(q["course_id"] == course["id"] for q in rows)
+            examples = {q["id"]: q for q in client.get("/curriculum/tutor-examples").json()["data"]}
+            for item in teacher_papers.load_catalog()["questions"]:
+                if item.get("example_title"):
+                    example = examples[item["id"]]
+                    assert example["label"] == item["example_title"] and example["analysis"] == item["analysis"]
+            figure_question = next(q for q in rows if q.get("figure"))
             assert client.get(bank, params={"course_id": "missing"}).status_code == 404
-            selection = [{"question_id": rows[1]["id"], "points": 2.5}, {"question_id": rows[0]["id"], "points": 3}]
+            selection = [{"question_id": figure_question["id"], "points": 2.5}, {"question_id": rows[0]["id"], "points": 3}]
             draft = {"title": "数学单元练习", "course_id": course["id"], "items": selection, "request_id": str(uuid4())}
             with ThreadPoolExecutor(2) as pool:
                 first, retried = pool.map(lambda _: client.post(papers, json=draft), range(2))
@@ -104,13 +110,14 @@ def check(db_path):
                 assert word.status_code == 200 and ".docx" in word.headers["Content-Disposition"]
                 doc = Document(BytesIO(word.content))
                 text = "\n".join(p.text for p in doc.paragraphs)
-                assert text.index(rows[1]["stem"]) < text.index(rows[0]["stem"])
+                assert text.index(figure_question["stem"]) < text.index(rows[0]["stem"])
+                assert doc.inline_shapes[0]._inline.docPr.get("descr") == figure_question["figure"]["alt"]
                 assert "2.5 分" in text and "满分 5.5 分" in text
                 assert ("参考答案与解析" in text) == show_key
                 if show_key:
-                    assert rows[1]["analysis"] in text and rows[0]["answer"] in text
+                    assert figure_question["analysis"] in text and rows[0]["answer"] in text
                 else:
-                    assert rows[1]["analysis"] not in text
+                    assert figure_question["analysis"] not in text
             for actor in (main.ActorContext("teacher_alice", "teacher", "school_b", True),
                           main.ActorContext("teacher_bob", "teacher", "school_a", True)):
                 assert client.get(papers).json()["data"]["items"] == []

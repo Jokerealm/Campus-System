@@ -105,13 +105,13 @@ function TaskForm({ kind, analysis, request, course, sample }: {
   }
 
   const weakest = analysis?.knowledge_diagnostics.slice().sort((a, b) => a.score_rate - b.score_rate)[0];
-  const topic = weakest?.name || sample?.topic || course?.topics[0] || "";
-  const source = analysis?.question_analysis.find(q => !q.images?.length && (q.stem_text || q.stem_markdown)
+  const topic = sample?.topic || weakest?.name || course?.topics[0] || "";
+  const source = !sample && analysis?.question_analysis.find(q => !q.images?.length && (q.stem_text || q.stem_markdown)
     && (!weakest || weakest.related_question_nos.includes(q.question_no)));
   const sourceText = source ? [source.stem_text || source.stem_markdown, ...(source.options || []).map(o => o.label + ". " + o.text)].join("\n") : sample ? [sample.stem, ...sample.options].join("\n") : "";
   const sampleChoice = Boolean(sample?.options.length && /^[A-H]$/.test(sample.answer));
   const presets: Record<Kind, [string, string][]> = {
-    lesson: [[`帮我备一节${topic}课`, `用一课时讲解${topic}，给出引入问题、例题和随堂检查。`],
+    lesson: [[`帮我备一节${topic}课`, `用一课时讲解${topic}，给出引入问题、例题和随堂检查。` + (sample ? "\n课堂例题：" + sourceText : "")],
       ["设计一道课堂导入题", `为${topic}设计一段五分钟课堂导入，附提问顺序和预期回答。`]],
     variants: sourceText ? [[source ? `围绕第 ${source.question_no} 题出变式` : `用${topic}样题出变式`, sourceText]] : [],
     paper: [[`出一份${topic}小测`, `围绕${topic}出一套由易到难的小测，每题附评分点。`],
@@ -198,11 +198,14 @@ export default function TeacherTools({ examKey, analysis, request, downloadWord 
   const [visitedComposer, setVisitedComposer] = useState(active === "composer");
   const [courses, setCourses] = useState<Course[]>([]);
   const [chosenCourse, setChosenCourse] = useState<string>();
-  const [sample, setSample] = useState<Question>();
+  const [samples, setSamples] = useState<Question[]>([]);
+  const [sampleId, setSampleId] = useState("");
   const [courseError, setCourseError] = useState("");
   const [retry, setRetry] = useState(0);
   const courseId = chosenCourse ?? (analysis ? "" : courses[0]?.id || "");
   const course = courses.find(item => item.id === courseId);
+  const courseSamples = samples.filter(q => q.course_id === courseId);
+  const sample = courseSamples.find(q => q.id === sampleId) || courseSamples[0];
   useEffect(() => {
     const controller = new AbortController();
     setCourseError("");
@@ -216,7 +219,10 @@ export default function TeacherTools({ examKey, analysis, request, downloadWord 
     const controller = new AbortController();
     setCourseError("");
     request<Bank>("/teacher/paper-bank?course_id=" + encodeURIComponent(courseId), { signal: controller.signal }).then(bank => {
-      if (!controller.signal.aborted) setSample(bank.questions[0]);
+      if (!controller.signal.aborted) {
+        const readable = bank.questions.filter(q => !q.listening);
+        setSamples(readable.filter(q => q.example_title || q === readable[0]));
+      }
     }).catch(() => { if (!controller.signal.aborted) setCourseError("该课程的示例题暂时无法读取。"); });
     return () => controller.abort();
   }, [courseId, request, retry]);
@@ -248,11 +254,14 @@ export default function TeacherTools({ examKey, analysis, request, downloadWord 
     </div>
     <div id="paper-composer" hidden={active !== "composer"}>{visitedComposer && <PaperComposer request={request} downloadWord={downloadWord}/>}</div>
     {active !== "composer" && <>
-      <label className="teaching-course">参考课程<select value={courseId} onChange={e => setChosenCourse(e.target.value)}>
+      <div className="teaching-course-pickers"><label className="teaching-course">参考课程<select value={courseId} onChange={e => { setChosenCourse(e.target.value); setSampleId(""); }}>
         <option value="">{analysis ? "使用本场考试" : "按输入材料"}</option>
         {[...new Set(courses.map(c => c.stage))].map(stage => <optgroup key={stage} label={stage}>
           {courses.filter(c => c.stage === stage).map(c => <option key={c.id} value={c.id}>{stage} · {c.subject}</option>)}</optgroup>)}
       </select></label>
+      {sample && courseSamples.length > 1 && active !== "adjust" && <label className="teaching-course">参考例题<select value={sample.id} onChange={e => setSampleId(e.target.value)}>
+        {courseSamples.map(q => <option key={q.id} value={q.id}>{q.example_title || q.topic}</option>)}
+      </select></label>}</div>
       {courseError && <p className="teaching-error" role="status">{courseError} <button type="button" onClick={() => setRetry(v => v + 1)}>重试</button></p>}
     </>}
     {kinds.map(kind => <div key={kind} hidden={kind !== active}>
