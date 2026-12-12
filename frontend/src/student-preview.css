@@ -1,0 +1,113 @@
+.student-preview {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  color: var(--ink);
+}
+.student-preview > div:not([hidden]):has(> .preview-videos) { display: grid; gap: 20px; }
+.student-preview :is(h2, h3, p) { margin: 0; }
+.student-preview h2 { font-size: clamp(1.28rem, 2vw, 1.7rem); line-height: 1.4; }
+.student-preview h3 { font-size: 1.12rem; }
+.student-preview :is(.preview-anchor, .preview-panel) { scroll-margin-top: calc(var(--section-top, 72px) + 75px); outline: none; }
+.student-preview .preview-anchor { height: 0; margin-bottom: -18px; }
+.student-preview :is(button, small), .preview-actions, .preview-heading, .preview-poster > span, .preview-caption > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.student-preview button { padding-inline: 14px; }
+.student-preview button:disabled { cursor: default; }
+.student-preview button.primary, .student-preview button.primary:hover {
+  color: #fff; background: linear-gradient(120deg, #1f62ab, #2371b7);
+  box-shadow: none;
+}
+[data-theme="dark"] .student-preview button.primary { color: #102746; background: #92caff; }
+.student-preview button[aria-pressed="true"] {
+  color: var(--brand-deep); background: var(--brand-soft); border-color: var(--brand);
+}
+[data-theme="dark"] .student-preview button[aria-pressed="true"] { color: var(--brand-bright); }
+.preview-heading, .preview-actions { flex-wrap: wrap; }
+.preview-heading { display: flex; justify-content: space-between; gap: 12px; }
+.preview-heading > span, .preview-panel > p, .preview-exercise > strong { color: var(--ink-2); }
+.student-preview .preview-actions select { min-width: 96px; width: auto; margin: 0; }
+.preview-videos, .preview-topics, .preview-layout { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.preview-videos > button.preview-tile, .preview-topics > button, .preview-panel {
+  border: 1px solid var(--line-2); border-radius: var(--radius-lg); background: var(--panel);
+  text-align: left; overflow-wrap: anywhere; min-width: 0; backdrop-filter: var(--glass);
+}
+.preview-videos > button.preview-tile {
+  display: grid; align-content: start; gap: 0; padding: 0; overflow: hidden;
+}
+.student-preview :is(.preview-videos, .preview-topics) > button:hover {
+  transform: translateY(-2px); border-color: var(--brand); color: var(--ink);
+}
+.preview-poster { position: relative; display: block; }
+.preview-poster img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.preview-poster > span {
+  position: absolute; right: 10px; bottom: 10px; gap: 5px; color: #fff; font-size: .82rem;
+  padding: 3px 8px; background: #102544e0; border-radius: 7px;
+}
+.preview-caption {
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 3px 8px;
+  padding: 14px 17px; font-size: .86rem; color: var(--ink-2);
+}
+.preview-caption strong { font-size: 1.12rem; grid-column: 1 / -1; color: var(--ink); }
+.preview-caption > span:last-child { color: var(--brand-deep); }
+[data-theme="dark"] .preview-caption > span:last-child { color: var(--brand-bright); }
+.preview-topics { gap: 10px; }
+.preview-topics > button { justify-content: space-between; padding: 15px; }
+.preview-topics > button small { color: var(--ink-2); white-space: nowrap; }
+.preview-topics > button > svg { color: var(--green); }
+.preview-layout { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: start; }
+.preview-panel {
+  display: grid; gap: 15px; padding: clamp(15px, 2vw, 26px); line-height: 1.72;
+}
+.preview-panel video {
+  display: block; width: 100%; max-height: 62vh; aspect-ratio: 16 / 9; object-fit: contain;
+  border-radius: var(--radius); background: #0a1626;
+}
+.preview-panel details { padding-top: 12px; border-top: 1px solid var(--line-2); }
+.preview-panel summary { color: var(--brand-deep); cursor: pointer; }
+[data-theme="dark"] .preview-panel summary { color: var(--brand-bright); }
+.preview-panel details[open] summary { margin-bottom: 10px; }
+.preview-panel ol { padding-left: 1.4rem; margin-bottom: 0; }
+.preview-panel li + li { margin-top: 8px; }
+.preview-panel .preview-heading button { min-height: 36px; min-width: 36px; padding: 4px 10px; gap: 3px; }
+.preview-exercise, .preview-example, .preview-options, .preview-feedback, .preview-results {
+  display: grid; gap: 12px; min-width: 0;
+}
+.preview-options { gap: 8px; }
+.preview-options label {
+  display: flex; align-items: baseline; gap: 10px; padding: 11px 13px; margin: 0;
+  border: 1px solid var(--line-2); border-radius: var(--radius);
+  cursor: pointer; color: var(--ink);
+}
+.preview-options label:has(:disabled) { cursor: default; }
+.preview-options label:is(:hover, :focus-within, :has(:checked)) {
+  background: var(--brand-soft); border-color: var(--brand);
+}
+.preview-options label.right { border-color: var(--green); background: var(--green-soft); }
+.preview-options label.wrong { border-color: var(--red); background: var(--red-soft); }
+.preview-options label svg { align-self: center; flex: none; margin-left: auto; color: var(--green); }
+.preview-options input:is([type="radio"], [type="checkbox"]) {
+  flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--brand-deep); transform: translateY(2px);
+}
+.preview-exercise :is(textarea, input[inputmode]) { width: 100%; resize: vertical; }
+.preview-written { white-space: pre-wrap; }
+.preview-feedback { background: var(--brand-soft); border-radius: var(--radius); padding: 14px; gap: 6px; }
+.preview-results button:not(.primary) { justify-content: space-between; }
+@media (max-width: 880px) {
+  .preview-layout { grid-template-columns: minmax(0, 1fr); }
+  .preview-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .preview-caption { grid-template-columns: 1fr; }
+}
+@media (max-width: 660px) {
+  .preview-videos, .preview-topics { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .preview-videos > button.preview-tile { grid-template-columns: 40% 1fr; align-items: stretch; }
+  .preview-poster img { height: 100%; }
+  .preview-poster > span { bottom: 5px; right: 5px; font-size: .75rem; }
+  .preview-caption { padding: 10px 13px; line-height: 1.5; }
+  .preview-caption strong { font-size: 1rem; }
+  .preview-heading { gap: 8px; }
+  .student-preview button { padding-inline: 11px; }
+}

@@ -47,6 +47,23 @@
 .student-page .student-answer-result { margin: 16px 0; border-left: 3px solid var(--brand); border-top: 0; padding: 14px 18px; background: var(--brand-soft); border-radius: var(--radius-sm, 8px); }
 .student-page .student-answer-result summary { cursor: pointer; }
 .student-page .student-answer-result p { margin: 0; color: var(--ink-2); }
+.student-page .student-history-list { grid-template-columns: minmax(0,1fr); }
+.student-page .student-history-row { grid-template-columns: minmax(0, 1fr) fit-content(35%); overflow-wrap: anywhere; }
+.student-page .student-history-row > div { grid-template-columns: minmax(0,1fr); }
+.student-page .student-history-row .math-preview { white-space: normal; overflow-wrap: anywhere; }
+.student-page .student-history-row.reference > div:last-child strong { color: var(--ink-2); }
+.student-page .history-more { display: block; margin: 16px auto 0; }
+@media (max-width: 640px) {
+  .student-page .student-history-head { display: grid; grid-template-columns: minmax(0,1fr); }
+  .student-page .student-history-head > div:first-child { display: flex; align-items: baseline; gap: 10px; }
+  .student-history-actions { gap: 5px; justify-content: flex-start; }
+  .student-page .student-history-actions button { flex: 1 0 auto; padding-inline: 5px; font-size: .82rem; }
+  .student-page .student-history-row { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .student-page .student-history-row > div:last-child {
+    grid-template-columns: auto minmax(0,1fr); justify-items: start; align-items: baseline; gap: 12px;
+    border-top: 1px solid var(--line-2); padding-top: 8px;
+  }
+}
 @media (max-width: 800px) {
   .student-page .student-practice-layout { grid-template-columns: minmax(0, 1fr); }
   .student-page .student-practice-list { position: static; }

@@ -1,0 +1,73 @@
+.pi { display: grid; gap: 16px; }
+.pi-files { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.pi-files > div { position: relative; border: 1.5px dashed var(--line); border-radius: 14px; }
+.pi-files label { display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; min-height: 186px; padding: 15px; cursor: pointer; }
+.pi-files label > svg, .pi-files span, .pi-actions strong { color: var(--paper-accent); }
+.pi-files input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.pi-files strong { color: var(--ink); font-size: 1rem; display: flex; align-items: center; gap: 7px; }
+.pi-files small { color: var(--ink-3); font-weight: 400; font-size: .8rem; }
+.pi-files span { display: flex; align-items: center; gap: 6px; max-width: 100%; overflow-wrap: anywhere; }
+.pi-files span svg, .pi-line svg { flex-shrink: 0; }
+.pi-files > div:hover, .pi-files > div:focus-within, .pi-files [data-attached=true] { background: var(--brand-soft); border-color: var(--brand); }
+.pi-files > div:focus-within { outline: 2px solid var(--brand); }
+.pi-files [data-attached=true] { border-style: solid; }
+.pi-files button { position: absolute; top: 6px; right: 6px; padding: 6px; background: transparent; border: none; min-height: 32px; }
+.pi-header, .pi-header label, .pi-details label, .pi-details { display: grid; gap: 6px; min-width: 0; }
+.pi-header { grid-template-columns: auto minmax(0, 1fr) minmax(135px, .28fr) 108px; gap: 12px; align-items: end; }
+.pi input, .pi select, .pi textarea { min-width: 0; width: 100%; padding: 6px 10px; font: inherit; }
+.pi textarea { min-height: 84px; resize: vertical; }
+.pi-notes { display: grid; gap: 8px; font-size: .87rem; }
+.pi-notes summary { cursor: pointer; color: var(--paper-accent); width: fit-content; }
+.pi-notes pre, .pi-notes ul { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; background: var(--brand-soft); max-height: 160px; overflow: auto; border-radius: 10px; padding: 10px 12px 10px 30px; }
+.pi-line { display: grid; grid-template-columns: 40px minmax(0,1fr) 105px minmax(118px, .55fr) 68px; align-items: center; text-align: left; gap: 10px; padding: 8px 12px; }
+.pi-labels { background: var(--brand-soft); border-radius: 8px; color: var(--ink-2); font-size: .85rem; }
+.pi-list { list-style: none; padding: 0; margin: -12px 0 0; min-width: 0; max-height: min(50vh, 560px); overflow: auto; scrollbar-width: thin; }
+.pi-item { border-bottom: 1px solid var(--line-2); font-size: .9rem; }
+.pi-line button { min-width: 0; font: inherit; background: transparent; border: 0; padding: 0; justify-content: space-between; text-align: left; box-shadow: none; }
+.pi-line button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pi-line button small { flex-shrink: 0; color: var(--paper-accent); }
+.pi-figures { min-width: 0; grid-column: 1/-1; }
+.pi-figures > div { display: flex; overflow: auto; gap: 10px; padding: 6px 2px; }
+.pi-figures button { flex-direction: column; padding: 6px; }
+.pi-figures img { width: 138px; height: 98px; object-fit: contain; background: white; }
+.pi-saved-figure { display: block; max-height: 200px; max-width: 100%; padding: 8px; background: white; border-radius: 10px; }
+.pi-figures button[aria-pressed=true] { border-color: var(--brand); background: var(--brand-soft); color: var(--paper-accent); }
+.pi-line button[aria-expanded=true] svg { transform: rotate(180deg); }
+.pi-line b { color: var(--paper-accent); font-variant-numeric: tabular-nums; }
+.pi-details { grid-template-columns: repeat(auto-fit,minmax(min(100%, 230px),1fr)); gap: 10px; padding: 4px 12px 14px; }
+.pi-item .teaching-error { margin: 0 12px 10px; }
+.pi-actions, .pi-actions > div, .pi-notes details > div, .pi-originals { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pi-actions { justify-content: space-between; }
+.pi-actions input { max-width: 72px; }
+.pi-actions span, .pi-originals span, .pi-originals small { color: var(--ink-3); font-size: .83rem; }
+.pi-originals button, .pi button { font-size: .88rem; }
+.pi-notes details > div { margin-top: 8px; }
+.pi-notes details input { flex: 1; min-width: 180px; }
+.pi-originals span { flex: 1 1 280px; }
+@media (min-width: 1030px) {
+  .paper-history .paper-actions { grid-template-columns: minmax(0,1fr) auto; }
+  .paper-history .paper-secondary { grid-column: 1/-1; justify-content: start; }
+}
+@media (max-width: 720px) {
+  .pi-files { grid-template-columns: 1fr; gap: 10px; }
+  .pi-files label { display: grid; min-height: 88px; grid-template-columns: 32px minmax(0,1fr); gap: 5px 12px; padding-right: 36px; }
+  .pi-files label > svg { grid-row: span 2; }
+  .pi-header { grid-template-columns: 1fr 110px; }
+  .pi-header button, .pi-header label:first-of-type { grid-column: 1/-1; }
+  .pi-header button { justify-self: start; }
+  .pi-line { grid-template-columns: 26px minmax(80px,.9fr) minmax(76px,1fr) 50px; gap: 6px; padding-inline: 2px; }
+  .pi-line button { grid-row: 1; grid-column: 2/-1; }
+  .pi-line select { grid-column: 2; }
+  .pi-labels span:nth-child(2) { display: none; }
+  .pi-line input, .pi-line select { padding-inline: 5px; }
+  .pi-actions > div:last-child { flex: 1 1 100%; justify-content: space-between; }
+  .pi-actions > button { width: 100%; }
+}
+@media (max-width: 500px) {
+  .paper-view-tabs { gap: 0; justify-content: space-between; }
+  .paper-view-tabs button { font-size: .86rem; gap: 4px; }
+  .pi-actions button { padding-inline: 8px; }
+}
+@media (max-width: 380px) {
+  .paper-view-tabs svg { display: none; }
+}

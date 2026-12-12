@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ArrowDown, ArrowUpRight, BookOpen, Camera, ChartNoAxesCombined, CheckCheck,
-  ClipboardPenLine, FileChartColumnIncreasing, GraduationCap, Menu, School, UsersRound, X,
+  ArrowUpRight, BookOpen, Camera, ChartNoAxesCombined, ChevronRight, ClipboardPenLine,
+  FlaskConical, Menu, MessagesSquare, Target, TrendingUp, X, Users, ScanLine, Contact, BookOpenCheck,
 } from "lucide-react";
 import { CampusAtmosphere } from "./CampusAtmosphere";
+import { RoleIllustration } from "./RoleIllustration";
 import { appUrl, scienceUrl, tutorUrl, type WorkspaceMode } from "./campus-routes";
 import "./workspace.css";
 
@@ -12,22 +13,21 @@ export type { WorkspaceMode } from "./campus-routes";
 export { appUrl, scienceUrl } from "./campus-routes";
 
 const roles = [
-  { mode: "school", label: "学校空间", detail: "学期考试与成绩汇总", Icon: School },
-  { mode: "teacher", label: "教师空间", detail: "备课、批阅与班级学情", Icon: ClipboardPenLine },
-  { mode: "parent", label: "家长空间", detail: "练习进度与学习诊断", Icon: UsersRound },
-  { mode: "student", label: "学生空间", detail: "拍照错题与专项练习", Icon: GraduationCap },
+  { mode: "school", label: "学校空间", detail: "全校学情与账号绑定" },
+  { mode: "teacher", label: "教师空间", detail: "备课、判卷与班级学情" },
+  { mode: "student", label: "学生空间", detail: "课前预习与自主练习" },
+  { mode: "parent", label: "家长空间", detail: "孩子的学习报告与班级概况" },
 ] as const;
 
-export function CampusShell({ mode, appearance, identity, children }: {
-  mode: WorkspaceMode; appearance: ReactNode; identity?: ReactNode; children: ReactNode;
+export function CampusShell({ mode, appearance, identity, children, signedIn }: {
+  mode: WorkspaceMode; appearance: ReactNode; identity?: ReactNode; children: ReactNode; signedIn?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const header = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
     const dismiss = (event: PointerEvent) => {
-      if (!header.current?.contains(event.target as Node)) setOpen(false);
+      if (!(event.target as Element).closest("#campus-pages, .campus-menu-btn")) setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -50,13 +50,13 @@ export function CampusShell({ mode, appearance, identity, children }: {
   ];
   return <div className={`campus-shell space-${mode}`}>
     <CampusAtmosphere />
-    <header ref={header} className="product-nav customer-nav campus-global-nav">
+    <header className="product-nav customer-nav campus-global-nav">
       <a className="product-mark brand-logo" href={appUrl("home")} aria-label="Campus 智能讲评首页">
         <img src="/images/campus-brand-logo-clean.png" alt="Campus 智能讲评" />
       </a>
       <nav id="campus-pages" className={`product-tabs campus-page-links ${open ? "is-open" : ""}`} aria-label="校园导航">
-        {pages.map(({key,href,label}) => <a key={key} className={mode === key ? "active" : undefined}
-          aria-current={mode === key ? "page" : undefined} href={href}><span className="nav-dot" aria-hidden="true" />{label}</a>)}
+        {pages.filter(page => !signedIn || [mode, "science", "tutor"].includes(page.key)).map(({key,href,label}) => <a key={key} className={mode === key ? "active" : undefined}
+          aria-current={mode === key ? "page" : undefined} href={href}>{label}</a>)}
       </nav>
       <div className="nav-right campus-nav-actions">
         {identity}{appearance}
@@ -71,52 +71,47 @@ export function CampusShell({ mode, appearance, identity, children }: {
 type ResourceCounts = { curriculum_question_count?: number; paper_count: number; question_count: number; knowledge_point_count: number };
 export function CampusHome({loadReadiness}: {loadReadiness: () => Promise<{facts: ResourceCounts}>}) {
   const [counts, setCounts] = useState<ResourceCounts | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
     let active = true;
-    loadReadiness().then(data => { if (active) setCounts(data.facts); }).catch(() => {});
+    setUnavailable(false);
+    loadReadiness().then(data => { if (active) setCounts(data.facts); }).catch(() => { if (active) setUnavailable(true); });
     return () => { active = false; };
-  }, [loadReadiness]);
-  const metrics = [["历史试卷", counts?.paper_count], ["题库资源", counts && counts.question_count + (counts.curriculum_question_count || 0)], ["知识点", counts?.knowledge_point_count]] as const;
+  }, [loadReadiness, revision]);
+  const metrics = [["历史试卷", counts?.paper_count], ["题库总量", counts && counts.question_count + (counts.curriculum_question_count || 0)], ["其中课程题", counts?.curriculum_question_count]] as const;
   const shortcuts = [
-    { label: "学期考试汇总", Icon: FileChartColumnIncreasing, url: appUrl("school") },
-    { label: "AI 教学工具", Icon: ClipboardPenLine, url: appUrl("teacher", "#teacher-tools") },
-    { label: "题库组卷", Icon: BookOpen, url: appUrl("teacher", "#paper-composer") },
-    { label: "拍照收录错题", Icon: Camera, url: appUrl("student", "#notebook") },
+    { label: "账号绑定", Icon: Contact, url: appUrl("school", "#roster") },
+    { label: "我的班级", Icon: Users, url: appUrl("teacher", "#classes") },
+    { label: "扫描判卷", Icon: ScanLine, url: appUrl("teacher", "#scan-grading") },
+    { label: "课前预习", Icon: BookOpenCheck, url: appUrl("student", "#preview") },
     { label: "班级考试分析", Icon: ChartNoAxesCombined, url: appUrl("teacher", "#workspace") },
-    { label: "孩子的学习诊断", Icon: CheckCheck, url: appUrl("parent") },
-    { label: "学生 AI 陪跑", Icon: BookOpen, url: appUrl("student", "#coach") },
+    { label: "题库组卷", Icon: BookOpen, url: appUrl("teacher", "#paper-composer") },
+    { label: "AI 教学工具", Icon: ClipboardPenLine, url: appUrl("teacher", "#teacher-tools") },
+    { label: "理科实验室", Icon: FlaskConical, url: scienceUrl("home") },
+    { label: "拍照收录错题", Icon: Camera, url: appUrl("student", "#notebook") },
+    { label: "考点专项练习", Icon: Target, url: appUrl("student", "#student-practice?topics") },
+    { label: "学习诊断", Icon: TrendingUp, url: appUrl("student", "#student-report") },
+    { label: "AI 答疑", Icon: MessagesSquare, url: tutorUrl("home") },
   ];
   return <main className="campus-home">
-    <header className="teacher-hero campus-home-hero">
-      <div className="hero-copy">
-        <h1>智慧校园<br/><span className="accent">AI 工作台</span></h1>
-        <p className="hero-subtitle">选择你的身份，进入考试管理、课堂教学或个人学习空间。</p>
-        <div className="hero-stats" aria-label="教学资源">
-          {metrics.map(([label, count]) => <div className="hero-stat" key={label}><strong>{count?.toLocaleString("zh-CN") ?? "—"}</strong><span>{label}</span></div>)}
-        </div>
-        <div className="hero-actions"><a className="button-link primary" href="#campus-tools">常用工具 <ArrowDown size={16}/></a></div>
-      </div>
-      <nav className="hero-visual campus-roles" aria-label="角色空间" id="role-spaces">
-        <div className="hv-scan" aria-hidden="true" />
-        <div className="hv-frame">
-          <div className="hv-chrome">
-            <div className="hv-dots" aria-hidden="true"><span/><span/><span/></div>
-            <h2>角色空间</h2>
-            <span className="hv-meta">{new Date().toLocaleDateString("zh-CN", {month: "long", day: "numeric"})}</span>
-          </div>
-          <div className="campus-role-grid">
-            {roles.map(({mode, label, detail, Icon}) => <a href={appUrl(mode)} className="hv-stat campus-role-link" key={mode}>
-              <span className="role-icons"><Icon size={23}/><ArrowUpRight size={15}/></span>
-              <strong>{label}</strong><span>{detail}</span>
-            </a>)}
-          </div>
-        </div>
+    <header className="campus-home-hero">
+      <h1>智慧校园 <span>AI 工作台</span></h1>
+      <nav className="campus-roles" aria-label="角色空间" id="role-spaces">
+        {roles.map(({mode, label, detail}) => <a href={appUrl(mode)} className={`campus-role-link role-${mode}`} key={mode}>
+          <strong>{label}<ArrowUpRight size={18} aria-hidden="true" /></strong><span>{detail}</span>
+          <RoleIllustration role={mode} />
+        </a>)}
       </nav>
+      {unavailable ? <div className="campus-counts" role="status">资源统计暂不可用<button onClick={() => setRevision(n => n + 1)}>重试</button></div>
+        : <dl className="campus-counts" aria-label="教学资源">
+          {metrics.map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count?.toLocaleString("zh-CN") ?? "—"}</dd></div>)}
+        </dl>}
     </header>
     <section id="campus-tools" className="campus-tools">
       <h2>常用工具</h2>
       <div className="campus-shortcuts">{shortcuts.map(({label,Icon,url}) =>
-        <a href={url} key={label}><Icon size={20}/><strong>{label}</strong><ArrowUpRight size={15}/></a>)}</div>
+        <a href={url} key={label}><Icon size={20} aria-hidden="true"/>{label}<ChevronRight size={16} aria-hidden="true"/></a>)}</div>
     </section>
   </main>;
 }

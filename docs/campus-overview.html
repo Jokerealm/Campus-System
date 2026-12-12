@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus 智能讲评 · 校方、教师、学生、家长四位一体</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9f1fc; color: #0a2550; font-family: "Microsoft YaHei","PingFang SC",sans-serif; }
+main { max-width: 210mm; min-height: 296mm; margin: auto; padding: 32px 48px; background: linear-gradient(160deg,#e5f2ff 0%,white 37%); position: relative; overflow: hidden; }
+header,footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; position: relative; z-index: 1; }
+header img { width: 166px; }
+header span { color: #325786; font-size: 14px; letter-spacing: 2px; }
+h1 { position: relative; font-size: 46px; line-height: 1.24; letter-spacing: -1px; margin: 31px 0 14px; }
+h1 span { color: #1568d6; }
+.plane { position: absolute; width: 320px; right: 24px; top: 71px; }
+p { margin: 0; line-height: 1.72; color: #3b5474; font-size: 16px; }
+.intro { position: relative; font-size: 17px; }
+.numbers { display: grid; grid-template-columns: 1fr 1fr 1.23fr 1.23fr; border-radius: 16px; padding: 17px 0; color: white; background: linear-gradient(108deg,#12386b,#115bbe); margin: 26px 0 14px; }
+.numbers div { text-align: center; font-size: 15px; }
+.numbers div + div { border-left: 1px solid #ffffff40; }
+.numbers b { font: bold 29px Arial,sans-serif; margin-right: 6px; }
+article { display: grid; grid-template-columns: 112px 1fr; gap: 26px; align-items: center; padding: 20px 0; }
+article + article { border-top: 1px solid #dae4f1; }
+.role-illustration { width: 100%; --paper: color-mix(in srgb,currentColor 16%,white); --mid: color-mix(in srgb,currentColor 55%,white); }
+h2 { display: flex; align-items: center; margin: 0 0 7px; font-size: 21px; line-height: 1.4; }
+h2 span { color: var(--title); padding-right: 16px; margin-right: 16px; border-right: 1px solid #c6d5e7; }
+aside { background: #eff6ff; padding: 19px 24px; border-radius: 16px; margin-top: 7px; }
+aside h2 { font-size: 18px; color: #1459b4; }
+aside p { font-size: 15px; }
+footer { margin-top: 24px; color: #58708e; font-size: 12px; }
+@media screen and (max-width: 695px) {
+  main { padding: 20px; }
+  header img { width: 129px; }
+  header span { font-size: 11px; letter-spacing: 0; }
+  h1 { font-size: 30px; }
+  .plane { width: 40%; top: 67px; }
+  .intro, p { font-size: 15px; }
+  .numbers { grid-template-columns: 1fr 1fr; row-gap: 12px; }
+  .numbers div:nth-child(3) { border: 0; }
+  article { gap: 10px; grid-template-columns: 56px 1fr; align-items: start; }
+  h2 { font-size: 17px; display: block; }
+  h2 span { border: 0; display: block; margin: 0; }
+  footer { align-items: start; flex-direction: column; gap: 6px; }
+}
+</style>
+<main>
+<header><img src="../frontend/public/images/campus-brand-logo-clean.png" alt="Campus 智能讲评"><span>初高中教学与学习平台</span></header>
+<svg class="plane" viewBox="0 0 355 201" fill="none" aria-hidden="true">
+  <circle cx="248" cy="98" r="95" stroke="#bddbfc"/><circle cx="248" cy="98" r="68" fill="#ddedff"/>
+  <path d="M4 132C85 209 193 161 148 130C114 105 84 175 169 160Q208 152 226 123" stroke="#4799ed" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M151 85 307 37 260 154 219 111Z" fill="#73bbff"/><path d="M151 85 307 37 209 101Z" fill="#3789f1"/>
+  <path d="M209 101 307 37 224 114 213 141Z" fill="#164ca7"/><path d="M213 141 224 114 237 127Z" fill="#4099f4"/>
+  <path d="M123 48v20m-10-10h20m170 77v14m-7-7h14" stroke="#81b7f0" stroke-width="2.5"/>
+</svg>
+<h1>从课堂讲评<br><span>到家庭复习</span></h1>
+<p class="intro">校方看全校，教师看班级，学生和家长一起看学习进展。</p>
+<div class="numbers">
+  <div><b>6</b>个年级</div><div><b>9</b>门学科</div><div><b>521</b>道课程练习</div><div><b>42</b>项理科实验</div>
+</div>
+<article style="color:#347aee;--title:#195fcc">
+  <svg class="role-illustration" viewBox="0 0 144 108" fill="currentColor" aria-hidden="true"><ellipse cx="78" cy="85" rx="57" ry="12" opacity=".12"></ellipse><path d="m23 19 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm101-7 1.5 4.5L130 18l-4.5 1.5L124 24l-1.5-4.5L118 18l4.5-1.5Z" opacity=".53"></path><path d="M16 51 76 35l52 15v28L67 96 16 80Z" fill="var(--paper)"></path><path d="M16 51 76 35l52 15-61 18Z" fill="var(--mid)"></path><path d="M67 68 128 50v28L67 96Z" opacity=".38"></path><path d="m16 51 51 17 61-18" fill="none" stroke="currentColor" stroke-width="4"></path><g><path d="M21 60l4 1.3v13l-4-1.3z"></path><path d="M93 66l4-1.2v13l-4 1.2z"></path></g><g><path d="M29 62.6l4 1.3v13l-4-1.3z"></path><path d="M101 63.6l4-1.2v13l-4 1.2z"></path></g><g><path d="M37 65.2l4 1.3v13l-4-1.3z"></path><path d="M109 61.2l4-1.2v13l-4 1.2z"></path></g><g><path d="M45 67.8l4 1.3v13l-4-1.3z"></path><path d="M117 58.8l4-1.2v13l-4 1.2z"></path></g><path d="M49 41h37v49l-19 6-18-6Z" fill="var(--paper)"></path><path d="M67 47 86 41v49l-19 6Z" fill="var(--mid)"></path><path d="M44 39 66 19 91 39 67 47Z"></path><path d="m44 39 22-20 1 28Z" fill="var(--mid)"></path><path d="M66 21V5" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M67 6q7-4 15 1v9q-8-5-15-1Z"></path><circle cx="58" cy="57" r="6"></circle><path d="M58 53v4l3 1" fill="none" stroke="white" stroke-width="1.6"></path><path d="M53 91V79a5 5 0 0 1 10 0v15zm19-35 9-3v3l-9 3zm0 7 9-3v3l-9 3z"></path></svg>
+  <div><h2><span>校方</span>各班的学习进展如何？</h2>
+  <p>建班、分配任课教师，关联学生和家长。校长可以查看全校及各班的练习参与、预习进度与考试表现，也能按学期查考试明细。</p></div>
+</article>
+<article style="color:#7462dc;--title:#6346bd">
+  <svg class="role-illustration" viewBox="0 0 144 108" fill="currentColor" aria-hidden="true"><ellipse cx="78" cy="85" rx="57" ry="12" opacity=".12"></ellipse><path d="m23 19 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm101-7 1.5 4.5L130 18l-4.5 1.5L124 24l-1.5-4.5L118 18l4.5-1.5Z" opacity=".53"></path><path d="M14 63 80 41l48 18v13L62 95 14 76Z"></path><path d="m16 64 46 17 64-21v9L62 91 16 74Z" fill="var(--paper)"></path><path d="m62 81 64-21v9L62 91Z" fill="var(--mid)"></path><path d="m14 62 66-22 48 18-66 24Z" fill="var(--mid)"></path><path d="M27 47 83 29l39 15v13L66 76 27 61Z"></path><path d="m31 50 35 13 53-17v8L66 72 31 59Z" fill="var(--paper)"></path><path d="m31 50 35 13v9L31 59Z" fill="var(--mid)"></path><path d="M27 48 83 29l40 15-57 20Z" fill="var(--mid)"></path><path d="m78 59 9-3v16l-5-2-4 5Z"></path><g transform="rotate(-39 83 32)"><path d="M43 25h67v14H43l-19-7Z" fill="var(--paper)"></path><path d="M43 25h57v14H43Z"></path><path d="M43 25h57v6H43Z" fill="var(--mid)"></path><path d="M24 32 32 29v6Zm81-7h7q5 0 5 7t-5 7h-7Z"></path></g></svg>
+  <div><h2><span>教师</span>判完一份卷，怎样跟进每个学生？</h2>
+  <p>用手机拍照或上传扫描件，系统读取标准答题卡上的填涂。教师核对后发布成绩，打开任教班级，查看每名学生需要巩固的知识点。</p></div>
+</article>
+<article style="color:#0e9e9a;--title:#007b77">
+  <svg class="role-illustration" viewBox="0 0 144 108" fill="currentColor" aria-hidden="true"><ellipse cx="78" cy="85" rx="57" ry="12" opacity=".12"></ellipse><path d="m23 19 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm101-7 1.5 4.5L130 18l-4.5 1.5L124 24l-1.5-4.5L118 18l4.5-1.5Z" opacity=".53"></path><path d="M35 48h74v27q-40 31-74 1Z" fill="var(--mid)"></path><path d="M35 48h74v18L72 82 35 65Z" opacity=".5"></path><path d="m8 43 64-29 63 29v6L72 78 8 49Z"></path><path d="m8 43 64-29 63 29-63 29Z" fill="var(--mid)"></path><path d="m8 43 64-29 63 29-63-16Z" fill="var(--paper)" opacity=".45"></path><path d="M72 43 23 52v22" fill="none" stroke="currentColor" stroke-width="3"></path><ellipse cx="72" cy="43" rx="7" ry="4"></ellipse><circle cx="23" cy="74" r="4"></circle><path d="m23 73-5 16h10Z"></path></svg>
+  <div><h2><span>学生</span>上课之前，怎样知道自己学懂了？</h2>
+  <p>选一节视频课或图文课预习，读懂例题后自己动手做。提交随堂练习看解析，记下还没想通的地方，课后再用错题本复习。</p></div>
+</article>
+<article style="color:#df8240;--title:#b85b12">
+  <svg class="role-illustration" viewBox="0 0 144 108" fill="currentColor" aria-hidden="true"><ellipse cx="78" cy="85" rx="57" ry="12" opacity=".12"></ellipse><path d="m23 19 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm101-7 1.5 4.5L130 18l-4.5 1.5L124 24l-1.5-4.5L118 18l4.5-1.5Z" opacity=".53"></path><path d="m29 51 27-29 62 20v36L73 95 29 78Z" fill="var(--paper)"></path><path d="m73 56 45-14v36L73 95Z" fill="var(--mid)"></path><path d="M18 51 48 18 91 6l37 33-50 18-30-30-23 27Z"></path><path d="M48 18 91 6l37 33-50 18Z" fill="var(--mid)"></path><path d="m91 29-9-8V8l9 4Z" fill="var(--paper)"></path><path d="m91 29 7-3V10l-7 2Z"></path><path d="m82 64 9-3v11l-9 3zm15-5 9-3v11l-9 3z"></path><path d="M51 75C21 53 43 40 51 56 60 43 79 61 51 75Z"></path><path d="m116 82 1-19" stroke="currentColor" stroke-width="3"></path><ellipse cx="117" cy="61" rx="9" ry="14"></ellipse></svg>
+  <div><h2><span>家长</span>今晚陪孩子复习什么？</h2>
+  <p>查看孩子的预习进度和逐题得分，找出值得再做的一道题。班级概况只显示汇总数据，每个家庭只看自己孩子的个人报告。</p></div>
+</article>
+<aside>
+  <h2>用一道题，试试不同的学法</h2>
+  <p>三角形的两条边长分别为 3 厘米和 4 厘米，第三边能取哪些整数值？学生可以先看讲解视频，再做专项练习。当孩子说出 2、3、4、5、6 时，家长可以追问“为什么 1 和 7 都不行？”</p>
+</aside>
+<footer><span>Campus 智能讲评　·　四位一体智慧校园工作台</span><span>内网演示版　2026 年 12 月</span></footer>
+</main>
+</html>

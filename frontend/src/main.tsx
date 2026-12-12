@@ -12,10 +12,16 @@ import { tutorUrl } from "./campus-routes";
 import { RoleDashboard } from "./RoleDashboards";
 import TeacherTools from "./TeacherTools";
 import TeacherHero from "./TeacherHero";
+import ScanGrading from "./ScanGrading";
+import StudentPreview from "./StudentPreview";
 import StudentAnswer from "./StudentAnswer";
 import LearningCoach, { type CoachReport } from "./LearningCoach";
-import { UserRound } from "lucide-react";
+import TeacherClasses from "./TeacherClasses";
+import { AccountMenu } from "./CampusAccounts";
+import { currentAccount } from "./account-session";
+import { CommunityReport, type Community } from "./SchoolOverview";
 
+const account = currentAccount();
 const CLIENT_CONTEXT = {
   tenantId: safeLocalStorage("campus_tenant_id") || import.meta.env.VITE_CAMPUS_TENANT_ID || "campus_school",
   teacherId: safeLocalStorage("campus_teacher_id") || import.meta.env.VITE_CAMPUS_TEACHER_ID || "teacher",
@@ -24,10 +30,15 @@ const CLIENT_CONTEXT = {
   parentId: safeLocalStorage("campus_parent_id") || import.meta.env.VITE_CAMPUS_PARENT_ID || "parent_demo",
   authToken: safeLocalStorage("campus_demo_auth_token") || import.meta.env.VITE_CAMPUS_DEMO_AUTH_TOKEN || "",
 };
+if (account) {
+  CLIENT_CONTEXT.tenantId = account.tenant_id;
+  CLIENT_CONTEXT[`${account.actor_role}Id`] = account.actor_id;
+  CLIENT_CONTEXT.authToken = account.code;
+}
 
 type Severity = "critical" | "weak" | "watch" | "stable";
 type QuestionFilter = Severity | "priority" | "all";
-type TeacherNavSection = "teacher-tools" | "workspace" | "review" | "questions" | "knowledge" | "practice" | "report";
+type TeacherNavSection = "teacher-tools" | "workspace" | "review" | "questions" | "knowledge" | "practice" | "report" | "classes" | "scan-grading";
 
 type CalibrationNavState = {
   status: "idle" | "running" | "succeeded" | "failed";
@@ -447,6 +458,7 @@ type StudentPersonalReportAction = {
 };
 
 type StudentPersonalReport = {
+  community?: Community;
   coach?: CoachReport;
   student_id: string;
   source: string;
@@ -814,13 +826,21 @@ function ReleaseStrip({ readiness }: { readiness: DemoReadiness | null }) {
 function TeacherSectionNav({ active, analyzed, calibration }: {
   active: TeacherNavSection; analyzed: boolean; calibration: CalibrationNavState;
 }) {
+  const bar = React.useRef<HTMLElement>(null);
+  React.useEffect(() => {
+    const nav = bar.current;
+    const link = nav?.querySelector<HTMLElement>("a[aria-current]");
+    if (nav && link && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    }
+  }, [active, analyzed]);
   const sections: [TeacherNavSection, string][] = [
-    ["teacher-tools", "AI 教学工具"], ["workspace", "考试导入"],
+    ["teacher-tools", "教学与组卷"], ["classes", "我的班级"], ["scan-grading", "扫描判卷"], ["workspace", "考试导入"],
     ["review", "题目核对"], ["questions", "班级诊断"], ["knowledge", "知识点"],
     ["practice", "推荐练习"], ["report", "讲评报告"],
   ];
-  return <nav className="campus-section-nav" aria-label="教师工作台">
-    {(analyzed ? sections : sections.slice(0, 2)).map(([key, label]) =>
+  return <nav ref={bar} className="campus-section-nav" aria-label="教师工作台">
+    {(analyzed ? sections : sections.slice(0, 4)).map(([key, label]) =>
       <a key={key} href={`#${key}`} aria-current={active === key ? "location" : undefined}>{label}</a>
     )}
     {calibration.status !== "idle" && <span className={`calibration-chip ${calibration.status}`} title={calibration.message}>
@@ -1204,6 +1224,15 @@ async function apiEnvelopeRequest<T>(path: string, init?: RequestInit): Promise<
   return payload.data;
 }
 
+async function fetchTeacherFile(path: string, init?: RequestInit) {
+  const response = await fetch(API_BASE + path, { ...init, headers: campusHeaders(init?.headers) });
+  if (!response.ok) {
+    const detail = (await response.json().catch(() => ({})))?.detail;
+    throw new Error(detail?.message || (typeof detail === "string" ? detail : "文件读取失败，请刷新后重试。"));
+  }
+  return response.blob();
+}
+
 async function apiEnvelopeRequestWithTimeout<T>(
   path: string,
   init: RequestInit | undefined,
@@ -1332,14 +1361,12 @@ function ThemeToggle() {
 function IdentitySwitcher({ mode }: { mode: Exclude<WorkspaceMode, "home"> }) {
   const role = mode === "admin" ? "teacher" : mode;
   const label = { teacher: "教师", school: "学校", student: "学生", parent: "家长" }[role];
-  const [open, setOpen] = React.useState(false);
   const [tenantId, setTenantId] = React.useState(CLIENT_CONTEXT.tenantId);
   const [actorId, setActorId] = React.useState(CLIENT_CONTEXT[`${role}Id`]);
   const [token, setToken] = React.useState(CLIENT_CONTEXT.authToken);
   const storageKey = `campus_${role}_id`;
-  return <div className="identity-switcher">
-    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><UserRound size={15} /><strong>{label}账号</strong></button>
-    {open && <form className="identity-panel" aria-label="身份设置" onSubmit={event => {
+  return <details><summary>已有目录账号</summary>
+    <form className="ca-form" aria-label="身份设置" onSubmit={event => {
       event.preventDefault();
       setSafeLocalStorage("campus_tenant_id", tenantId.trim());
       setSafeLocalStorage(storageKey, actorId.trim());
@@ -1356,8 +1383,8 @@ function IdentitySwitcher({ mode }: { mode: Exclude<WorkspaceMode, "home"> }) {
         }}>恢复默认</button>
         <button className="primary" type="submit">保存</button>
       </div>
-    </form>}
-  </div>;
+    </form>
+  </details>;
 }
 
 function App({ adminMode = false }: { adminMode?: boolean }) {
@@ -1377,6 +1404,15 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   });
   const [className, setClassName] = React.useState("");
+  const [classes, setClasses] = React.useState<string[]>([]);
+  React.useEffect(() => {
+    if (!account) return;
+    void apiEnvelopeRequest<{classes: {name: string}[]}>("/teacher/classes")
+      .then(({classes}) => {
+        setClasses(classes.map(group => group.name));
+        if (classes.length === 1) setClassName(classes[0].name);
+      }).catch(err => setError(err.message));
+  }, []);
   const [examGrade, setExamGrade] = React.useState("10");
   const [examSubject, setSubject] = React.useState("math");
   const [questionFilter, setQuestionFilter] = React.useState<QuestionFilter>("priority");
@@ -1385,6 +1421,32 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
   const [stemRawEditing, setStemRawEditing] = React.useState(false);
   const [optionRawEditing, setOptionRawEditing] = React.useState(false);
   const [activeSection, setActiveSection] = React.useState<TeacherNavSection>("teacher-tools");
+  const readTool = (): TeacherNavSection | null => !adminMode && location.hash === "#scan-grading" ? "scan-grading"
+    : !adminMode && location.hash === "#classes" ? "classes" : null;
+  const [tool, setTool] = React.useState(readTool);
+  const [scanOpened, setScanOpened] = React.useState(tool === "scan-grading");
+  const [gradeTarget, setGradeTarget] = React.useState({id: "", revision: 0});
+  const [scanPending, setScanPending] = React.useState(false);
+  function gradePaper(id: string) {
+    if (scanPending && !window.confirm("判卷页有未保存的内容。放弃这些内容并改为批阅这份试卷？")) return;
+    setScanPending(false);
+    setGradeTarget(previous => ({id, revision: previous.revision + 1}));
+    window.location.hash = "scan-grading";
+  }
+  const [roomId, setRoomId] = React.useState("");
+  React.useEffect(() => {
+    const change = () => {
+      setTool(readTool());
+      if (readTool() === "scan-grading") setScanOpened(true);
+    };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, [adminMode]);
+  React.useLayoutEffect(() => {
+    if (tool) window.scrollTo({top: 0, behavior: "instant"});
+    else document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [tool]);
+  const showReview = React.useRef(false);
   const [calibrationStartedAt, setCalibrationStartedAt] = React.useState<number | null>(null);
   const [calibrationEndedAt, setCalibrationEndedAt] = React.useState<number | null>(null);
   const [calibrationStatus, setCalibrationStatus] = React.useState<CalibrationNavState["status"]>("idle");
@@ -1433,7 +1495,8 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
     if (adminMode) return;
     const sectionIds: TeacherNavSection[] = ["teacher-tools", "workspace", "review", "questions", "knowledge", "practice", "report"];
     function updateActiveSection() {
-      const viewportAnchor = 140;
+      const viewportAnchor = (document.querySelector(".campus-section-nav")?.getBoundingClientRect().height || 50)
+        + (document.querySelector(".campus-global-nav")?.getBoundingClientRect().bottom || 80) + 32;
       let current: TeacherNavSection = "teacher-tools";
       for (const sectionId of sectionIds) {
         const element = document.getElementById(sectionId);
@@ -1571,6 +1634,14 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
     }
   }
 
+  // Wait for both the review section and the recent-exam list above it to finish rendering.
+  React.useEffect(() => {
+    if (!busy && analysis && showReview.current) {
+      showReview.current = false;
+      document.getElementById("review")?.scrollIntoView();
+    }
+  }, [busy, analysis]);
+
   async function openExam(item: ExamSummary) {
     if (!item.question_count) {
       setError("这场考试还没有完成解析。");
@@ -1588,9 +1659,11 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
       await loadPracticePacks(item.exam_id);
       setQuestionFilter("priority");
       setWorkflowMessage(`已打开 ${item.name || item.exam_id}。`);
+      showReview.current = true;
     } catch (err) {
       setWorkflowMessage("");
       setError(err instanceof Error ? err.message : "历史考试加载失败");
+      requestAnimationFrame(() => document.querySelector(".notice.danger")?.scrollIntoView({ block: "center" }));
     } finally {
       setBusy(false);
     }
@@ -1970,6 +2043,10 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
   }
 
   async function runAnalysis() {
+    if (account && !className) {
+      setError("请选择当前任教的班级。");
+      return;
+    }
     if (!paperFile || !scoreFile) {
       setError("请先选择试卷文件和成绩表。");
       return;
@@ -2056,6 +2133,7 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
       setAnalysis(rebuildAnalysis(standardAnalysis));
       setPracticePacks(standardAnalysis.practice_packs ?? []);
       setWorkflowMessage("分析已完成并保存。");
+      showReview.current = true;
       setQuestionFilter("priority");
       await loadExamList();
       await loadReadiness();
@@ -2418,9 +2496,10 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
       ];
 
   return (
-    <main id="main-body" className={adminMode ? "admin-page" : "customer-page"}>
+    <main id="main-body" className={adminMode ? "admin-page" : tool ? "customer-page teacher-subpage" : "customer-page"}>
       {adminMode ? <header className="workspace-heading"><h1>管理后台</h1></header> :
-        <TeacherHero facts={readinessFacts} exams={examItems} listState={examListState} statusText={examStatusText} />}
+        <TeacherHero facts={readinessFacts} exams={examItems} listState={examListState} statusText={examStatusText}
+          busy={busy} onOpen={index => void openExam(examItems[index])} />}
       {adminMode ? (
             <nav className="campus-section-nav" aria-label="页面导航">
               <a href="#workspace">开始</a>
@@ -2435,12 +2514,14 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
               <a href="#report">报告</a>
             </nav>
       ) : <>
-        <TeacherSectionNav active={activeSection} analyzed={!!analysis} calibration={calibrationNavState} />
-        <TeacherTools examKey={activeExamId || analysis?.exam_id || "new"} analysis={analysis} request={apiEnvelopeRequest} downloadWord={downloadPaperWord} />
+        <TeacherSectionNav active={tool || activeSection} analyzed={!!analysis} calibration={calibrationNavState} />
+        {tool === "classes" && <TeacherClasses request={apiEnvelopeRequest} classId={roomId} setClassId={setRoomId} />}
+        {scanOpened && <div className="scan-area" hidden={tool !== "scan-grading"}>
+          <ScanGrading key={gradeTarget.revision} initialPaperId={gradeTarget.id} onPending={setScanPending}
+            request={apiEnvelopeRequest} fetchFile={fetchTeacherFile} classId={roomId} setClassId={setRoomId} /></div>}
+        <TeacherTools examKey={activeExamId || analysis?.exam_id || "new"} analysis={analysis} request={apiEnvelopeRequest}
+          downloadWord={downloadPaperWord} fetchFile={fetchTeacherFile} onGrade={gradePaper} />
       </>}
-
-      {error && <p className="notice danger">{error}</p>}
-      {workflowMessage && !error && <p className="notice status">{workflowMessage}</p>}
 
       <section id="workspace" className="workspace">
         <div className="workspace-shell">
@@ -2476,7 +2557,10 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
               </label>
               <label>
                 <span>班级名称</span>
-                <input placeholder="可选" value={className} onChange={(event) => setClassName(event.target.value)} />
+                {account ? <select value={className} onChange={e => setClassName(e.target.value)}>
+                  <option value="">{classes.length ? "请选择班级" : "请联系校方分配班级"}</option>
+                  {classes.map(name => <option key={name}>{name}</option>)}</select>
+                  : <input placeholder="可选" value={className} onChange={(event) => setClassName(event.target.value)} />}
               </label>
               <label>
                 <span>考试日期</span>
@@ -2499,6 +2583,8 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
                 下载成绩表模板
               </a>
             </div>
+            {error && <p role="alert" className="notice danger">{error}</p>}
+            {workflowMessage && !error && <p role="status" className="notice status">{workflowMessage}</p>}
           </div>
 
           <aside className="workspace-side" aria-label="分析进度">
@@ -3485,8 +3571,8 @@ function App({ adminMode = false }: { adminMode?: boolean }) {
 }
 
 const studentTabs = [
-  ["coach", "AI 陪跑"],
-  ["student-report", "学习诊断"], ["notebook", "错题本"], ["student-practice", "专项练习"], ["student-history", "作答记录"],
+  ["coach", "AI 陪跑", "AI 陪跑"], ["preview", "课前预习", "预习"], ["student-report", "学习诊断", "诊断"], ["notebook", "错题本", "错题本"],
+  ["student-practice", "专项练习", "练习"], ["student-history", "作答记录", "记录"],
 ] as const;
 
 function currentStudentTab() {
@@ -3496,10 +3582,14 @@ function currentStudentTab() {
 }
 
 function StudentPracticeApp() {
+  const quizDrafts = React.useRef(new Map<string, Record<string, string>>());
   const [tab, setTab] = React.useState(currentStudentTab);
   const practiceTopics = tab === "practice-topics";
   React.useEffect(() => {
-    const changeTab = () => setTab(currentStudentTab());
+    const changeTab = () => {
+      setTab(currentStudentTab());
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
     window.addEventListener("hashchange", changeTab);
     return () => window.removeEventListener("hashchange", changeTab);
   }, []);
@@ -3515,6 +3605,7 @@ function StudentPracticeApp() {
   const [error, setError] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [historyBusy, setHistoryBusy] = React.useState(false);
+  const historyRequest = React.useRef(0);
 
   const selected = items.find((item) => item.bank_question_id === selectedId) || items[0] || null;
   const reportWeak = report?.mastery.weak ?? [];
@@ -3522,6 +3613,11 @@ function StudentPracticeApp() {
   const weakCount = reportWeak.length + coachWeak.length;
   const reportActions = report?.next_actions ?? [];
   const historyItems = history?.items ?? [];
+  const previousTab = React.useRef(tab);
+  React.useEffect(() => {
+    if (previousTab.current !== tab && tab === "student-report") void loadReport(studentId, true);
+    previousTab.current = tab;
+  }, [tab, studentId]);
 
   React.useEffect(() => {
     void loadRecommendations();
@@ -3589,13 +3685,16 @@ function StudentPracticeApp() {
     resolvedStudentId = studentId.trim() || CLIENT_CONTEXT.studentId,
     filter = historyFilter,
     quiet = false,
+    offset = 0,
   ) {
+    const requestId = ++historyRequest.current;
+    if (!quiet) { setMessage(""); setError(""); }
     setHistoryBusy(true);
     try {
       const query = new URLSearchParams({
         student_id: resolvedStudentId,
         limit: "8",
-        offset: "0",
+        offset: String(offset),
       });
       if (filter === "correct") query.set("is_correct", "true");
       if (filter === "wrong") query.set("is_correct", "false");
@@ -3603,13 +3702,19 @@ function StudentPracticeApp() {
         `/student/practice/history?${query.toString()}`,
         resolvedStudentId,
       );
-      setHistory(data);
+      if (requestId !== historyRequest.current) return;
+      setHistory(current => {
+        if (!offset || !current) return data;
+        const all = new Map([...current.items, ...data.items].map(item => [item.answer_record_id, item]));
+        return { ...data, items: [...all.values()] };
+      });
       if (data.detail && !quiet) setMessage(data.detail);
     } catch (err) {
-      setHistory(null);
+      if (requestId !== historyRequest.current) return;
+      if (!offset) setHistory(null);
       if (!quiet) setError(err instanceof Error ? err.message : "练习历史加载失败");
     } finally {
-      setHistoryBusy(false);
+      if (requestId === historyRequest.current) setHistoryBusy(false);
     }
   }
 
@@ -3618,14 +3723,16 @@ function StudentPracticeApp() {
     <main className="student-page">
       <header className="workspace-heading">
         <h1>我的学习空间</h1>
-        {!practiceTopics && tab !== "coach" && tab !== "notebook" && <button onClick={() => void loadRecommendations()} disabled={busy}>{busy ? "加载中" : "刷新学习记录"}</button>}
+        {tab === "student-practice" && <button onClick={() => void loadRecommendations()} disabled={busy}>{busy ? "加载中" : "刷新推荐"}</button>}
       </header>
       <nav className="campus-section-nav" aria-label="学生学习">
-        {studentTabs.map(([id, title]) => <a key={id} href={`#${id}`} aria-current={(practiceTopics ? "student-practice" : tab) === id ? "page" : undefined}>{title}</a>)}
-        <a href={tutorUrl("student")}>AI 答疑 ↗</a>
+        {studentTabs.map(([id, title, short]) => <a key={id} href={`#${id}`} aria-label={title}
+          aria-current={(practiceTopics ? "student-practice" : tab) === id ? "page" : undefined}>
+          <span>{title}</span><span className="mobile-tab">{short}</span></a>)}
       </nav>
 
-      {!practiceTopics && tab !== "coach" && tab !== "notebook" && (message || error) && (
+      {tab === "preview" && <StudentPreview studentId={studentId} request={apiStudentEnvelopeRequest} />}
+      {!practiceTopics && tab !== "coach" && tab !== "notebook" && tab !== "preview" && (message || error) && (
         <div className={error ? "alert error" : "alert"}>{error || message}</div>
       )}
 
@@ -3633,9 +3740,10 @@ function StudentPracticeApp() {
         <button type="button" className={practiceTopics ? "" : "active"} aria-pressed={!practiceTopics} onClick={() => { window.location.hash = "student-practice"; }}>推荐练习</button>
         <button type="button" className={practiceTopics ? "active" : ""} aria-pressed={practiceTopics} onClick={() => { window.location.hash = "student-practice?topics"; }}>按学科与考点练习</button>
       </div>}
-      {(tab === "coach" || practiceTopics) && <LearningCoach key={tab} practiceOnly={practiceTopics} studentId={studentId} request={apiStudentEnvelopeRequest} tutorUrl={tutorUrl("student")}
+      {(tab === "coach" || practiceTopics) && <LearningCoach key={tab} drafts={quizDrafts.current} practiceOnly={practiceTopics} studentId={studentId} request={apiStudentEnvelopeRequest} tutorUrl={tutorUrl("student")}
         onSaved={() => { void loadReport(studentId, true); void loadHistory(studentId, historyFilter, true); }}/>}
       <section hidden={tab !== "student-report"} id="student-report" className="student-report-shell" aria-label="个人学习报告">
+        {report?.community && <CommunityReport student data={report.community}/>}
         <article className="student-report-card primary-report">
           <div className="student-card-head">
             <span>个人学习报告</span>
@@ -3693,7 +3801,7 @@ function StudentPracticeApp() {
         <article className="student-report-card">
           <div className="student-panel-head">
             <span>下一步建议</span>
-            <strong>{reportActions.length} 条</strong>
+            {reportActions.length > 0 && <strong>{reportActions.length} 条</strong>}
           </div>
           {reportActions.length ? (
             <div className="student-action-list">
@@ -3704,7 +3812,8 @@ function StudentPracticeApp() {
               ))}
             </div>
           ) : (
-            <p className="student-muted">暂无建议，先刷新推荐题或上传错题。</p>
+            coachWeak.length ? <a className="student-point-link" href={`#coach?topic=${encodeURIComponent(coachWeak[0])}`}>先复习{coachWeak[0]} →</a>
+              : <a className="student-point-link" href="#student-practice?topics">选择考点开始练习 →</a>
           )}
         </article>
       </section>
@@ -3728,6 +3837,7 @@ function StudentPracticeApp() {
               <button
                 key={key}
                 className={historyFilter === key ? "active" : ""}
+                aria-pressed={historyFilter === key}
                 onClick={() => {
                   const nextFilter = key as "all" | "correct" | "wrong";
                   setHistoryFilter(nextFilter);
@@ -3746,11 +3856,11 @@ function StudentPracticeApp() {
         {historyItems.length ? (
           <div className="student-history-list">
             {historyItems.map((item) => (
-              <article key={item.answer_record_id} className={item.is_correct ? "student-history-row correct" : "student-history-row"}>
+              <article key={item.answer_record_id} className={`student-history-row ${item.is_correct == null ? "reference" : item.is_correct ? "correct" : ""}`}>
                 <div>
                   <span>{new Date(item.created_at).toLocaleDateString("zh-CN")} · {item.subject_name ? item.subject_name + " · " : ""}{questionTypeText(item.question_type) || "练习"}</span>
                   <strong><MathContent as="span" text={item.content_preview || item.question_type} html={item.content_html} preview /></strong>
-                  <em>{item.knowledge_point_ids.slice(0, 3).join(" · ") || "未绑定知识点"}</em>
+                  {item.knowledge_point_ids.length > 0 && <em>{item.knowledge_point_ids.slice(0, 3).join(" · ")}</em>}
                 </div>
                 <div>
                   <strong>{item.is_correct == null ? "参考要点自评" : item.is_correct ? "正确" : "待订正"}</strong>
@@ -3760,8 +3870,13 @@ function StudentPracticeApp() {
             ))}
           </div>
         ) : (
-          <p className="student-muted">暂无历史记录，完成一次推荐练习后会自动同步。</p>
+          <p className="student-muted">{historyBusy ? "正在读取作答记录…" : historyFilter === "all" ? "完成练习后，作答记录会显示在这里。" : "没有符合筛选条件的记录。"}</p>
         )}
+        {history && history.offset + history.limit < history.total_count &&
+          <button className="history-more" disabled={historyBusy}
+            onClick={() => void loadHistory(studentId, historyFilter, false, history.offset + history.limit)}>
+            {historyBusy ? "加载中…" : "加载更多"}
+          </button>}
       </section>
 
       <section hidden={tab !== "student-practice"} id="student-practice" className="student-practice-layout">
@@ -3875,15 +3990,16 @@ function loadCampusReadiness() {
 function Root() {
   const view = new URLSearchParams(window.location.search).get("view");
   const legacyExamLink = /^#(teacher-tools|paper-composer|workspace|overview|review|questions|knowledge|practice|report)$/.test(window.location.hash);
-  const mode: WorkspaceMode = view === "school" || view === "teacher" || view === "parent" || view === "student" || view === "admin"
+  const mode: WorkspaceMode = account ? account.actor_role : view === "school" || view === "teacher" || view === "parent" || view === "student" || view === "admin"
     ? view : legacyExamLink ? "teacher" : "home";
   React.useEffect(() => {
     const titles = {home: "智慧校园工作台", school: "学校空间", teacher: "教师工作台", parent: "家长空间", student: "学生空间", admin: "管理后台"};
     document.title = `${titles[mode]} · Campus`;
     const target = document.getElementById(window.location.hash.slice(1));
-    if (target && mode !== "student") target.scrollIntoView();
+    if (target && mode !== "student" && !["classes", "scan-grading"].includes(target.id)) target.scrollIntoView();
   }, [mode]);
-  return <CampusShell mode={mode} appearance={<ThemeToggle />} identity={mode !== "home" && <IdentitySwitcher mode={mode} />}>
+  return <CampusShell mode={mode} signedIn={!!account} appearance={<ThemeToggle />}
+    identity={<AccountMenu>{mode !== "home" && !account && <IdentitySwitcher mode={mode} />}</AccountMenu>}>
     {mode === "home" ? <CampusHome loadReadiness={loadCampusReadiness} />
       : mode === "student" ? <StudentPracticeApp />
       : mode === "parent" || mode === "school" ? <RoleDashboard mode={mode} apiBase={API_BASE} tenantId={CLIENT_CONTEXT.tenantId}

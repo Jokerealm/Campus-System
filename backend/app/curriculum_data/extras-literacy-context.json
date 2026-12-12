@@ -1,0 +1,556 @@
+[
+  {
+    "id": "junior-chinese-context-01",
+    "course_id": "junior-chinese",
+    "example_title": "登山队的纪念册",
+    "topic": "古诗积累",
+    "question_type": "填空题",
+    "points": 2,
+    "stem": "班级登山队想在纪念册扉页写上杜甫《望岳》中表达登顶愿望、想象俯瞰群山的两句诗。请把这两句诗补写完整。\n____，____。",
+    "answer": "会当凌绝顶，一览众山小。",
+    "analysis": "“会当”表明心愿，“凌”有登上的意思。“览”呼应题中的俯瞰。每句1分，留意“凌”和“览”的字形。"
+  },
+  {
+    "id": "junior-chinese-context-02",
+    "course_id": "junior-chinese",
+    "example_title": "送别卡上的诗句",
+    "topic": "古诗积累",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "要给即将转学的朋友写一张送别卡，表达“知己即使相隔很远，仍像住在近旁一样亲近”。下列诗句最贴切的是哪一项？",
+    "answer": "D",
+    "analysis": "先找诗句中表示距离的词。“天涯”与“比邻”一远一近，点出知己的情谊可以跨越空间。A写惜别，B写思乡，C写人在异乡思念亲人。",
+    "options": [
+      "A. 劝君更尽一杯酒，西出阳关无故人。",
+      "B. 举头望明月，低头思故乡。",
+      "C. 独在异乡为异客，每逢佳节倍思亲。",
+      "D. 海内存知己，天涯若比邻。"
+    ]
+  },
+  {
+    "id": "junior-chinese-context-03",
+    "course_id": "junior-chinese",
+    "example_title": "修篱人留下的缺口",
+    "topic": "古文阅读",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "阅读拟古短文。\n翁治篱，独留一隙。孙问其故。翁指墙根曰：“邻家之猫，日过此以捕鼠。吾若尽塞之，是拒吾助也。”\n结合下文解释“治篱”的“治”，再用自己的话说明老人为什么留下缺口。",
+    "answer": "“治”指修整。邻居家的猫每天从这里过来捉老鼠，封死缺口就挡住了帮手，老人因此特意留了一条通道。",
+    "analysis": "“篱”是篱笆，由“留一隙”和“尽塞”可知老人在修整它，词义1分。说明猫从缺口经过、能帮忙捉鼠、封住缺口会挡住它，各1分。"
+  },
+  {
+    "id": "junior-chinese-context-04",
+    "course_id": "junior-chinese",
+    "example_title": "图书漂流箱的取书数据",
+    "topic": "说明性阅读",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "阅读统计说明。“上周，校园漂流箱里共放入80本书，其中故事书40本、科普书25本、其他书15本。周末清点时，学生已从这80本书中取走了30本。”以下哪一项可以从材料中直接得出？",
+    "answer": "B",
+    "analysis": "用放入的故事书数量除以放入总数，40÷80＝50%。统计没有区分被取走的书的类别，也没有记录取书人数和阅读情况。",
+    "options": [
+      "A. 学生最爱取走故事书。",
+      "B. 放入的图书中，故事书占一半。",
+      "C. 共有30名学生从箱中取书。",
+      "D. 剩下的科普书有25本。"
+    ]
+  },
+  {
+    "id": "junior-chinese-context-05",
+    "course_id": "junior-chinese",
+    "example_title": "灯熄灭后的三十秒",
+    "topic": "写作",
+    "question_type": "写作题",
+    "points": 8,
+    "stem": "舞台上的灯突然熄灭，三十秒后又亮了。以台上表演者的视角写一段约100字的文字，至少写出一种声音和一个动作，让读者感受到人物心情的变化。",
+    "answer": "示例：灯一黑，我的手指就僵在了琴键上。台下有人挪了挪椅子，吱呀一声。我几乎想站起来。身后忽然响起三下轻轻的鼓点，是我们排练时的暗号。我跟着数完第四拍，按下和弦。灯亮时，我已经弹到了第二行。",
+    "analysis": "从台上的所见所闻落笔，视角一致得2分。声音、动作各2分。写出心情的转变及触发转变的细节得2分。示例用鼓点把僵住和重新演奏两个动作连在一起。"
+  },
+  {
+    "id": "junior-english-context-01",
+    "course_id": "junior-english",
+    "example_title": "换班前的回应",
+    "topic": "口语交际",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "A classmate asks, “Can you take my turn at the book sale from two to three?” You have a lesson until half past two. Which reply makes your limit clear and offers help for the rest of the hour?",
+    "answer": "C",
+    "analysis": "Half past two means 2:30. The reply needs both a reason for missing the first half and an offer to work from 2:30 to 3:00. A covers the wrong half, B offers no help, and D starts too late.",
+    "options": [
+      "A. I can work from two to half past two.",
+      "B. I’m busy until half past two. Good luck!",
+      "C. I have class until half past two, but I can help from then until three.",
+      "D. I’ll be free after three. Shall I come then?"
+    ]
+  },
+  {
+    "id": "junior-english-context-02",
+    "course_id": "junior-english",
+    "example_title": "听清了号码吗",
+    "topic": "口语交际",
+    "question_type": "口语任务",
+    "points": 4,
+    "stem": "You are taking a phone message for the school office. The caller gives a room number. You are not sure if you heard thirteen or thirty. In English, politely ask the caller to repeat the number and name the two possibilities.",
+    "answer": "Sorry, could you repeat the room number, please? Was it thirteen or thirty?",
+    "analysis": "Award 2 points for a polite request to repeat the number and 2 for clearly stating both choices. Stress the last syllable in thirTEEN and the first in THIRty when contrasting the two numbers."
+  },
+  {
+    "id": "junior-english-context-03",
+    "course_id": "junior-english",
+    "example_title": "借用球拍的条件",
+    "topic": "阅读信息",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "Read the sign. “Borrow a racket with your school card. Return it to the sports desk before 5 p.m. on the day you borrow it. On Fridays only, you may also return it to the school office before 4 p.m.” Jo borrowed a racket this Friday morning. It is now 4:15 p.m. that same day. What can Jo still do under these rules?",
+    "answer": "A",
+    "analysis": "Jo must return the racket on Friday. The office stopped accepting returns at four, but Jo can still use the sports desk at 4:30, before the five o’clock deadline. The word “also” adds a second place without cancelling the usual one.",
+    "options": [
+      "A. Return the racket to the sports desk at 4:30 p.m.",
+      "B. Return it to the school office at 4:30 p.m.",
+      "C. Leave it at the sports desk at 5:15 p.m.",
+      "D. Keep it over the weekend and return it on Monday."
+    ]
+  },
+  {
+    "id": "junior-english-context-04",
+    "course_id": "junior-english",
+    "example_title": "观察鸟类时怎么记笔记",
+    "topic": "任务型阅读",
+    "question_type": "阅读理解",
+    "points": 4,
+    "stem": "Read Eva’s note. “I used to write down every word during our science walks. I often missed the birds while I was writing. Now I draw a quick picture outside and add a few sentences when I get back.” In English, describe Eva’s new two-step method and explain why she changed it.",
+    "answer": "She makes a quick drawing on the walk and adds sentences afterwards. Writing everything down used to make her miss the birds.",
+    "analysis": "Award 1 point for each step in the right setting and 2 points for the reason. The phrase “used to” introduces the old habit. “Now” signals the method to describe."
+  },
+  {
+    "id": "junior-english-context-05",
+    "course_id": "junior-english",
+    "example_title": "来电时正在做什么",
+    "topic": "语言运用",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "Choose the best form of the verb. “At seven yesterday evening, I called Dan. He said, ‘I can’t talk right now. I’m putting the costumes away.’” What was Dan doing when the call came? He ____ the costumes away.",
+    "answer": "B",
+    "analysis": "The job was in progress at the moment of the call. Use the past continuous, formed with “was” and the -ing form. “Is putting” would place the action in the present.",
+    "options": [
+      "A. puts",
+      "B. was putting",
+      "C. is putting",
+      "D. will put"
+    ]
+  },
+  {
+    "id": "junior-history-context-01",
+    "course_id": "junior-history",
+    "example_title": "两次工业革命的展品",
+    "topic": "世界近代史",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "科技史展览把展品分为“第一次工业革命”和“第二次工业革命”两组。下列哪一对展品依次适合放入这两组？",
+    "answer": "C",
+    "analysis": "先看动力和应用。蒸汽机车是第一次工业革命中蒸汽动力用于交通的代表，电灯则体现第二次工业革命中电力的应用。A的顺序颠倒，B和D各把同一时期的两件展品放进了两组。",
+    "options": [
+      "A. 电灯、蒸汽机车",
+      "B. 珍妮纺纱机、蒸汽机车",
+      "C. 蒸汽机车、电灯",
+      "D. 内燃机汽车、电灯"
+    ]
+  },
+  {
+    "id": "junior-history-context-02",
+    "course_id": "junior-history",
+    "example_title": "港口仓库的两张货单",
+    "topic": "世界近代史",
+    "question_type": "材料分析题",
+    "points": 4,
+    "stem": "阅读教学模拟货单。\n19世纪中期，某英国港口的甲货单记载，一批原棉从海外运入，送往本国纺织厂。乙货单记载，该厂生产的一批棉布经此港运往海外销售。\n据此指出该厂与海外市场的两种联系，并说明只看甲货单会漏掉什么信息。",
+    "answer": "该厂从海外获得原料，又向海外销售制成品。甲单只能显示原棉的来源和去向，乙单才显示加工后的棉布也进入海外市场。",
+    "analysis": "沿货物的流向，分别标明进口原料和出口制成品，各1分。指出甲单没有记录成品去向，并用乙单补足这一环节，得2分。两张货单只反映这两批货物。"
+  },
+  {
+    "id": "junior-history-context-03",
+    "course_id": "junior-history",
+    "example_title": "哪张报刊卡片该入选",
+    "topic": "中国近代史",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "班级要选一张资料卡，介绍新文化运动在书面表达方面的主张。以下哪张卡最合适？",
+    "answer": "A",
+    "analysis": "“书面表达”限定了选择范围。新文化运动倡导白话文，让书面表达更接近日常语言。印刷、发行和办厂的信息不能直接说明这一语言主张。",
+    "options": [
+      "A. 文章主张用白话写作，让更多人读懂。",
+      "B. 报馆购置新式印刷机，增加印量。",
+      "C. 书局增设外地发行点，方便订阅。",
+      "D. 商人集资创办造纸厂，供应报纸用纸。"
+    ]
+  },
+  {
+    "id": "junior-history-context-04",
+    "course_id": "junior-history",
+    "example_title": "校钟最初挂在哪里",
+    "topic": "历史证据",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "校史小组要查明一口校钟在校内首次悬挂的地点。以下教学模拟材料中，哪一项提供的证据最直接？",
+    "answer": "D",
+    "analysis": "问题的关键词是“首次”和“地点”。安装日志同时交代了初次悬挂和具体位置。订货单未提及安装地点，照片只记录十年后的悬挂位置，校友的回忆只能说明在哪里听见了钟声。",
+    "options": [
+      "A. 购钟时的订货单写有校名、钟的重量和价格。",
+      "B. 十年后的照片显示这口钟挂在礼堂前。",
+      "C. 校友回忆毕业那年常在礼堂前听见钟声。",
+      "D. 当年的校工安装日志写明新购校钟首次挂在东门廊下。"
+    ]
+  },
+  {
+    "id": "junior-history-context-05",
+    "course_id": "junior-history",
+    "example_title": "旧戏票上的满座之谜",
+    "topic": "史料实证",
+    "question_type": "探究题",
+    "points": 4,
+    "stem": "教学模拟材料：某戏院实行一人一座。一张戏院广告写着“周六晚场，座无虚席”，同场留存的一张票根印有“第十排六号”。有同学据此认为那场戏一定满座。请评价这一判断，提出一种可以核实实际入场人数的材料，并说明如何用它判断是否满座。",
+    "answer": "判断过早。广告可能使用宣传语言，一张票根也无法显示其余座位是否有人。可以核查当晚的检票统计，将实际入场人数与当晚可用座位数比较。两者相等才支持满座的判断。",
+    "analysis": "指出广告的宣传目的和单张票根的代表性限制各1分。提出能反映实际入场情况的材料得1分，说明如何对照当晚可用座位数得1分。只查售票数还可能把购票后缺席的人算进去。"
+  },
+  {
+    "id": "junior-civics-context-01",
+    "course_id": "junior-civics",
+    "example_title": "画稿授权的范围",
+    "topic": "法治观念",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "小乔同意班级把自己的画印在本班纪念册上。校刊编辑也想在公开发行的封面使用这幅画。哪种处理最尊重小乔的意愿和创作成果？",
+    "answer": "B",
+    "analysis": "原来的约定只提到班级纪念册。用途和读者范围变了，应把新用途说清楚，征求作者意见并商量署名。标注来源本身不能表达作者对新用途的态度。",
+    "options": [
+      "A. 沿用纪念册里的署名，直接交给印刷厂。",
+      "B. 向小乔说明发行范围和封面用途，征得同意并确认署名。",
+      "C. 让班委投票决定能否刊用，事后通知小乔。",
+      "D. 改动画面的颜色后使用，保留班级名称。"
+    ]
+  },
+  {
+    "id": "junior-civics-context-02",
+    "course_id": "junior-civics",
+    "example_title": "修车费用有出入",
+    "topic": "法治观念",
+    "question_type": "情境题",
+    "points": 4,
+    "stem": "修车店收车时写明“更换车铃，费用20元”。取车时店员称还调整了车座，共需支付35元。你没有收到加项通知。请写出一句基于事实的沟通用语，并指出一项应保存的原始记录及其用途。",
+    "answer": "示例：“收车单上写着换铃20元，我没有收到调整车座的通知，能否一起核对新增项目和15元差额？”保留原收车单，可以核对最初商定的服务内容和费用。",
+    "analysis": "说清原约定与新收费的差异得1分，提出具体核对请求得1分。写出原始记录及其能证明的事实各1分。若选择保留新的费用明细，应说明它能反映新增收费的构成。"
+  },
+  {
+    "id": "junior-civics-context-03",
+    "course_id": "junior-civics",
+    "example_title": "雨天的共用伞",
+    "topic": "公共利益",
+    "question_type": "议题表达",
+    "points": 5,
+    "stem": "校门口有十把共用伞，放学时常有人借走，次日早晨却很少有人归还。班级准备继续免费借用。请提出一条借还规则，说明它怎样方便后来者，再设计一个指标检验规则有没有起作用。",
+    "answer": "示例：给伞编号，借用者在下一个上学日早读前归还到门口的伞架。这样下一批同学能及时借到伞。逐日记录应还伞数和按时归还的伞数，比较第一周和第二周的按时归还比例。",
+    "analysis": "规则写清归还时间和地点得2分，解释与后续使用的关系得1分。指标可记录且能比较得2分。比较归还比例时，应使用到期数量作为分母，跳过没有到期借伞的日子。"
+  },
+  {
+    "id": "junior-civics-context-04",
+    "course_id": "junior-civics",
+    "example_title": "和好友商量加练",
+    "topic": "友谊与交往",
+    "question_type": "单项选择",
+    "points": 2,
+    "stem": "好友在合唱排练时几次跑调，私下说想多练，又担心被别人议论。你希望提供帮助，也尊重他的选择，怎样回应最合适？",
+    "answer": "C",
+    "analysis": "好友表达了练习意愿和对公开评价的担忧。先征询他的想法，再商量时间、地点和练习内容，能同时回应这两点。",
+    "options": [
+      "A. “我去群里说一下你的情况，大家都会帮你的。”",
+      "B. “我替你向老师申请退出这次演出吧。”",
+      "C. “愿意和我放学后单独练一会儿吗？你来选最想练的那段。”",
+      "D. “我替你报了周六的加练，记得准时到。”"
+    ]
+  },
+  {
+    "id": "junior-civics-context-05",
+    "course_id": "junior-civics",
+    "example_title": "值日表漏掉的一格",
+    "topic": "规则与责任",
+    "question_type": "简答题",
+    "points": 4,
+    "stem": "你负责安排展厅值日，发布后才发现自己漏排了周四闭馆检查。今天就是周四。请分别说明今天如何补救，以及下次排班时如何预防同类遗漏。",
+    "answer": "示例：立即向负责老师说明情况，确认今天谁能按时完成检查，并在闭馆后核实结果。下次按日期和任务逐格核对值日表，发布前请另一名同学复核空白格。",
+    "analysis": "当天补救要有人落实任务且能确认完成，得2分。预防办法要能在发布前发现空缺，得2分。只写“下次认真一点”缺少可检查的步骤。"
+  },
+  {
+    "id": "senior-chinese-context-01",
+    "course_id": "senior-chinese",
+    "example_title": "长河落日的构图",
+    "topic": "古诗鉴赏",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "王维《使至塞上》写道：“大漠孤烟直，长河落日圆。”若以“画面中的线条与空间”为题制作赏析卡，哪一项最符合这两句诗？",
+    "answer": "B",
+    "analysis": "“大”“长”拓展画面的纵深与广度。“孤烟直”勾出竖线，“落日圆”显出轮廓。A添加烟的曲折，C改变观察尺度，D把“圆”误作运动轨迹。",
+    "options": [
+      "A. “孤烟”曲折盘旋，同长河的弯曲相互映衬。",
+      "B. 大漠与长河铺开辽阔背景，烟柱的直线和落日的圆形格外醒目。",
+      "C. 镜头始终贴近河滩，以沙粒的纹理衬出远处的人影。",
+      "D. “圆”写落日沿环形轨迹移动，强调日影变换的速度。"
+    ]
+  },
+  {
+    "id": "senior-chinese-context-02",
+    "course_id": "senior-chinese",
+    "example_title": "同一场夜雨的两重时间",
+    "topic": "古诗鉴赏",
+    "question_type": "鉴赏题",
+    "points": 6,
+    "stem": "李商隐《夜雨寄北》写道：“君问归期未有期，巴山夜雨涨秋池。何当共剪西窗烛，却话巴山夜雨时。”诗中两次出现“巴山夜雨”，所处的时间层次和表达作用有何不同？",
+    "answer": "前一次写眼下独处巴山，秋雨涨池，归期未定的惆怅有了具体景象。后一次设想将来与对方团聚，在西窗下回忆此刻的夜雨。诗人把眼前的孤寂写成未来可以共同谈起的往事，寄托了对相聚的盼望。",
+    "analysis": "先抓住“未有期”，说明眼前景象与心境，得2分。再由“何当”进入想象，用“却话”说明在未来回望现在，得2分。解释重现同一场雨如何勾连离愁和期待，得2分。"
+  },
+  {
+    "id": "senior-chinese-context-03",
+    "course_id": "senior-chinese",
+    "example_title": "给声音档案写开头",
+    "topic": "写作",
+    "question_type": "写作题",
+    "points": 8,
+    "stem": "学校征集“即将消失的声音”。请从旧自行车铃、手摇卷笔刀、木门的吱呀声中任选一种，为声音档案写一段约120字的开头。让声音出现两次，第二次出现时带出一个人的生活变化。",
+    "answer": "示例：巷口响起两声短促的叮铃，我便抱着球往家跑。母亲骑车送完早报，总爱把我捎到学校去。昨天搬家，我从纸箱底翻出那只旧车铃，拨了一下。叮铃。母亲从里屋探出头，笑着拎起旅行袋。这回轮到我把车开到门口，送她去赶第一趟看海的班车。",
+    "analysis": "两次声音各有具体场景，得2分。写出人物生活的变化，得2分。用细节让两次声音形成照应，得2分。视角清楚、语言连贯且篇幅合宜，得2分。示例用“谁送谁”的变化串联两段时间。"
+  },
+  {
+    "id": "senior-chinese-context-04",
+    "course_id": "senior-chinese",
+    "example_title": "采访稿该交给谁核对",
+    "topic": "议论文写作",
+    "question_type": "写作题",
+    "points": 8,
+    "stem": "校刊计划把采访稿交给受访者核对。甲说：“这样能减少事实错误。”乙说：“如果每句话都等受访者同意，报道可能失去独立判断。”请写一段约120字的议论，提出自己的核对方案，回应双方顾虑，并举一个例子。",
+    "answer": "示例：我主张把可核对的事实列成清单交给受访者，把文章的评价交给编辑部讨论。采访校队教练时，训练次数和引语可以请他核实，记者再对照训练日志和录音。至于训练安排是否合理，记者还应听取队员的意见，说明判断依据，给教练保留回应的机会。",
+    "analysis": "提出可操作的方案得2分。说明怎样减少事实错误、怎样保留独立判断各2分。举例能展示这两项安排如何同时执行，得2分。其他立场只要论证充分也可得分。"
+  },
+  {
+    "id": "senior-chinese-context-05",
+    "course_id": "senior-chinese",
+    "example_title": "旧账里的一刻钟",
+    "topic": "现代文阅读",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "阅读片段。“那些年，每个周五我都在码头替父亲看末班船。他说，只要看见船上的灯，就来得及从店里赶过去。多年后翻看店里的旧账，我才知道，每逢周五，父亲都把打烊时间提前了一刻钟。至于他为什么从未纠正我报错的几回船讯，我再也没能问他。”对叙述者掌握的信息，以下理解最准确的是哪一项？",
+    "answer": "D",
+    "analysis": "“才知道”表明“我”多年后才从旧账中得知父亲提前打烊。“再也没能问他”说明父亲没有纠正船讯的原因仍是疑问。文中也没有父亲亲口说过报错船讯给他添了麻烦的记述。",
+    "options": [
+      "A. 童年的“我”已知道父亲提前打烊，仍故意报错船讯。",
+      "B. 旧账交代了父亲没有纠正“我”的全部原因。",
+      "C. 父亲在多年后亲口承认报错船讯给他造成了麻烦。",
+      "D. 多年后的“我”得知父亲提前打烊，却仍无法确定他沉默的原因。"
+    ]
+  },
+  {
+    "id": "senior-english-context-01",
+    "course_id": "senior-english",
+    "example_title": "访客为何更少提问",
+    "topic": "阅读推断",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "At the gallery, visitors kept asking volunteers where the original paintings ended and the digital copies began. The volunteers put a small symbol beside each copy. Questions dropped sharply, but a visitor survey showed that few people knew what the symbol meant. What can be inferred?",
+    "answer": "C",
+    "analysis": "The count records what people asked, while the survey tests what they understood. A drop in questions cannot establish that the label worked. The passage gives no figures on attendance or staff numbers.",
+    "options": [
+      "A. Most visitors recognised the symbol without help.",
+      "B. Fewer people visited the gallery after the change.",
+      "C. Fewer questions did not necessarily mean less confusion.",
+      "D. The gallery needed fewer volunteers on every shift."
+    ]
+  },
+  {
+    "id": "senior-english-context-02",
+    "course_id": "senior-english",
+    "example_title": "广场上的第三张照片",
+    "topic": "阅读理解",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "A class compared photographs of a town square taken sixty years apart. In the newer picture, trees seemed to have replaced several shops. Then a student noticed that the second photographer had stood much closer to the fountain. The class took a third picture from the position of the first photographer, and the shops came back into view. Why did the class take the third photograph?",
+    "answer": "A",
+    "analysis": "Changing the photographer’s position changed what was visible. Taking a new picture from the original spot let the class test the effect of viewpoint on the apparent change.",
+    "options": [
+      "A. To check whether the camera position explained the apparent change.",
+      "B. To find out which shop had opened most recently.",
+      "C. To estimate how fast the trees had grown.",
+      "D. To show how the design of the fountain had changed."
+    ]
+  },
+  {
+    "id": "senior-english-context-03",
+    "course_id": "senior-english",
+    "example_title": "口述史的两版文字",
+    "topic": "阅读理解",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "Our first transcripts removed pauses and repeated words to make the interviews easier to read. When a researcher asked how speakers hesitated before naming a place, we realised what had vanished. We now keep a second version that marks every pause, alongside the edited one. What does “what had vanished” refer to?",
+    "answer": "D",
+    "analysis": "Read the sentence about the researcher’s question together with the opening sentence. A pause can be evidence of hesitation. Editing it out removed a feature of delivery that mattered to this research question.",
+    "options": [
+      "A. The names of the places mentioned in the interviews.",
+      "B. The original recordings of the speakers.",
+      "C. The researcher’s instructions for editing the text.",
+      "D. Clues to hesitation in the speakers’ delivery."
+    ]
+  },
+  {
+    "id": "senior-english-context-04",
+    "course_id": "senior-english",
+    "example_title": "接力朗读中的停顿",
+    "topic": "读后续写",
+    "question_type": "续写题",
+    "points": 10,
+    "stem": "At rehearsal, Ben and I had agreed that I would tap the table twice whenever it was his turn to read. On stage, our scripts lay on separate music stands. There was no table. The first page was nearly over, and Ben was watching my hand.\nContinue in about 70 English words. Begin with “I raised my hand a little higher.” Show how the two readers adapt their signal and what happens at the next change of speaker.",
+    "answer": "I raised my hand a little higher. Keeping my eyes on Ben, I tapped the air twice with my index finger. He nodded and began his line just as I reached the end of mine. When his paragraph was nearly over, he lifted his own hand. Two small movements, and it was my turn again. This time I was smiling before I had even opened my mouth.",
+    "analysis": "Award 2 points for using the given opening and maintaining the first-person voice, 3 for a visible replacement signal, 3 for showing how it works at the following handover, and 2 for clear, natural English. Other signals are possible if both readers can recognise them."
+  },
+  {
+    "id": "senior-english-context-05",
+    "course_id": "senior-english",
+    "example_title": "旧教室改成录音棚",
+    "topic": "语法填空",
+    "question_type": "填空题",
+    "points": 4,
+    "stem": "Use the correct forms of the verbs in brackets. In 2018, volunteers ____ (turn) an empty classroom into a recording studio. Since then, more than a hundred students ____ (record) their family stories there.",
+    "answer": "turned / have recorded",
+    "analysis": "“In 2018” places a completed event in the past, so use “turned”. “Since then” connects the later activity to the present. The plural subject “students” takes “have recorded”. Award 2 points per blank."
+  },
+  {
+    "id": "senior-history-context-01",
+    "course_id": "senior-history",
+    "example_title": "从选官方式识别制度",
+    "topic": "中国古代制度",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "某展览用三张制度卡概述中国古代选官方式的变迁。甲卡写“地方长官向朝廷推荐人才”，乙卡写“中正官评定人物品级”，丙卡写“士人分科应试，凭考试成绩取得入仕资格”。三张卡依次对应哪组制度？",
+    "answer": "A",
+    "analysis": "先用最有辨识度的关键词定位。“中正官”对应九品中正制，“分科应试”对应科举制，再回看甲卡的地方荐举，对应察举制。取得资格与实际授官还需区分。",
+    "options": [
+      "A. 察举制、九品中正制、科举制",
+      "B. 九品中正制、察举制、科举制",
+      "C. 察举制、科举制、九品中正制",
+      "D. 科举制、九品中正制、察举制"
+    ]
+  },
+  {
+    "id": "senior-history-context-02",
+    "course_id": "senior-history",
+    "example_title": "一次科举中的两道程序",
+    "topic": "中国古代制度",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "阅读宋代科举防弊措施的简化说明。“封弥”把试卷上考生的姓名等信息遮封起来。“誊录”由专人另行抄写答卷，考官阅读抄本。有人认为，实行封弥后再誊录已无必要。请结合两道程序所针对的风险评价此说，并指出仅凭制度条文还无法回答的一个问题。",
+    "answer": "这一判断忽略了笔迹可能暴露考生身份。封弥遮住姓名等直接身份信息，誊录又减少了通过笔迹认人的可能。两道程序可以相互补充。仅凭条文无法判断实际考试中这些办法是否得到严格执行。",
+    "analysis": "说明封弥阻断哪种信息，得2分。解释仍可能通过笔迹识人以及誊录如何补足，得2分。指出执行情况、抄写差错或实际防弊效果等有待用其他史料核查的问题，得2分。"
+  },
+  {
+    "id": "senior-history-context-03",
+    "course_id": "senior-history",
+    "example_title": "工厂夜校的两种记录",
+    "topic": "中国近现代史",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "近代城市教育史教学模拟材料。某工厂夜校招生简章规定每周上课五晚，首月教师日志却写道：“连日赶工，学员下工时多已过了上课钟点，本周只开课二晚。”据此最适合提出哪一项研究假设？",
+    "answer": "B",
+    "analysis": "简章反映预定安排，教师日志则记录某周实际开课情况及赶工背景。两者可以引出一个可进一步核查的假设，即生产节奏可能影响办学。单周材料无法描述全年趋势或所有工厂的情形。",
+    "options": [
+      "A. 该厂全年实际开课次数逐月减少。",
+      "B. 工厂的生产安排可能制约夜校的实际授课时间。",
+      "C. 当时各地工厂夜校均已实行每周两晚的固定课制。",
+      "D. 该厂工人的识字程度已足以使夜校停办。"
+    ]
+  },
+  {
+    "id": "senior-history-context-04",
+    "course_id": "senior-history",
+    "example_title": "新式学堂的课表能说明什么",
+    "topic": "中国近现代史",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "阅读教学模拟材料。清末某地一所新式学堂的课表列有国文、算学、地理和体操。同年学堂账簿上有算学教具和地球仪的购置支出。请概括该学堂课程设置的一项特点，解释账簿怎样补充课表，并指出要了解学生实际学习效果还可查找什么材料。",
+    "answer": "课程兼有语言、数理、地理和体育等内容，门类较多。账簿显示学校为其中一些课程实际投入了经费，可补充课表所列的教学计划。若要考察学生学得如何，可查找同期学生的算学答卷、地理作业及教师批改记录。",
+    "analysis": "用至少两门课支撑概括，得2分。说清账簿提供了购置教具的证据而课程表只呈现安排，得2分。提出能呈现学生表现的材料，得2分。购入地球仪仍不能证明学生已会使用。"
+  },
+  {
+    "id": "senior-history-context-05",
+    "course_id": "senior-history",
+    "example_title": "贸易额增长与贸易结构",
+    "topic": "世界经济史",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "19世纪某港口出口统计（教学模拟，计价方法相同）。第一期出口总额为200万，其中制成品80万。第二期出口总额为500万，其中制成品150万。有人据此写道：“制成品出口额增加，说明制成品在该港出口中的比重提高。”请用数据修正结论，并说明若要推断制成品出口实物量的变化，还缺少哪类信息。",
+    "answer": "制成品出口额增加了70万，但占出口总额的比重由40%降至30%，下降了10个百分点。若要判断出口实物量如何变化，还需查同类产品的价格、品种构成或可比的出口数量记录。",
+    "analysis": "用80÷200和150÷500分别计算占比，各1分。指出金额增长而比重下降并写清变化幅度，得2分。指出货值还受价格或品种结构影响，提出相应补充资料，得2分。"
+  },
+  {
+    "id": "senior-civics-context-01",
+    "course_id": "senior-civics",
+    "example_title": "谁来回应少数人的担忧",
+    "topic": "政治与法治",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "社区拟把一段空地改为夜间球场。多数受访居民赞成，紧邻空地的住户则担心灯光照进卧室。为使下一轮协商能够实质性回应这一分歧，以下做法最合适的是哪一项？",
+    "answer": "D",
+    "analysis": "争议集中在夜间照明对邻近住户的影响。把不同方案的现场效果展示给使用者和受影响者，再讨论具体时段，能把笼统的赞成或反对转为可比较的安排。",
+    "options": [
+      "A. 把第一轮赞成票的比例制作成海报，在各楼栋张贴。",
+      "B. 请有意参与球类活动的居民推选代表确定开放时间。",
+      "C. 在相同范围内再次征集赞成票和反对票，保留原有选项。",
+      "D. 邀请球场使用者与附近住户现场比较灯罩方向，并讨论熄灯时段。"
+    ]
+  },
+  {
+    "id": "senior-civics-context-02",
+    "course_id": "senior-civics",
+    "example_title": "从一次建议到持续监督",
+    "topic": "政治与法治",
+    "question_type": "探究题",
+    "points": 6,
+    "stem": "居民议事会上，物业承诺一个月内修复小区十二处损坏的楼道灯。一个月后，公告栏只贴出“维修任务已完成”。请设计两项居民可以实行的核查措施，并写出发现仍有故障时的反馈办法。",
+    "answer": "示例：先对照最初登记的十二个位置查看维修记录和完工日期。再按同一清单在正常照明时段逐处核实亮灯情况。若仍有故障，汇总具体位置和核查时间交给物业，约定复查日期并公布处理进展。",
+    "analysis": "核查记录与现场效果各2分。反馈有明确对象、问题信息和后续追踪安排，得2分。两项措施应提供不同的信息，重复查看同一张公告不能替代现场核实。"
+  },
+  {
+    "id": "senior-civics-context-03",
+    "course_id": "senior-civics",
+    "example_title": "方言笑话如何改编",
+    "topic": "哲学与文化",
+    "question_type": "材料分析题",
+    "points": 6,
+    "stem": "学生把方言故事改编成广播剧。初稿为了便于外地听众理解，把方言全换成普通话。试播时，老听众说原先的双关笑话听不出来了。第二稿保留关键方言，在人物对话中自然带出意思。请结合材料说明创作团队如何处理文化传承与创新的关系，并设计一个检验第二稿效果的问题。",
+    "answer": "初稿试图降低外地听众的理解难度，却损失了依靠方言发音产生的趣味。第二稿保留承载笑点的方言，同时用新的对话设计帮助外地听众理解。可向外地听众问：“你能用自己的话说说这句方言为什么让旁边的人笑了吗？”",
+    "analysis": "说明初稿改编的目的和代价，得2分。结合保留方言和补充语境说明如何兼顾两者，得2分。检验问题能了解听众是否理解了具体笑点，得2分。只问“喜欢吗”难以判断改编是否解决理解困难。"
+  },
+  {
+    "id": "senior-civics-context-04",
+    "course_id": "senior-civics",
+    "example_title": "试种结果为何不同",
+    "topic": "哲学与文化",
+    "question_type": "单项选择",
+    "points": 3,
+    "stem": "研究小组根据两次试种，提出“这种豆苗在本校温室每天光照八小时生长最好”。第三次试种结果却不同，记录显示这次浇水量也变了。下列做法最能体现实践对认识的检验和发展作用的是哪一项？",
+    "answer": "C",
+    "analysis": "第三次观察让原有结论面临新问题，但光照和浇水的影响尚未分清。控制浇水条件、比较光照并重复试验，可以用新的实践证据检验原判断，进一步明确它的适用条件。",
+    "options": [
+      "A. 只保留前两次相同的结果，按出现次数确定结论。",
+      "B. 用第三次结果直接替换原结论，将它推广到校外农田。",
+      "C. 控制浇水量后比较不同光照时长，重复试种并据结果修正判断。",
+      "D. 把三次生长数据取平均值，不再区分光照和浇水条件。"
+    ]
+  },
+  {
+    "id": "senior-civics-context-05",
+    "course_id": "senior-civics",
+    "example_title": "怎样理解校刊评优条件",
+    "topic": "逻辑与思维",
+    "question_type": "辨析题",
+    "points": 6,
+    "stem": "校刊规定：“一篇稿件只有同时通过事实核查和文字复审，才有资格参加年度评优。”小明判断，甲稿通过了两项审核，所以一定有资格。小周判断，乙稿没有通过文字复审，所以一定没有资格。仅依据这条规定，分别评价两个判断并说明理由。",
+    "answer": "小明的结论无法由规定推出。两项审核都通过是取得资格的必要条件，规定没有承诺它们足以取得资格。小周的判断可以推出。乙稿缺少文字复审这一必要条件，所以没有资格。",
+    "analysis": "把“只有……才……”改写成“若有资格，则两项均通过”，得2分。指出小明将必要条件当成充分条件，得2分。说明小周否定了其中一个必要条件，因此能否定评优资格，得2分。"
+  }
+]

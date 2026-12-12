@@ -1,0 +1,84 @@
+{
+  "junior-chemistry-04": [
+    {"kind": "lines", "rows": 3, "label": "对照条件", "suffix": ""},
+    {"kind": "lines", "rows": 2, "label": "可记录的数据", "suffix": ""}
+  ],
+  "junior-chemistry-demo-02": [
+    {"kind": "blank", "rows": 4, "label": "计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "析出晶体的质量", "suffix": "g"},
+    {"kind": "fill", "rows": 1, "label": "剩余溶液的质量", "suffix": "g"}
+  ],
+  "junior-chemistry-demo-03": [
+    {"kind": "lines", "rows": 2, "label": "设计缺陷", "suffix": ""},
+    {"kind": "lines", "rows": 3, "label": "改进后的对照条件", "suffix": ""}
+  ],
+  "junior-chemistry-inquiry-02": [
+    {"kind": "blank", "rows": 3, "label": "计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "反应后丁的质量 x", "suffix": "g"},
+    {"kind": "fill", "rows": 1, "label": "新生成丙、丁质量比", "suffix": ""},
+    {"kind": "lines", "rows": 3, "label": "能否判定乙是催化剂", "suffix": ""}
+  ],
+  "junior-chemistry-inquiry-03": [
+    {"kind": "blank", "rows": 4, "label": "计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "完整模型最大数量", "suffix": "个"},
+    {"kind": "fill", "rows": 1, "label": "剩余铝的质量", "suffix": "kg"}
+  ],
+  "junior-chemistry-stem-02": [
+    {"kind": "fill", "rows": 1, "label": "C 的化合价", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "原子总数", "suffix": "个"}
+  ],
+  "junior-chemistry-stem-03": [
+    {"kind": "fill", "rows": 1, "label": "支持水参与的组别", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "支持氧气参与的组别", "suffix": ""}
+  ],
+  "junior-chemistry-stem-06": [
+    {"kind": "blank", "rows": 4, "label": "计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "氧化钙的质量", "suffix": "g"},
+    {"kind": "fill", "rows": 1, "label": "二氧化碳的质量", "suffix": "g"}
+  ],
+  "senior-chemistry-03": [
+    {"kind": "fill", "rows": 1, "label": "平衡移动方向", "suffix": ""},
+    {"kind": "lines", "rows": 3, "label": "判断依据", "suffix": ""}
+  ],
+  "senior-chemistry-04": [
+    {"kind": "lines", "rows": 3, "label": "可比较的观察量", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "应相同的条件", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "另一项应相同的条件", "suffix": ""}
+  ],
+  "senior-chemistry-demo-01": [
+    {"kind": "blank", "rows": 4, "label": "计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "吸热或放热", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "热量", "suffix": "kJ"}
+  ],
+  "senior-chemistry-demo-04": [
+    {"kind": "lines", "rows": 3, "label": "金刚石很硬的原因", "suffix": ""},
+    {"kind": "lines", "rows": 3, "label": "石墨易沿层面滑动的原因", "suffix": ""}
+  ],
+  "senior-chemistry-inquiry-01": [
+    {"kind": "blank", "rows": 4, "label": "计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "前 20 s 的 v(B)", "suffix": "mol/(L·s)"},
+    {"kind": "fill", "rows": 1, "label": "后 20 s 的 v(B)", "suffix": "mol/(L·s)"},
+    {"kind": "fill", "rows": 1, "label": "两段平均速率比较", "suffix": ""}
+  ],
+  "senior-chemistry-inquiry-03": [
+    {"kind": "blank", "rows": 3, "label": "计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "转移电子的物质的量", "suffix": "mol"},
+    {"kind": "fill", "rows": 1, "label": "氧化剂消耗量", "suffix": "mol"}
+  ],
+  "senior-chemistry-inquiry-06": [
+    {"kind": "blank", "rows": 3, "label": "直接混合的计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "直接混合的结果", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "稀释后再混合的计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "稀释后再混合的结果", "suffix": ""}
+  ],
+  "senior-chemistry-stem-02": [
+    {"kind": "fill", "rows": 1, "label": "CO₂ 分子的极性", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "H₂O 分子的极性", "suffix": ""},
+    {"kind": "lines", "rows": 3, "label": "判断依据", "suffix": ""}
+  ],
+  "senior-chemistry-stem-05": [
+    {"kind": "blank", "rows": 3, "label": "计算过程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "饱和时 c(A⁺)", "suffix": "mol/L"},
+    {"kind": "fill", "rows": 1, "label": "平衡移动方向", "suffix": ""}
+  ]
+}

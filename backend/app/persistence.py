@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
@@ -77,6 +78,28 @@ class P2SQLiteStore:
                 );
                 CREATE INDEX IF NOT EXISTS teacher_papers_by_owner
                     ON teacher_papers (tenant_id, teacher_id, created_at DESC);
+                CREATE TABLE IF NOT EXISTS paper_student_barcodes (
+                    paper_id TEXT NOT NULL REFERENCES teacher_papers(paper_id),
+                    class_id TEXT NOT NULL,
+                    student_id TEXT NOT NULL,
+                    code TEXT NOT NULL UNIQUE,
+                    PRIMARY KEY (paper_id, class_id, student_id)
+                );
+                CREATE TABLE IF NOT EXISTS teacher_paper_files (
+                    paper_id TEXT NOT NULL REFERENCES teacher_papers(paper_id),
+                    slot TEXT NOT NULL,
+                    content BLOB NOT NULL,
+                    PRIMARY KEY (paper_id, slot)
+                );
+                CREATE TABLE IF NOT EXISTS paper_sheet_editions (
+                    version TEXT PRIMARY KEY,
+                    paper_id TEXT NOT NULL REFERENCES teacher_papers(paper_id),
+                    layout_json TEXT NOT NULL,
+                    pages_json TEXT NOT NULL,
+                    current INTEGER NOT NULL
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS current_sheet_by_paper
+                    ON paper_sheet_editions(paper_id) WHERE current=1;
                 """
             )
             self._ensure_column(conn, "exams", "practice_packs_json", "TEXT")
@@ -240,10 +263,17 @@ class P2SQLiteStore:
         event: str = "",
         resource_type: str = "",
         resource_id: str = "",
+        tenant_id: str = "",
+        actor_id: str = "",
+        actor_role: str = "",
     ) -> list[dict[str, Any]]:
         limit = max(1, min(int(limit), 200))
         clauses = []
         params: list[Any] = []
+        for key, value in (("tenant_id", tenant_id), ("actor_id", actor_id), ("actor_role", actor_role)):
+            if value:
+                clauses.append(f"json_extract(payload_json, '$.{key}') = ?")
+                params.append(value)
         if event:
             clauses.append("event = ?")
             params.append(event)
@@ -305,20 +335,96 @@ class P2SQLiteStore:
         return (row["request_hash"], _paper_snapshot(row)) if row else None
 
     def save_teacher_paper(self, tenant: str, teacher: str, request_id: str, request_hash: str,
-                           summary: dict, contents: dict) -> tuple[str, dict]:
+                           summary: dict, contents: dict, *, originals: dict[str, bytes] | None = None) -> tuple[str, dict]:
         with self._connect() as conn:
-            conn.execute(
+            inserted = conn.execute(
                 """INSERT INTO teacher_papers
                    (paper_id, tenant_id, teacher_id, created_at, request_id, request_hash, summary_json, contents_json)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(tenant_id, teacher_id, request_id) DO NOTHING""",
                 (summary["id"], tenant, teacher, summary["created_at"], request_id, request_hash,
                  _dumps(summary), _dumps(contents)),
             )
+            if inserted.rowcount and originals:
+                conn.executemany(
+                    "INSERT INTO teacher_paper_files (paper_id, slot, content) VALUES (?, ?, ?)",
+                    [(summary["id"], slot, data) for slot, data in originals.items()],
+                )
             row = conn.execute(
                 """SELECT request_hash, summary_json, contents_json FROM teacher_papers
                    WHERE tenant_id=? AND teacher_id=? AND request_id=?""", (tenant, teacher, request_id),
             ).fetchone()
             return row["request_hash"], _paper_snapshot(row)
+
+    def paper_barcodes(self, tenant: str, teacher: str, paper_id: str, class_id: str,
+                       *, issue_for: tuple[str, ...] = ()) -> dict[str, str]:
+        """Return student -> code for one owned paper and class. Reprints never change codes."""
+        with self._connect() as conn:
+            if issue_for:
+                conn.execute("BEGIN IMMEDIATE")
+            if not conn.execute(
+                "SELECT 1 FROM teacher_papers WHERE paper_id=? AND tenant_id=? AND teacher_id=?",
+                (paper_id, tenant, teacher),
+            ).fetchone():
+                return {}
+            codes = dict(conn.execute(
+                "SELECT student_id,code FROM paper_student_barcodes WHERE paper_id=? AND class_id=?",
+                (paper_id, class_id),
+            ))
+            for student_id in issue_for:
+                if student_id in codes:
+                    continue
+                # Code 128 subset C packs two digits per symbol. The random
+                # payload never contains the student's account ID or name.
+                while True:
+                    code = f"71{secrets.randbelow(10**16):016d}"
+                    saved = conn.execute(
+                        """INSERT INTO paper_student_barcodes(paper_id,class_id,student_id,code)
+                           VALUES(?,?,?,?) ON CONFLICT(code) DO NOTHING""",
+                        (paper_id, class_id, student_id, code),
+                    )
+                    if saved.rowcount:
+                        codes[student_id] = code
+                        break
+        return codes
+
+    def paper_file(self, tenant: str, teacher: str, paper_id: str, slot: str) -> bytes | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                """SELECT f.content FROM teacher_paper_files f JOIN teacher_papers p ON p.paper_id=f.paper_id
+                   WHERE p.tenant_id=? AND p.teacher_id=? AND p.paper_id=? AND f.slot=?""",
+                (tenant, teacher, paper_id, slot),
+            ).fetchone()
+            return row["content"] if row else None
+
+    def paper_sheet(self, tenant: str, teacher: str, *, paper_id: str = "", version: str = "") -> dict | None:
+        """A printed version is an identifier, never a credential."""
+        with self._connect() as conn:
+            row = conn.execute("""
+                SELECT s.* FROM paper_sheet_editions s JOIN teacher_papers p ON p.paper_id=s.paper_id
+                WHERE p.tenant_id=? AND p.teacher_id=? AND (?='' OR s.paper_id=?)
+                  AND ((?='' AND s.current=1) OR s.version=?)
+            """, (tenant, teacher, paper_id, paper_id, version, version)).fetchone()
+        return _sheet_snapshot(row) if row else None
+
+    def save_paper_sheet(self, edition: dict, expected: str | None) -> dict | None:
+        """Make a version current atomically. Keep earlier geometries for already printed sheets."""
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            current = conn.execute(
+                "SELECT * FROM paper_sheet_editions WHERE paper_id=? AND current=1",
+                (edition["paper_id"],),
+            ).fetchone()
+            if current and (expected is None or current["version"] == edition["version"]):
+                return _sheet_snapshot(current)
+            if (current["version"] if current else None) != expected:
+                return None
+            if current:
+                conn.execute("UPDATE paper_sheet_editions SET current=0 WHERE version=?", (expected,))
+            conn.execute("""
+                INSERT INTO paper_sheet_editions(version,paper_id,layout_json,pages_json,current)
+                VALUES(?,?,?,?,1) ON CONFLICT(version) DO UPDATE SET current=1
+            """, (edition["version"], edition["paper_id"], _dumps(edition["layout"]), _dumps(edition["pages"])))
+            return edition
 
     @staticmethod
     def _ensure_column(conn: sqlite3.Connection, table: str, column: str, column_type: str) -> None:
@@ -339,6 +445,11 @@ def _now() -> str:
 
 def _paper_snapshot(row: sqlite3.Row) -> dict:
     return {**json.loads(row["summary_json"]), **json.loads(row["contents_json"])}
+
+
+def _sheet_snapshot(row: sqlite3.Row) -> dict:
+    return {"paper_id": row["paper_id"], "version": row["version"],
+            "layout": json.loads(row["layout_json"]), "pages": json.loads(row["pages_json"])}
 
 
 def _loads(value: str | None, default: Any) -> Any:

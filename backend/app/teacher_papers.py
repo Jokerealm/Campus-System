@@ -7,13 +7,18 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from docx import Document
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Cm, Pt
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
 
+from app import paper_figures
 from app.curriculum_data import FIGURES, load_catalog
 from app.notebook_docx import clean, setup_print_document
+from app.paper_rubrics import answer_notes, rubric
 from app.persistence import P2SQLiteStore
 from campus_p3.backend.core.subjects import subject_name
 
@@ -67,6 +72,10 @@ def assemble(store: P2SQLiteStore, tenant: str, teacher: str, draft: PaperInput)
         raise HTTPException(422, detail={"message": "所选题目不在当前学段和学科的题库中。"})
 
     items = [{**questions[r.question_id], "points": float(r.points)} for r in draft.items]
+    # A later bank update must not change how an already printed paper is marked.
+    for item in items:
+        answer, notes = answer_notes(item)
+        item["marking"] = {"answer": answer, "analysis": notes, "criteria": rubric(item)}
     sources = set(course["source_ids"]).union(*(q["source_ids"] for q in items))
     summary = {
         "id": uuid4().hex, "title": draft.title, "course_id": draft.course_id,
@@ -97,13 +106,21 @@ def export_word(paper: dict, *, answers: bool) -> bytes:
         stem.add_run(f"{n}.  ").bold = True
         stem.add_run(f"{q['question_type']}（{q['points']:g} 分）  ").bold = True
         stem.add_run(clean(q["stem"]))
-        if figure := q.get("figure"):
+        figure = q.get("figure")
+        has_drawing = paper_figures.available(q)
+        if figure or has_drawing:
             picture = doc.add_paragraph()
             picture.alignment = WD_ALIGN_PARAGRAPH.CENTER
             picture.paragraph_format.keep_with_next = bool(q["options"])
-            shape = picture.add_run().add_picture(str(FIGURES / Path(figure["file"]).name), width=Cm(10))
-            shape._inline.docPr.set("descr", figure["alt"])
-        stem.paragraph_format.keep_with_next = bool(q["options"] or figure)
+            if figure:
+                source = str(FIGURES / Path(figure["file"]).name)
+            else:
+                source = BytesIO()
+                paper_figures.draw(q, 900, 600).save(source, format="PNG")
+                source.seek(0)
+            shape = picture.add_run().add_picture(source, width=Cm(10 if figure else 7.5))
+            shape._inline.docPr.set("descr", figure["alt"] if figure else f"第 {n} 题示意图")
+        stem.paragraph_format.keep_with_next = bool(q["options"] or figure or has_drawing)
         for i, option in enumerate(q["options"]):
             line = doc.add_paragraph(clean(option))
             line.paragraph_format.left_indent = Cm(0.6)
@@ -121,16 +138,116 @@ def export_word(paper: dict, *, answers: bool) -> bytes:
             key = doc.add_paragraph()
             key.paragraph_format.keep_with_next = True
             key.add_run(f"{n}.  ").bold = True
-            key.add_run(clean(q["answer"]))
+            answer, analysis = answer_notes(q)
+            key.add_run(clean(answer))
             if q.get("listening"):
                 transcript = doc.add_paragraph()
                 transcript.paragraph_format.left_indent = Cm(0.5)
                 transcript.add_run("听力朗读稿  ").bold = True
                 transcript.add_run(clean(q["listening"]["script"]))
-            note = doc.add_paragraph()
-            note.paragraph_format.left_indent = Cm(0.5)
-            note.add_run("解析  ").bold = True
-            note.add_run(clean(q["analysis"]))
+            if analysis:
+                note = doc.add_paragraph()
+                note.paragraph_format.left_indent = Cm(0.5)
+                note.add_run("解析  ").bold = True
+                note.add_run(clean(analysis))
+    with BytesIO() as stream:
+        doc.save(stream)
+        return stream.getvalue()
+
+
+def _points(value):
+    return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+def _answer_line(doc, label, value, *, keep=True):
+    paragraph = doc.add_paragraph()
+    paragraph.paragraph_format.keep_with_next = keep
+    paragraph.paragraph_format.widow_control = True
+    run = paragraph.add_run(label + "　")
+    run.bold = True
+    run.font.color.rgb = RGBColor.from_string("174D78")
+    paragraph.add_run(clean(value))
+
+
+def _score_table(doc, criteria):
+    table = doc.add_table(rows=0, cols=2)
+    table.autofit = False
+    table.columns[0].width = Cm(14)
+    table.columns[1].width = Cm(2.5)
+    borders = OxmlElement("w:tblBorders")
+    for side in ("top", "bottom", "insideH", "insideV", "left", "right"):
+        line = OxmlElement("w:" + side)
+        line.set(qn("w:val"), "single")
+        line.set(qn("w:sz"), "4")
+        line.set(qn("w:color"), "D9D9D9")
+        borders.append(line)
+    table._tbl.tblPr.append(borders)
+    rows = [("给分要点", "分值"), *((c["text"], _points(c["points"])) for c in criteria)]
+    for n, values in enumerate(rows):
+        row = table.add_row()
+        props = row._tr.get_or_add_trPr()
+        props.append(OxmlElement("w:cantSplit"))
+        if n == 0:
+            props.append(OxmlElement("w:tblHeader"))
+        for i, cell in enumerate(row.cells):
+            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            if n == 0:
+                shade = OxmlElement("w:shd")
+                shade.set(qn("w:fill"), "E8F1F8")
+                cell._tc.get_or_add_tcPr().append(shade)
+            p = cell.paragraphs[0]
+            p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(3)
+            p.paragraph_format.line_spacing = 1.1
+            p.paragraph_format.keep_with_next = True
+            if i == 1:
+                p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            run = p.add_run(clean(values[i]))
+            run.bold = n == 0
+
+
+def export_answers(paper: dict) -> bytes:
+    """Separate marking copy, using only the saved questions and their edited points."""
+    doc = Document()
+    subject = subject_name(paper["subject"])
+    title = "参考答案与给分细则"
+    setup_print_document(doc, f"{paper['stage']}{subject}　{title}")
+    doc.core_properties.title = clean(paper["title"]) + "　" + title
+    heading = doc.add_paragraph(title, style="Title")
+    heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    heading.paragraph_format.keep_with_next = True
+    name = doc.add_paragraph(clean(paper["title"]))
+    name.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    name.paragraph_format.keep_with_next = True
+    meta = doc.add_paragraph(f"{paper['stage']}{subject}　　共 {paper['question_count']} 题　　"
+                             f"满分 {_points(paper['total_points'])} 分")
+    meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    meta.paragraph_format.keep_with_next = True
+    if any(not q.get("options") for q in paper["items"]):
+        guide = doc.add_paragraph("各项按所列分值独立给分。等价解法和符合题意的其他表述同样认可。")
+        guide.paragraph_format.keep_with_next = True
+    for n, q in enumerate(paper["items"], 1):
+        points = _points(q["points"])
+        topic = q.get("topic", "")
+        kind = q["question_type"]
+        if topic and topic != kind.removesuffix("题"):
+            kind += "　" + topic
+        label = f"第 {n} 题　{kind}（{points} 分）"
+        heading = doc.add_heading(clean(label), level=1)
+        heading.paragraph_format.keep_with_next = True
+        heading.paragraph_format.keep_together = True
+        heading.paragraph_format.space_before = Pt(12)
+        heading.runs[0].font.size = Pt(14)
+        answer, analysis = answer_notes(q)
+        _answer_line(doc, "参考答案", answer)
+        criteria = rubric(q)
+        if len(criteria) == 1:
+            _answer_line(doc, "给分要点", criteria[0]["text"])
+        else:
+            _score_table(doc, criteria)
+        if q.get("listening"):
+            _answer_line(doc, "听力朗读稿", q["listening"]["script"])
+        if analysis and not (paper.get("imported") and any(c["text"] == analysis for c in criteria)):
+            _answer_line(doc, "解析", analysis, keep=False)
     with BytesIO() as stream:
         doc.save(stream)
         return stream.getvalue()

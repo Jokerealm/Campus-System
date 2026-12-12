@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -279,7 +280,7 @@ def main() -> None:
             headers={
                 "X-Student-Id": "student_smoke",
                 "X-Tenant-Id": "demo_school",
-                "Idempotency-Key": "p2-student-practice-smoke",
+                "Idempotency-Key": f"p2-student-practice-smoke-{uuid4().hex}",
             },
             json={
                 "student_id": "student_smoke",

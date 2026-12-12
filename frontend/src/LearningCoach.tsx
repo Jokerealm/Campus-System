@@ -32,12 +32,12 @@ const kindName: Record<string, string> = { diagnosis: "基础诊断", practice: 
 const formatDate = (s: string) => new Date(s).toLocaleDateString("zh-CN", { month: "long", day: "numeric" });
 const json = (method: string, data: unknown) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
 
-export function CoachProgress({ data }: { data: CoachReport }) {
+export function CoachProgress({ data, showFocus = true }: { data: CoachReport; showFocus?: boolean }) {
   if (!data.recent.length && !data.by_subject?.length && !data.notebook_attempts && !data.week?.answered) return <p className="coach-muted">完成基础诊断后，这里会记录每次测评的结果。</p>;
   return <div className="coach-progress">
     {data.week && <p>近七天陪跑练习 <b>{data.week.answered} 题次，答对 {data.week.correct} 题次{data.week.reference ? `，另有 ${data.week.reference} 题次对照要点自评` : ""}</b>
       {data.week.previous_answered > 0 && <small>前七天作答 {data.week.previous_answered} 题次</small>}</p>}
-    {data.weak.length > 0 && <p><Target size={16} /> 建议巩固 <b><MathContent as="span" text={data.weak.join("、")} /></b></p>}
+    {showFocus && data.weak.length > 0 && <p><Target size={16} /> 建议巩固 <b><MathContent as="span" text={data.weak.join("、")} /></b></p>}
     {Boolean(data.by_subject?.length) && <div className="coach-subject-results">{data.by_subject!.map(s => <p key={s.subject}><b>{s.subject}</b><span>{quizScore(s.correct, s.total, s.graded)}</span></p>)}</div>}
     <ul>{data.recent.map(item => <li key={item.id}><time dateTime={item.date}>{formatDate(item.date)}</time>
       <span>{kindName[item.kind]}</span><strong>{quizScore(item.correct, item.total, item.graded)}</strong>
@@ -48,8 +48,9 @@ export function CoachProgress({ data }: { data: CoachReport }) {
   </div>;
 }
 
-export default function LearningCoach({ studentId, request, onSaved, tutorUrl, practiceOnly = false }: {
+export default function LearningCoach({ studentId, request, onSaved, tutorUrl, drafts, practiceOnly = false }: {
   studentId: string; request: Request; onSaved: () => void; tutorUrl: string; practiceOnly?: boolean;
+  drafts: Map<string, Record<string, string>>;
 }) {
   const [state, setState] = useState<CoachReport | null>(null);
   const [grade, setGrade] = useState("8");
@@ -61,6 +62,12 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
   const [practiceTopic, setPracticeTopic] = useState("");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
+  const missing = quiz?.questions.filter(q => !values[q.id]?.trim()) || [];
+  useEffect(() => {
+    if (!quiz) return;
+    if (quiz.date) drafts.delete(quiz.id);
+    else drafts.set(quiz.id, values);
+  }, [quiz, values, drafts]);
   const [error, setError] = useState("");
   const [question, setQuestion] = useState("");
   const [composerError, setComposerError] = useState("");
@@ -89,7 +96,10 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
   const topicLessons = state?.lessons.filter(l => l.topic === topic) || [];
   const lesson = topicLessons.find(l => l.id === exampleId) || topicLessons[0];
   const measured = Boolean(state?.next_review);
-  const focusOutput = () => window.requestAnimationFrame(() => output.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  const focusOutput = () => window.requestAnimationFrame(() => {
+    output.current?.focus({ preventScroll: true });
+    output.current?.scrollIntoView({ block: "start" });
+  });
   function openPanel(next: typeof panel) { setPanel(next); setError(""); focusOutput(); }
   async function run(action: () => Promise<void>) {
     if (actionsLocked.current) return;
@@ -108,18 +118,25 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
         if (state?.profile?.grade !== grade || state?.profile?.book !== practiceCourse.id) await saveProfile(practiceCourse.id);
       } else if (!state?.profile || edit) await saveProfile();
       const next = await request<Quiz>(route("/quizzes"), studentId, json("POST", { kind, topic: kind === "practice" ? point : "" }));
-      if (next.id !== quiz?.id) setValues({});
+      setValues(drafts.get(next.id) || {});
       setQuiz(next); openPanel("quiz");
     });
   }
   function submit(ev: React.FormEvent) {
     ev.preventDefault();
-    if (!quiz) return;
+    if (!quiz || quiz.date) return;
+    if (missing.length) {
+      const first = document.getElementById("question-" + missing[0].id);
+      first?.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
+      first?.scrollIntoView({ block: "start" });
+      return;
+    }
     void run(async () => {
       const result = await request<Quiz>(route(`/quizzes/${quiz.id}`), studentId, json("POST", { answers: values }));
-      setQuiz(result);
+      drafts.delete(quiz.id);
+      setQuiz(result); focusOutput();
       const next = await request<CoachReport>(route(""), studentId);
-      sync(next); setTopic(next.weak[0] || ""); onSaved(); focusOutput();
+      sync(next); setTopic(next.weak[0] || ""); onSaved();
     });
   }
   function readLesson(point = topic) { setTopic(point); openPanel("lesson"); }
@@ -203,12 +220,11 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
     </form>}
     {composerError && <p role="alert">{composerError}</p>}
     {state && <>
-      {!practiceOnly && <div className="coach-asks"><h3><Sparkles size={16}/>猜你想问</h3><div>
-        {state.profile && !edit && <><button disabled={busy} onClick={() => readLesson()}>怎样学会<MathContent as="span" text={topic} />？</button>
-          <button disabled={busy} onClick={() => begin("practice")}>练习这个知识点</button></>}
-        <a href="#notebook">帮我看看这道错题</a>
+      {!practiceOnly && state.profile && !edit && panel === "today" && <div className="coach-asks"><div>
+        <button disabled={busy} onClick={() => readLesson()}>怎样学会<MathContent as="span" text={topic} />？</button>
+        <button disabled={busy} onClick={() => begin("practice")}>练习这个知识点</button>
       </div></div>}
-      <div ref={output} className="coach-output" aria-live="polite">
+      <div ref={output} className="coach-output" tabIndex={-1}>
         {panel === "today" && measured && !practiceOnly && <div className="coach-today"><ClipboardCheck size={19}/><span>上次练习　{state.recent[0] && quizScore(state.recent[0].correct, state.recent[0].total, state.recent[0].graded)}</span>
           <button onClick={() => openPanel("report")}>查看记录 <ChevronRight size={15}/></button></div>}
         {panel === "videos" && <LessonLibrary />}
@@ -223,11 +239,13 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
           {lesson.listening && <ListeningPlayer listening={lesson.listening}/>}<blockquote><MathContent text={lesson.example} /></blockquote>
           <button disabled={busy} className="primary" onClick={() => begin("practice")}><Target size={16}/>练习这个考点</button>
           <RelatedLessonVideo problem={lesson.example} topic={topic}/></div>}
-        {panel === "quiz" && quiz && <form className="coach-card" onSubmit={submit}>
+        {panel === "quiz" && quiz && <form className="coach-card" noValidate onSubmit={submit}>
           <div className="coach-lesson-head"><h3><ClipboardCheck size={20}/>{kindName[quiz.kind]}</h3>
-            {quiz.date && <strong>{quizScore(quiz.questions.filter(q => q.correct).length, quiz.questions.length, quiz.questions.filter(q => q.correct != null).length)}</strong>}</div>
-          {quiz.questions.map((q, i) => <div className="coach-question" key={q.id}>
-            <label htmlFor={`ans-${q.id}`}><b>{i + 1}.</b> <MathContent as="span" text={q.stem} /></label>
+            <strong role="status">{quiz.date ? quizScore(quiz.questions.filter(q => q.correct).length, quiz.questions.length, quiz.questions.filter(q => q.correct != null).length)
+              : `已答 ${quiz.questions.length - missing.length} / ${quiz.questions.length} 题`}</strong></div>
+          {!quiz.date && <progress aria-label="作答进度" className="coach-meter" max={quiz.questions.length} value={quiz.questions.length - missing.length}/>}
+          {quiz.questions.map((q, i) => <div className="coach-question" key={q.id} id={`question-${q.id}`} role="group" aria-labelledby={`stem-${q.id}`}>
+            <div id={`stem-${q.id}`}><b>{i + 1}. </b>{q.grading === "multiple" && <b>（多选）</b>}<MathContent as="span" text={q.stem} /></div>
             <CurriculumFigure figure={q.figure}/>
             {q.listening && <ListeningPlayer listening={q.listening}/>}
             {Boolean(q.options?.length) && <div className="coach-options">{q.options!.map((option, n) => {
@@ -240,14 +258,16 @@ export default function LearningCoach({ studentId, request, onSaved, tutorUrl, p
                 }); }}/><MathContent as="span" text={option}/></label> : <div key={letter}><MathContent as="span" text={option}/></div>;
             })}</div>}
             {quiz.date ? <div className={q.correct ? "coach-correct" : "coach-feedback"}>
-              <strong>{q.correct == null ? <>对照要点自评 · 我的作答 <MathContent as="span" text={q.response || ""}/></> : q.correct ? "答对了" : <>你的答案 <MathContent as="span" text={q.response || ""} /> · 正确答案 <MathContent as="span" text={q.answer || ""} /></>}</strong>
+              <strong>{q.correct == null ? <>对照要点自评 · 我的作答 <MathContent as="span" text={q.response || ""}/></> : q.correct ? "答对了" : <>你的答案 <MathContent as="span" text={q.response || ""} /></>}</strong>
               <p>参考答案　<MathContent as="span" text={q.answer || ""} /></p><MathContent text={q.explanation || ""} />
               {q.correct === false && <button type="button" disabled={busy} onClick={() => readLesson(q.topic)}>学习<MathContent as="span" text={q.topic} /><ChevronRight size={14}/></button>}</div>
-              : q.grading === "choice" || q.grading === "multiple" ? null : q.grading === "reference" ? <textarea id={`ans-${q.id}`} rows={4} maxLength={16000} required disabled={busy} value={values[q.id] || ""} placeholder="写下你的思路或实践记录" onChange={e => setValues({...values, [q.id]: e.target.value})}/>
-              : <input id={`ans-${q.id}`} autoComplete="off" maxLength={64} required disabled={busy} value={values[q.id] || ""} placeholder="填写数值"
+              : q.grading === "choice" || q.grading === "multiple" ? null : q.grading === "reference" ? <textarea aria-labelledby={`stem-${q.id}`} rows={4} maxLength={16000} required disabled={busy} value={values[q.id] || ""} placeholder="写下你的思路或实践记录" onChange={e => setValues({...values, [q.id]: e.target.value})}/>
+              : <input aria-labelledby={`stem-${q.id}`} autoComplete="off" maxLength={64} required disabled={busy} value={values[q.id] || ""} placeholder="填写数值"
                 onChange={e => setValues({ ...values, [q.id]: e.target.value })}/>}</div>)}
           {quiz.date ? <button type="button" onClick={() => openPanel("report")}>查看陪跑报告 <ArrowRight size={16}/></button>
-            : <button className="primary" disabled={busy || quiz.questions.some(q => !values[q.id]?.trim())}><Check size={16}/>提交并查看解析</button>}
+            : <button className="primary" disabled={busy}>{missing.length
+              ? <>前往未答题（剩 {missing.length} 题）<ArrowRight size={16}/></>
+              : <><Check size={16}/>提交并查看解析</>}</button>}
         </form>}
       </div>
     </>}

@@ -191,8 +191,10 @@ function TaskForm({ kind, analysis, request, course, sample }: {
   </>;
 }
 
-export default function TeacherTools({ examKey, analysis, request, downloadWord }: {
+export default function TeacherTools({ examKey, analysis, request, downloadWord, fetchFile, onGrade }: {
   examKey: string; analysis: Analysis | null; request: Request; downloadWord: DownloadWord;
+  fetchFile: (path: string, init?: RequestInit) => Promise<Blob>;
+  onGrade: (paperId: string) => void;
 }) {
   const [active, setActive] = useState<Kind | "composer">(() => location.hash === "#paper-composer" ? "composer" : "lesson");
   const [visitedComposer, setVisitedComposer] = useState(active === "composer");
@@ -252,7 +254,8 @@ export default function TeacherTools({ examKey, analysis, request, downloadWord 
         })}
       </div>
     </div>
-    <div id="paper-composer" hidden={active !== "composer"}>{visitedComposer && <PaperComposer request={request} downloadWord={downloadWord}/>}</div>
+    <div id="paper-composer" hidden={active !== "composer"}>{visitedComposer && <PaperComposer request={request}
+      downloadWord={downloadWord} fetchFile={fetchFile} onGrade={onGrade}/>}</div>
     {active !== "composer" && <>
       <div className="teaching-course-pickers"><label className="teaching-course">参考课程<select value={courseId} onChange={e => { setChosenCourse(e.target.value); setSampleId(""); }}>
         <option value="">{analysis ? "使用本场考试" : "按输入材料"}</option>

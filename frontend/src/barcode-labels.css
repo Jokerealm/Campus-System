@@ -1,0 +1,34 @@
+.bc-dialog {
+  --bc-accent: var(--brand-deep);
+  width: min(438px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  padding: 20px 22px; border: 1px solid var(--line-2); border-radius: 18px;
+  color: var(--ink-2); background: var(--panel-solid); box-shadow: var(--shadow);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+[data-theme="dark"] .bc-dialog { --bc-accent: var(--brand); }
+.bc-dialog[open] { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
+.bc-dialog::backdrop { background: rgb(8 20 42 / 36%); backdrop-filter: blur(4px); }
+.bc-dialog header, .bc-range, .bc-footer { display: flex; align-items: center; gap: 8px; }
+.bc-dialog header > svg { color: var(--bc-accent); }
+.bc-dialog h3 { margin: 0; color: var(--ink); font-size: 1.2rem; font-weight: 600; }
+.bc-dialog button { padding: 6px 10px; min-height: 36px; font-size: .9rem; gap: 6px; }
+.bc-dialog button:hover { transform: none; box-shadow: none; }
+.bc-dialog button:disabled { cursor: not-allowed; }
+.bc-dialog header button { margin-left: auto; padding: 4px 6px; background: none; border-color: transparent; }
+.bc-dialog p { margin: 0; overflow-wrap: anywhere; }
+.bc-dialog .bc-title { margin-top: -10px; color: var(--ink-3); font-size: .9rem; }
+.bc-room { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.bc-dialog label { display: grid; gap: 5px; min-width: 0; font-size: .89rem; }
+.bc-dialog select { min-width: 0; width: 100%; padding: 7px 9px; min-height: 38px; }
+.bc-room button { min-height: 38px; }
+.bc-range { padding: 3px; border-radius: 11px; background: var(--soft-solid); }
+.bc-range button { flex: 1; background: none; border-color: transparent; color: var(--ink-3); }
+.bc-range button[aria-pressed="true"] { color: var(--bc-accent); background: var(--panel-solid); box-shadow: 0 1px 4px #193e6019; }
+.bc-hint { color: var(--ink-2); padding: 9px 12px; border-radius: 10px; background: var(--brand-soft); font-size: .86rem; line-height: 1.6; }
+.bc-footer { justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.bc-footer span { margin-right: auto; color: var(--ink-3); font-size: .85rem; overflow-wrap: anywhere; }
+.bc-footer [role="alert"] { color: var(--red); }
+@media (max-width: 480px) {
+  .bc-dialog { padding: 14px 16px; }
+  .bc-dialog select { font-size: 16px; }
+}

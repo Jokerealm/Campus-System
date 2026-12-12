@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from contextlib import closing
 import json
+import random
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,8 +14,35 @@ from campus_p3.backend.core.subjects import SUBJECT_NAMES
 from fastapi import HTTPException
 
 
+def check_practice_coverage(bank):
+    """Every active topic should support a full, distinct two-question practice."""
+    for course in bank["courses"]:
+        pool = [q for q in bank["questions"] if q["course_id"] == course["id"]]
+        stems = set()
+        for item in pool:
+            stem = " ".join(item["stem"].split())
+            assert stem not in stems, item["id"]
+            stems.add(stem)
+            if item["options"]:
+                for i, option in enumerate(item["options"]):
+                    assert option.startswith(chr(65 + i) + ". "), item["id"]
+            mode = coach.grading_mode(item)
+            assert coach._grade(dict(item, grading=mode), item["answer"]) is (None if mode == "reference" else True)
+            if media := item.get("listening"):
+                audio = ROOT / "frontend" / "public" / media["audio"].lstrip("/")
+                assert media["script"].strip() and audio.is_file() and audio.stat().st_size > 0, item["id"]
+        for topic in course["topics"]:
+            quiz = coach.catalog_quiz(pool, topic, set(), random.Random(0))
+            assert len({q["bank_id"] for q in quiz}) == 2, (course["id"], topic)
+            assert all(q["topic"] == topic for q in quiz)
+            public = coach._public_quiz({"questions": json.dumps(quiz), "answers": None, "submitted_at": None,
+                                         "id": "preview", "kind": "practice"})
+            assert all("answer" not in q and "script" not in q.get("listening", {}) for q in public["questions"])
+
+
 def check(path):
     bank = load_catalog()
+    check_practice_coverage(bank)
     questions = {q["id"]: q for q in bank["questions"]}
     course_map = {c["id"]: c for c in bank["courses"]}
     # Exercise both scoring modes deterministically even if a random quiz contains only one.

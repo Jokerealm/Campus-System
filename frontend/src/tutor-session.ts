@@ -1,3 +1,5 @@
+import { currentAccount } from "./account-session";
+
 // The handoff entry is created before the new document loads. Back/forward can
 // therefore be a same-document traversal even though the destination is another board.
 const isTutorDocument = () => /^\/tutor(?:\/|$)/.test(location.pathname);
@@ -11,6 +13,8 @@ function stored(key: string) {
 }
 
 export function tutorHistoryKey() {
+  const session = currentAccount();
+  if (session) return "csl.tutor.history.v2." + JSON.stringify([session.tenant_id, session.actor_role, session.actor_id]);
   const role = new URLSearchParams(location.search).get("view");
   const defaults: Record<string, string> = {
     student: import.meta.env.VITE_CAMPUS_STUDENT_ID || "student",

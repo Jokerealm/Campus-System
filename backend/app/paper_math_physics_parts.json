@@ -1,0 +1,453 @@
+{
+  "junior-math-02": [
+    {"kind": "blank", "rows": 4, "label": "剩余水量与时间的关系", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "放完所需时间", "suffix": ""}
+  ],
+  "junior-math-06": [
+    {"kind": "blank", "rows": 5, "label": "证明 OD ∥ AC", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "OD 与 AC 的长度比", "suffix": ""}
+  ],
+  "junior-math-figure-bank": [
+    {"kind": "blank", "rows": 5, "label": "总路程最短时 P 的位置", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "两个开放取水点的选择", "suffix": ""}
+  ],
+  "junior-math-demo-06": [
+    {"kind": "blank", "rows": 3, "label": "平均数的变化", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "中位数的变化", "suffix": ""}
+  ],
+  "junior-math-demo-07": [
+    {"kind": "blank", "rows": 5, "label": "PC 和 PD 的长度", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "证明 PA² = PC·PD", "suffix": ""}
+  ],
+  "junior-math-demo-08": [
+    {"kind": "blank", "rows": 4, "label": "PA + PB 的最小值", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "此时 P 的坐标", "suffix": ""}
+  ],
+  "junior-math-demo-10": [
+    {"kind": "blank", "rows": 4, "label": "化简原式", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "x = 3 时的值", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "原式中 x 的取值限制", "suffix": ""}
+  ],
+  "junior-math-demo-14": [
+    {"kind": "blank", "rows": 4, "label": "函数表达式", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "顶点坐标", "suffix": ""}
+  ],
+  "junior-math-demo-16": [
+    {"kind": "blank", "rows": 3, "label": "树高", "suffix": ""},
+    {"kind": "lines", "rows": 2, "label": "可用比例求解的理由", "suffix": ""}
+  ],
+  "junior-math-demo-18": [
+    {"kind": "blank", "rows": 4, "label": "圆的半径", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "另一条弦的长度", "suffix": ""}
+  ],
+  "junior-math-demo-19": [
+    {"kind": "blank", "rows": 2, "label": "对合计人均 5 本的判断", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "合计人均阅读量", "suffix": ""}
+  ],
+  "junior-math-demo-22": [
+    {"kind": "blank", "rows": 4, "label": "说明 AD 是三角形的高", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "三角形面积", "suffix": ""}
+  ],
+  "junior-math-demo-25": [
+    {"kind": "blank", "rows": 3, "label": "第 9 s 末的位置", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "前 9 s 的平均速度大小", "suffix": ""}
+  ],
+  "junior-math-extension-01": [
+    {"kind": "blank", "rows": 3, "label": "最多可买的彩笔支数", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "所列不等式", "suffix": ""}
+  ],
+  "junior-math-inquiry-02": [
+    {"kind": "blank", "rows": 4, "label": "估计值比实际值高多少个百分点", "suffix": ""},
+    {"kind": "lines", "rows": 2, "label": "抽样方法的改进", "suffix": ""}
+  ],
+  "junior-math-inquiry-03": [
+    {"kind": "blank", "rows": 4, "label": "证明 △ACD ∽ △ABC", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "CD 的长度", "suffix": ""}
+  ],
+  "junior-math-stem-01": [
+    {"kind": "blank", "rows": 3, "label": "化简原式", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "原式中 x 的取值限制", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "能否用化简式求 x = 2 时的值", "suffix": ""}
+  ],
+  "junior-math-stem-02": [
+    {"kind": "fill", "rows": 1, "label": "最高处距左端的水平距离", "suffix": "米"},
+    {"kind": "fill", "rows": 1, "label": "最大高度", "suffix": "米"}
+  ],
+  "junior-math-stem-06": [
+    {"kind": "blank", "rows": 3, "label": "七、八年级各抽取的人数", "suffix": ""},
+    {"kind": "lines", "rows": 2, "label": "只从跑步社团抽取是否合适", "suffix": ""}
+  ],
+  "senior-math-06": [
+    {"kind": "blank", "rows": 4, "label": "边长 BC", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "三角形面积", "suffix": ""}
+  ],
+  "senior-math-figure-chord": [
+    {"kind": "blank", "rows": 4, "label": "T 的坐标", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "过 T 的切线方程", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "在 y 轴上的截距之差（AB 减切线）", "suffix": ""}
+  ],
+  "senior-math-demo-01": [
+    {"kind": "blank", "rows": 7, "label": "使距离最短的所有点 P", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "最短距离", "suffix": ""}
+  ],
+  "senior-math-demo-04": [
+    {"kind": "blank", "rows": 4, "label": "换算前的方差", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "换算后的方差", "suffix": ""}
+  ],
+  "senior-math-demo-05": [
+    {"kind": "blank", "rows": 5, "label": "证明 MN 平行于平面 A₁C₁C", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "MN 的长度", "suffix": ""}
+  ],
+  "senior-math-demo-06": [
+    {"kind": "blank", "rows": 3, "label": "最小正周期", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "首次达到最大位移的时刻", "suffix": ""}
+  ],
+  "senior-math-demo-07": [
+    {"kind": "blank", "rows": 5, "label": "函数的最大值", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "方程的正根个数", "suffix": ""}
+  ],
+  "senior-math-demo-17": [
+    {"kind": "blank", "rows": 6, "label": "X 的分布列", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "数学期望", "suffix": ""}
+  ],
+  "senior-math-demo-18": [
+    {"kind": "blank", "rows": 6, "label": "证明不等式", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "等号成立的条件", "suffix": ""}
+  ],
+  "senior-math-demo-20": [
+    {"kind": "blank", "rows": 4, "label": "符合条件的切点坐标", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "相应的切线方程", "suffix": ""}
+  ],
+  "senior-math-demo-22": [
+    {"kind": "blank", "rows": 4, "label": "向量 u 与 v 的数量积", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "两向量夹角的余弦值", "suffix": ""}
+  ],
+  "senior-math-demo-24": [
+    {"kind": "blank", "rows": 3, "label": "OP 的长度", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "OP 与底面所成角的正切值", "suffix": ""}
+  ],
+  "senior-math-demo-25": [
+    {"kind": "blank", "rows": 3, "label": "小车的位移", "suffix": ""},
+    {"kind": "blank", "rows": 6, "label": "小车的路程", "suffix": ""}
+  ],
+  "senior-math-demo-27": [
+    {"kind": "blank", "rows": 4, "label": "AB 的长度", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "O 到直线 AB 的垂直距离", "suffix": ""}
+  ],
+  "senior-math-demo-28": [
+    {"kind": "blank", "rows": 5, "label": "动点 P 的轨迹方程", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "轨迹形状", "suffix": ""}
+  ],
+  "senior-math-extension-01": [
+    {"kind": "blank", "rows": 3, "label": "通项公式", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "前 10 项的和", "suffix": ""}
+  ],
+  "senior-math-extension-02": [
+    {"kind": "blank", "rows": 5, "label": "最大值及对应的全部 x", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "最小值及对应的全部 x", "suffix": ""}
+  ],
+  "senior-math-extension-04": [
+    {"kind": "blank", "rows": 5, "label": "两个交点的坐标", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "弦长", "suffix": ""}
+  ],
+  "senior-math-inquiry-03": [
+    {"kind": "blank", "rows": 6, "label": "X 的分布列", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "数学期望", "suffix": ""}
+  ],
+  "senior-math-inquiry-05": [
+    {"kind": "blank", "rows": 4, "label": "三棱柱最高点距桌面的高度", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "三棱柱的体积", "suffix": ""}
+  ],
+  "senior-math-stem-02": [
+    {"kind": "fill", "rows": 1, "label": "z 的实部", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "z 的虚部", "suffix": ""}
+  ],
+  "senior-math-stem-03": [
+    {"kind": "blank", "rows": 5, "label": "向量 AD 与 AB 的数量积", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "∠DAB 的类型", "suffix": ""}
+  ],
+  "junior-physics-02": [
+    {"kind": "blank", "rows": 3, "label": "电流", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "电功", "suffix": ""}
+  ],
+  "junior-physics-03": [
+    {"kind": "fill", "rows": 1, "label": "形成水珠的物质", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "物态变化", "suffix": ""}
+  ],
+  "junior-physics-04": [
+    {"kind": "blank", "rows": 3, "label": "测量方法的改进", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "需要控制的一个条件", "suffix": ""}
+  ],
+  "junior-physics-figure-cart": [
+    {"kind": "blank", "rows": 2, "label": "小车静止的时间", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "全程路程", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "全程平均速率", "suffix": ""}
+  ],
+  "junior-physics-figure-lamp": [
+    {"kind": "blank", "rows": 4, "label": "对电阻不变假设的判断及数据依据", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "第三次测量时的实际功率", "suffix": ""}
+  ],
+  "junior-physics-demo-01": [
+    {"kind": "blank", "rows": 2, "label": "后 2 s 的平均速度", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "全程平均速度", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "能否都视为第 6 s 末的瞬时速度", "suffix": ""}
+  ],
+  "junior-physics-demo-04": [
+    {"kind": "blank", "rows": 3, "label": "第一种现象及判断", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "第二种现象及判断", "suffix": ""}
+  ],
+  "junior-physics-demo-05": [
+    {"kind": "blank", "rows": 3, "label": "初次读数时热敏电阻的阻值", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "第二次读数时热敏电阻的阻值", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "温度变化", "suffix": ""}
+  ],
+  "junior-physics-demo-07": [
+    {"kind": "blank", "rows": 2, "label": "第 2 至 3 min 是否停止吸热", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "能否断定冰恰在第 3 min 全部熔化", "suffix": ""}
+  ],
+  "junior-physics-demo-08": [
+    {"kind": "fill", "rows": 1, "label": "先干的湿布", "suffix": ""},
+    {"kind": "fill", "rows": 1, "label": "水的物态变化", "suffix": ""}
+  ],
+  "junior-physics-demo-10": [
+    {"kind": "blank", "rows": 4, "label": "盐水密度", "suffix": ""},
+    {"kind": "lines", "rows": 2, "label": "再次称量前无须干燥烧杯内壁的原因", "suffix": ""}
+  ],
+  "junior-physics-demo-11": [
+    {"kind": "blank", "rows": 2, "label": "物重", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "取平均能否消除此误差", "suffix": ""}
+  ],
+  "junior-physics-demo-12": [
+    {"kind": "fill", "rows": 1, "label": "导线直径", "suffix": "mm"},
+    {"kind": "fill", "rows": 1, "label": "留有细缝时的测量偏差", "suffix": ""}
+  ],
+  "junior-physics-demo-15": [
+    {"kind": "blank", "rows": 2, "label": "光斜射入水时的偏折情况", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "光沿法线入射时的方向变化", "suffix": ""}
+  ],
+  "junior-physics-demo-16": [
+    {"kind": "blank", "rows": 3, "label": "装载后的总排水体积", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "排水体积增加量", "suffix": ""}
+  ],
+  "junior-physics-demo-19": [
+    {"kind": "blank", "rows": 3, "label": "拍手处到墙的距离", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "走近墙时的时间差变化", "suffix": ""}
+  ],
+  "junior-physics-demo-20": [
+    {"kind": "blank", "rows": 2, "label": "两次声音的音调比较", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "两次声音的响度比较", "suffix": ""}
+  ],
+  "junior-physics-demo-22": [
+    {"kind": "blank", "rows": 2, "label": "可模拟投影仪的组别", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "乙组像的大小和正倒", "suffix": ""}
+  ],
+  "junior-physics-demo-23": [
+    {"kind": "blank", "rows": 2, "label": "放置白纸的检验目的", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "先定位的原因", "suffix": ""}
+  ],
+  "junior-physics-demo-25": [
+    {"kind": "blank", "rows": 3, "label": "水对传感器的压强增加量", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "与池底形状的关系", "suffix": ""}
+  ],
+  "junior-physics-demo-27": [
+    {"kind": "blank", "rows": 2, "label": "瓶内气压与大气压的比较", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "压差", "suffix": ""}
+  ],
+  "junior-physics-demo-28": [
+    {"kind": "blank", "rows": 3, "label": "甲、乙克服重力所做的功", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "甲、乙的平均功率", "suffix": ""}
+  ],
+  "junior-physics-demo-29": [
+    {"kind": "blank", "rows": 3, "label": "斜面的机械效率", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "箱子所受滑动摩擦力的大小", "suffix": ""}
+  ],
+  "junior-physics-demo-30": [
+    {"kind": "blank", "rows": 3, "label": "两次额外功的比较", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "两次机械效率的比较及数据依据", "suffix": ""}
+  ],
+  "junior-physics-demo-32": [
+    {"kind": "blank", "rows": 3, "label": "两次的实际功率", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "两次的灯丝电阻", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "能否一律用额定状态的电阻估算电流", "suffix": ""}
+  ],
+  "junior-physics-demo-35": [
+    {"kind": "blank", "rows": 3, "label": "水和食用油的比热容之比", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "使用相同功率的原因", "suffix": ""}
+  ],
+  "junior-physics-extension-01": [
+    {"kind": "blank", "rows": 2, "label": "通过 3 Ω 支路的电流", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "干路总电流", "suffix": ""}
+  ],
+  "junior-physics-extension-02": [
+    {"kind": "blank", "rows": 2, "label": "铅笔长度的平均值", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "取平均对随机误差的影响", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "取平均对尺的零点偏移的影响", "suffix": ""}
+  ],
+  "junior-physics-inquiry-02": [
+    {"kind": "blank", "rows": 2, "label": "乙组光屏到透镜的距离", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "甲组像的大小和正倒", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "乙组像的大小和正倒", "suffix": ""}
+  ],
+  "junior-physics-inquiry-04": [
+    {"kind": "blank", "rows": 4, "label": "石块的体积", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "石块的密度", "suffix": ""}
+  ],
+  "junior-physics-stem-02": [
+    {"kind": "grid", "rows": 5, "label": "画出像 S′", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "光源移近后的物像间距变化", "suffix": ""}
+  ],
+  "junior-physics-stem-04": [
+    {"kind": "blank", "rows": 3, "label": "滑轮组的机械效率", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "拉力做功的平均功率", "suffix": ""}
+  ],
+  "junior-physics-stem-05": [
+    {"kind": "blank", "rows": 3, "label": "水壶消耗的电能", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "水壶的平均功率", "suffix": ""}
+  ],
+  "junior-physics-stem-06": [
+    {"kind": "blank", "rows": 3, "label": "水吸收的热量", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "能否据此确定加热器消耗的电能", "suffix": ""}
+  ],
+  "senior-physics-03": [
+    {"kind": "blank", "rows": 2, "label": "图线斜率的物理意义", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "测量多组数据的原因", "suffix": ""}
+  ],
+  "senior-physics-04": [
+    {"kind": "blank", "rows": 4, "label": "碰撞后的共同速度", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "损失的动能", "suffix": ""}
+  ],
+  "senior-physics-figure-impulse": [
+    {"kind": "blank", "rows": 4, "label": "合力的冲量", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "0.30 s 时小车速度的大小和方向", "suffix": ""}
+  ],
+  "senior-physics-figure-wave": [
+    {"kind": "blank", "rows": 3, "label": "波速", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "周期", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "图示时刻 x = 2 m 处质点的运动方向", "suffix": ""}
+  ],
+  "senior-physics-demo-02": [
+    {"kind": "blank", "rows": 4, "label": "小车的质量", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "滑动摩擦力的大小", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "F-a 图线不过原点的原因", "suffix": ""}
+  ],
+  "senior-physics-demo-03": [
+    {"kind": "blank", "rows": 5, "label": "保持上块不滑动的最大拉力", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "此时上块所受摩擦力的方向", "suffix": ""}
+  ],
+  "senior-physics-demo-05": [
+    {"kind": "blank", "rows": 4, "label": "最低点的速率", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "最低点绳的拉力", "suffix": ""}
+  ],
+  "senior-physics-demo-07": [
+    {"kind": "blank", "rows": 3, "label": "电动势", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "内阻", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "应从 U-I 图线读取的量", "suffix": ""}
+  ],
+  "senior-physics-demo-09": [
+    {"kind": "blank", "rows": 3, "label": "电阻率的偏差", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "增加测量位置能否消除偏差", "suffix": ""}
+  ],
+  "senior-physics-demo-10": [
+    {"kind": "blank", "rows": 4, "label": "3 s 内的总冲量", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "末速度", "suffix": ""}
+  ],
+  "senior-physics-demo-11": [
+    {"kind": "blank", "rows": 4, "label": "球所受合力的平均值", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "地面对球的平均支持力", "suffix": ""}
+  ],
+  "senior-physics-demo-13": [
+    {"kind": "blank", "rows": 4, "label": "感应电流", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "维持运动所需的外力功率", "suffix": ""}
+  ],
+  "senior-physics-demo-15": [
+    {"kind": "fill", "rows": 1, "label": "受到明显磁阻力的金属环", "suffix": ""},
+    {"kind": "lines", "rows": 3, "label": "原因", "suffix": ""}
+  ],
+  "senior-physics-demo-16": [
+    {"kind": "blank", "rows": 4, "label": "大滑块的速度", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "弹簧释放的弹性势能", "suffix": ""}
+  ],
+  "senior-physics-demo-19": [
+    {"kind": "blank", "rows": 4, "label": "18 m/s 时能否维持匀速圆周运动", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "临界速率", "suffix": ""}
+  ],
+  "senior-physics-demo-20": [
+    {"kind": "blank", "rows": 4, "label": "曝光间隔", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "水平初速度", "suffix": ""}
+  ],
+  "senior-physics-demo-22": [
+    {"kind": "blank", "rows": 4, "label": "轨道处的引力加速度", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "卫星的向心加速度", "suffix": ""}
+  ],
+  "senior-physics-demo-24": [
+    {"kind": "blank", "rows": 5, "label": "天体的平均密度", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "不需要实测半径的原因", "suffix": ""}
+  ],
+  "senior-physics-demo-25": [
+    {"kind": "blank", "rows": 3, "label": "电场强度的大小", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "电场方向", "suffix": ""}
+  ],
+  "senior-physics-demo-27": [
+    {"kind": "blank", "rows": 5, "label": "合场强为零的位置", "suffix": ""},
+    {"kind": "lines", "rows": 2, "label": "排除连线外侧的理由", "suffix": ""}
+  ],
+  "senior-physics-demo-28": [
+    {"kind": "fill", "rows": 1, "label": "该波峰到达 Q 所需的时间", "suffix": "s"},
+    {"kind": "fill", "rows": 1, "label": "P、Q 的振动相位关系", "suffix": ""}
+  ],
+  "senior-physics-demo-30": [
+    {"kind": "blank", "rows": 3, "label": "单摆周期", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "重力加速度", "suffix": ""}
+  ],
+  "senior-physics-demo-31": [
+    {"kind": "blank", "rows": 4, "label": "每个循环气体对外的净做功", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "每个循环从外界吸收的净热量", "suffix": ""}
+  ],
+  "senior-physics-demo-33": [
+    {"kind": "blank", "rows": 3, "label": "路径乙中气体吸收的热量", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "判断依据", "suffix": ""}
+  ],
+  "senior-physics-demo-34": [
+    {"kind": "blank", "rows": 4, "label": "h/e 的估计值", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "截止频率", "suffix": ""}
+  ],
+  "senior-physics-demo-36": [
+    {"kind": "blank", "rows": 2, "label": "逸出功较大的金属", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "逸出功之差", "suffix": ""}
+  ],
+  "senior-physics-extension-01": [
+    {"kind": "blank", "rows": 3, "label": "碰撞后的共同速度", "suffix": ""},
+    {"kind": "blank", "rows": 4, "label": "损失的机械能", "suffix": ""}
+  ],
+  "senior-physics-inquiry-02": [
+    {"kind": "blank", "rows": 4, "label": "滑块的加速度", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "拉力", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "开始计时时滑块是否静止", "suffix": ""}
+  ],
+  "senior-physics-inquiry-04": [
+    {"kind": "blank", "rows": 4, "label": "全过程气体对外做的功", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "全过程内能变化量", "suffix": ""}
+  ],
+  "senior-physics-stem-01": [
+    {"kind": "blank", "rows": 3, "label": "落地时间", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "水平位移", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "落地前瞬间的速度大小", "suffix": ""}
+  ],
+  "senior-physics-stem-03": [
+    {"kind": "blank", "rows": 3, "label": "A、B 两点的电势差", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "电场力做功", "suffix": ""}
+  ],
+  "senior-physics-stem-04": [
+    {"kind": "fill", "rows": 1, "label": "波速", "suffix": "m/s"},
+    {"kind": "blank", "rows": 2, "label": "一个周期内该点是否前移一个波长", "suffix": ""}
+  ],
+  "senior-physics-stem-05": [
+    {"kind": "blank", "rows": 2, "label": "第二过程吸热还是放热", "suffix": ""},
+    {"kind": "blank", "rows": 3, "label": "热量大小", "suffix": ""}
+  ],
+  "senior-physics-stem-06": [
+    {"kind": "blank", "rows": 2, "label": "饱和光电流的变化", "suffix": ""},
+    {"kind": "blank", "rows": 2, "label": "遏止电压的变化", "suffix": ""},
+    {"kind": "lines", "rows": 3, "label": "判断依据", "suffix": ""}
+  ]
+}

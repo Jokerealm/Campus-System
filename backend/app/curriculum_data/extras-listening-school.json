@@ -1,0 +1,42 @@
+[
+  {
+    "id": "junior-english-listening-02",
+    "course_id": "junior-english",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "Listen to Emma's message. What does she ask Ben to bring?",
+    "options": [
+      "A. Apples.",
+      "B. Bananas.",
+      "C. Oranges."
+    ],
+    "answer": "C",
+    "analysis": "开头称呼的 Ben 是听留言的人。Emma 已经准备好苹果，Sam 会带香蕉。听到 “Could you bring two oranges?” 时，要把请求中的 you 对应到 Ben，所以他需要带橙子。",
+    "listening": {
+      "lang": "en-US",
+      "script": "Hi, Ben. This is Emma. We're making fruit salad tomorrow. I've got the apples, and Sam is bringing the bananas. Could you bring two oranges? See you in class.",
+      "audio": "/listening/junior-english-02.mp3"
+    }
+  },
+  {
+    "id": "senior-english-listening-02",
+    "course_id": "senior-english",
+    "topic": "听力理解",
+    "question_type": "听力选择题",
+    "points": 3,
+    "stem": "Listen to a student talking about the school radio show. Why did the team start posting recordings online?",
+    "options": [
+      "A. To replace the live show with a shorter program.",
+      "B. To reach students who miss the lunchtime broadcast.",
+      "C. To encourage students to spend lunch in their classrooms."
+    ],
+    "answer": "B",
+    "analysis": "学生原本以为留言少是因为大家没兴趣。询问后才发现，许多同学中午不在教室，错过了直播。团队保留了午间直播，又上传录音供同学稍后收听，因而选 B。",
+    "listening": {
+      "lang": "en-US",
+      "script": "Last term, we got very few messages about our school radio show. At first, we thought nobody was interested. Then we asked around. Most students wanted to listen, but they were out of the classroom at lunchtime. Our show is still on the air at noon, but now we also post a recording on the school website every afternoon.",
+      "audio": "/listening/senior-english-02.mp3"
+    }
+  }
+]

@@ -7,12 +7,26 @@
 .customer-page .teacher-hero {
   gap: clamp(24px, 3.6vw, 56px);
   padding-block: clamp(32px, 6vh, 70px);
-  margin-bottom: 28px;
+  min-height: auto;
+  margin-bottom: 0;
 }
 .teacher-hero .hero-copy { gap: clamp(16px, 2vw, 28px); }
-.teacher-hero .hero-copy > .eyebrow { margin: 0; color: var(--brand); font-weight: 550; letter-spacing: .025em; }
+.customer-page .teacher-hero h1 { font-size: clamp(2rem,4.5vw,3.6rem); line-height: 1.25; }
+.customer-page .teacher-hero .hero-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.teacher-hero .hv-exams li { display: block; }
+.hv-exams .hv-open {
+  display: grid; grid-template-columns: 8px minmax(0, 1fr) auto auto;
+  align-items: center; gap: 8px; text-align: left; width: 100%; padding: 4px;
+  border: 0; background: transparent; box-shadow: none; font-size: .87rem;
+}
+.hv-exams .hv-open:enabled:hover { background: var(--brand-soft); }
+.hv-exams .hv-open:enabled:hover .hv-exam-name { color: var(--brand); }
+@media (min-width: 641px) and (max-width: 920px) {
+  .customer-page .teacher-hero { grid-template-columns: 1fr 1fr; }
+  .teacher-hero .hv-stats { grid-template-columns: 1fr 1fr; }
+}
 .teacher-hero .hv-exams-empty { margin: 0; }
-#teacher-recent { scroll-margin-top: 96px; }
+#teacher-recent { scroll-margin-top: calc(var(--section-top) + 65px); }
 .teaching-tools {
   padding: clamp(18px, 3vw, 34px);
   border: 1px solid var(--line);
@@ -61,8 +75,13 @@
   .teacher-hero .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .teacher-hero .hero-stat { padding: 9px; }
   .teaching-header { align-items: flex-start; }
-  .teaching-modes { max-width: 100%; }
-  .teaching-modes button { padding: 6px 7px; }
+  .teacher-hero .hero-actions { gap: 6px; margin-top: 0; }
+  .teacher-hero .hero-actions a { padding-inline: 8px; flex: 1 1 auto; font-size: .84rem; }
+  .teacher-hero .hero-visual .hv-stats { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .teacher-hero .hero-visual .hv-stat { padding: 6px 2px; text-align: center; }
+  .teacher-hero .hero-visual .hv-stat-label { font-size: .73rem; }
+  .teaching-modes { display: grid; grid-template-columns: repeat(3,1fr); width: 100%; }
+  .teaching-modes button { justify-content: center; padding: 6px 7px; }
   .teaching-modes svg { display: none; }
   .teaching-pair { grid-template-columns: 1fr; }
 }

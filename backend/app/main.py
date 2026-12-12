@@ -55,11 +55,11 @@ from app.p1_demo_ai import (
 )
 from app.persistence import P2SQLiteStore
 from app.teacher_tools import TeachingTask, generate_teaching_draft
-from app import teacher_papers
+from app import teacher_papers, paper_sheets, paper_imports, exam_barcodes
 from app import notebook_coach
 from app.school_reports import summarize_semesters
 from app.curriculum_data import load_catalog
-from app import learning_coach
+from app import campus_accounts, community, learning_coach, scan_grading, student_preview
 
 
 app = FastAPI(title="campus-system-p2 API", version="1.0.0")
@@ -513,8 +513,8 @@ ROLE_LABELS = {
 }
 
 ROLE_PERMISSIONS = {
-    "school": [("school-exams:read", "查看本校学期考试汇总")],
-    "parent": [("child-report:read", "查看关联学生的学情")],
+    "school": [("school-exams:read", "查看本校学期考试汇总"), ("roster:write", "管理本校班级与账号")],
+    "parent": [("child-report:read", "查看关联学生及其班级汇总")],
     "teacher": [
         ("exam:create", "创建考试"),
         ("exam:write", "上传与解析考试"),
@@ -524,7 +524,8 @@ ROLE_PERMISSIONS = {
         ("lesson-plan:write", "生成教案"),
         ("ai-review:write", "审核 AI 题目"),
         ("audit:read", "查看系统审计"),
-        ("student-support:read", "查看学生练习画像"),
+        ("student-support:read", "查看任教班级学情"),
+        ("scans:write", "扫描、复核和发布成绩"),
     ],
     "student": [
         ("practice:read", "获取推荐练习"),
@@ -532,6 +533,7 @@ ROLE_PERMISSIONS = {
         ("practice-history:read", "查看练习历史"),
         ("wrong-question:write", "上传和确认错题"),
         ("learning-report:read", "查看个人学习报告"),
+        ("preview:write", "课前预习与自测"),
     ],
     "service": [
         ("integration:read", "读取集成状态"),
@@ -586,6 +588,17 @@ def _builtin_identity_directory() -> dict:
             {"tenant_id": school_id, "actor_id": "school_demo", "role": "school", "display_name": "校务管理"},
             {"tenant_id": school_id, "actor_id": "parent_demo", "role": "parent", "display_name": "学生家长", "student_ids": children},
         ])
+    if not _env_flag("CAMPUS_AUTH_REQUIRED"):
+        for school in directory["tenants"]:
+            school["name"] = "演示学校"
+            school["classes"] = [{"id": "demo-9-2", "name": "初三（2）班"}]
+        if not any(u["role"] == "teacher" and u["tenant_id"] == "campus_school" and u["actor_id"] == "teacher"
+                   for u in directory["users"]):
+            directory["users"].append({"tenant_id": "campus_school", "actor_id": "teacher", "role": "teacher",
+                                       "display_name": "演示教师"})
+        for user in directory["users"]:
+            if user["role"] in ("student", "teacher"):
+                user["class_ids"] = ["demo-9-2"]
     return directory
 
 
@@ -657,6 +670,17 @@ def actor_context(request: Request) -> ActorContext:
     auth_required = _env_flag("CAMPUS_AUTH_REQUIRED")
     configured_token = os.getenv("CAMPUS_P2_AUTH_TOKEN", "").strip()
     authorization = request.headers.get("authorization", "").strip()
+    if authorization.startswith("Bearer cs1."):
+        account = campus_accounts.resolve(P2_DB_PATH, authorization[7:])
+        for field, expected in (("x-tenant-id", account["tenant"]), ("x-client-role", account["role"])):
+            if field in request.headers and request.headers[field] != expected:
+                campus_accounts.fail(403, "登录账号与当前空间不匹配。")
+        for candidate in ROLE_PERMISSIONS:
+            header = request.headers.get(f"x-{candidate}-id")
+            if header and (candidate != account["role"] or header != account["id"]):
+                campus_accounts.fail(403, "不能切换其他账号身份。")
+        return ActorContext(account["id"], account["role"], account["tenant"], True,
+                            account["name"], "campus_account", True)
     if auth_required and configured_token and authorization != f"Bearer {configured_token}":
         raise HTTPException(status_code=401, detail={"message": "缺少或无效的 P2 访问令牌"})
 
@@ -682,6 +706,7 @@ def actor_context(request: Request) -> ActorContext:
     else:
         resolved_actor_id = os.getenv("CAMPUS_DEFAULT_TEACHER_ID", "teacher_demo")
     tenant_id = request.headers.get("x-tenant-id", "").strip() or os.getenv("CAMPUS_DEFAULT_TENANT_ID", "demo_school")
+    campus_accounts.check_legacy(P2_DB_PATH, tenant_id, role, resolved_actor_id)
     directory_required = auth_required and _env_flag("CAMPUS_IDENTITY_DIRECTORY_REQUIRED")
     identity_record, identity_source, directory_configured = _find_identity_record(resolved_actor_id, role, tenant_id)
     if (directory_required or role in {"school", "parent"}) and identity_record is None:
@@ -728,7 +753,7 @@ def _actor_payload(actor: ActorContext) -> dict:
 
 
 def _require_roles(actor: ActorContext, allowed_roles: set[str], action: str) -> None:
-    if actor.role in allowed_roles or (not actor.auth_required and actor.role not in {"school", "parent"}):
+    if actor.role in allowed_roles:
         return
     allowed_labels = "、".join(ROLE_LABELS.get(role, role) for role in sorted(allowed_roles))
     role_label = ROLE_LABELS.get(actor.role, actor.role)
@@ -766,12 +791,13 @@ def auth_session(actor: ActorContext = Depends(actor_context)) -> dict:
             "auth": {
                 "auth_required": actor.auth_required,
                 "token_configured": token_configured,
-                "mode": _auth_mode(actor.auth_required, token_configured),
+                "mode": "account_code" if actor.identity_source == "campus_account" else _auth_mode(actor.auth_required, token_configured),
                 "secret_visible": False,
                 "identity_directory_required": actor.directory_required,
             },
             "identity_directory": _identity_directory_summary(),
-            "permissions": _permissions_for_role(actor.role),
+            "permissions": [item for item in _permissions_for_role(actor.role)
+                            if actor.identity_source != "campus_account" or item["key"] != "ai-review:write"],
             "request_headers": {
                 "tenant": "X-Tenant-Id",
                 "teacher": "X-Teacher-Id",
@@ -798,21 +824,18 @@ def school_semesters(actor: ActorContext = Depends(actor_context)) -> dict:
     return ok({"semesters": summarize_semesters(exams, actor.tenant_id, os.getenv("CAMPUS_DEFAULT_TENANT_ID", "demo_school"))})
 
 
+def _campus_roster(actor):
+    return campus_accounts.roster(P2_DB_PATH, actor.tenant_id, _load_identity_directory()[0])
+
+
+def _teacher_classes(actor):
+    return campus_accounts.classrooms(_campus_roster(actor), actor.actor_id)
+
+
 def _linked_children(actor: ActorContext) -> list[dict]:
     if actor.role != "parent":
         raise HTTPException(status_code=403, detail={"message": "请使用家长身份查看关联学生"})
-    directory, _, _ = _load_identity_directory()
-    users = [user for user in directory.get("users", []) if isinstance(user, dict)
-             and user.get("active", True) is not False and user.get("tenant_id") == actor.tenant_id]
-    parent = next((user for user in users if user.get("role") == "parent" and user.get("actor_id") == actor.actor_id), {})
-    ids = parent.get("student_ids", [])
-    if not isinstance(ids, list):
-        raise HTTPException(status_code=503, detail={"message": "账号目录中的 student_ids 需要为数组"})
-    linked_ids = {value for value in ids if isinstance(value, str)}
-    return [
-        {"id": user["actor_id"], "name": user.get("display_name") or user["actor_id"]}
-        for user in users if user.get("role") == "student" and user.get("actor_id") in linked_ids
-    ]
+    return campus_accounts.children(_campus_roster(actor), actor.actor_id)
 
 
 @app.get("/parent/children")
@@ -824,14 +847,17 @@ def parent_children(actor: ActorContext = Depends(actor_context)) -> dict:
 def parent_report(student_id: str, actor: ActorContext = Depends(actor_context)) -> dict:
     if student_id not in {child["id"] for child in _linked_children(actor)}:
         raise HTTPException(status_code=403, detail={"message": "该学生未关联到当前家长账号"})
-    return ok(_personal_report_data(actor.tenant_id, student_id, 5))
+    data = _personal_report_data(actor.tenant_id, student_id, 5)
+    data["community"] = community.personal(P2_DB_PATH, actor.tenant_id, student_id,
+                                           _load_identity_directory()[0], family=True)
+    return ok(data)
 
 
 def _student_workspace_id(actor: ActorContext, student_id: str) -> str:
-    if actor.role in {"parent", "school"}:
+    if actor.role != "student":
         raise HTTPException(status_code=403, detail={"message": "请使用学生学习空间访问该功能"})
-    target = (student_id or (actor.actor_id if actor.role == "student" else "student_demo")).strip()
-    if actor.role == "student" and target != actor.actor_id:
+    target = (student_id or actor.actor_id).strip()
+    if target != actor.actor_id:
         raise HTTPException(status_code=403, detail={"message": "只能访问当前学生的学习记录"})
     if not target:
         raise HTTPException(status_code=400, detail={"message": "学生账号不能为空"})
@@ -1061,7 +1087,10 @@ def student_personal_report(
 ) -> dict:
     resolved_student_id = _student_workspace_id(actor, student_id)
     recent_limit = max(1, min(recent_limit, 20))
-    return ok(_personal_report_data(actor.tenant_id, resolved_student_id, recent_limit))
+    data = _personal_report_data(actor.tenant_id, resolved_student_id, recent_limit)
+    data["community"] = community.personal(P2_DB_PATH, actor.tenant_id, resolved_student_id,
+                                           _load_identity_directory()[0])
+    return ok(data)
 
 
 def _personal_report_data(tenant_id, resolved_student_id, recent_limit):
@@ -1106,6 +1135,20 @@ def _personal_report_data(tenant_id, resolved_student_id, recent_limit):
             ],
         }
     return _include_coach_report(result, tenant_id, resolved_student_id, recent_limit)
+
+
+def _campus_db():
+    return P2_DB_PATH
+
+
+app.include_router(campus_accounts.create_router(
+    actor_context, _campus_db, lambda: _load_identity_directory()[0], ok,
+    lambda: not _env_flag("CAMPUS_AUTH_REQUIRED") and not _identity_directory_path()
+    and _env_flag("CAMPUS_SCHOOL_REGISTRATION", "1"),
+))
+app.include_router(community.create_router(actor_context, _campus_db, _campus_roster, _personal_report_data, ok))
+app.include_router(scan_grading.create_router(actor_context, _campus_db, _teacher_classes, lambda: STORE))
+app.include_router(student_preview.create_router(actor_context, _campus_db, _student_workspace_id))
 
 
 _notebook_workers = ThreadPoolExecutor(max_workers=2, thread_name_prefix="notebook-practice")
@@ -1461,7 +1504,12 @@ def create_exam(payload: CreateExamRequest, actor: ActorContext = Depends(actor_
         exam_payload["grade"] = normalize_grade(payload.grade)
         if not exam_payload["grade"]:
             raise HTTPException(422, detail={"message": "请选择初一至高三的年级。"})
-    exam_payload["teacher_id"] = payload.teacher_id or actor.actor_id
+    exam_payload["teacher_id"] = actor.actor_id if actor.role == "teacher" else payload.teacher_id or actor.actor_id
+    if actor.identity_source == "campus_account":
+        allowed = {group["name"]: group["id"] for group in _teacher_classes(actor)}
+        if not payload.class_ids or not set(payload.class_ids).issubset(allowed):
+            campus_accounts.fail(403, "请选择当前账号任教的班级。")
+        exam_payload["bound_classes"] = [allowed[name] for name in payload.class_ids]
     exam_payload["tenant_id"] = actor.tenant_id
     EXAMS[exam_id] = {
         "exam_id": exam_id,
@@ -1491,10 +1539,11 @@ def list_exams(
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
     _require_teacher_workspace(actor, "查看考试列表")
+    assigned = {g["id"] for g in _teacher_classes(actor)} if actor.identity_source == "campus_account" else None
     items = [
         _exam_summary(exam)
         for exam in EXAMS.values()
-        if _actor_can_access_exam(exam, actor) and (include_system or not _is_system_test_exam(exam))
+        if _actor_can_access_exam(exam, actor, assigned) and (include_system or not _is_system_test_exam(exam))
     ]
     items.sort(key=lambda item: item.get("updated_at", ""), reverse=True)
     items = items[: max(1, min(limit, 100))]
@@ -1519,7 +1568,7 @@ def delete_exam(exam_id: str, actor: ActorContext = Depends(actor_context)) -> d
         FILES.pop(file_id, None)
     for diagnostic_id in removed_diagnostics:
         DIAGNOSTICS.pop(diagnostic_id, None)
-    STORE.record_event("exam_deleted", "exam", exam_id, **_actor_payload(actor))
+    STORE.record_event("exam_deleted", "exam", exam_id, _actor_payload(actor))
     return ok({
         "exam_id": exam_id,
         "status": "deleted",
@@ -1934,6 +1983,12 @@ def update_exam_practice_recommendation(
     return ok({"analysis": analysis})
 
 
+def _require_bank_reviewer(actor, action):
+    _require_teacher_workspace(actor, action)
+    if actor.identity_source == "campus_account":
+        campus_accounts.fail(403, "公共题库审核仅限题库管理账号。")
+
+
 @app.get("/ai-generated-questions")
 def list_ai_generated_questions(
     status: str = "pending_review",
@@ -1942,7 +1997,7 @@ def list_ai_generated_questions(
     limit: int = 50,
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    _require_teacher_workspace(actor, "查看 AI 生成题审核队列")
+    _require_bank_reviewer(actor, "查看 AI 生成题审核队列")
     try:
         payload = list_generated_questions(
             audit_status=status,
@@ -1974,6 +2029,7 @@ def list_audit_logs(
     return ok(
         {
             "items": STORE.list_events(
+                tenant_id=actor.tenant_id, actor_id=actor.actor_id, actor_role=actor.role,
                 limit=limit,
                 event=event,
                 resource_type=resource_type,
@@ -1988,7 +2044,7 @@ def save_ai_generated_questions(
     payload: SaveGeneratedQuestionsRequest,
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    _require_teacher_workspace(actor, "提交 AI 生成题审核")
+    _require_bank_reviewer(actor, "提交 AI 生成题审核")
     if not payload.items:
         raise HTTPException(status_code=400, detail={"message": "items cannot be empty"})
     normalized_items = [_generated_candidate_payload(item) for item in payload.items]
@@ -2026,11 +2082,11 @@ def review_ai_generated_question(
     payload: ReviewGeneratedQuestionRequest,
     actor: ActorContext = Depends(actor_context),
 ) -> dict:
-    _require_teacher_workspace(actor, "审核 AI 生成题")
+    _require_bank_reviewer(actor, "审核 AI 生成题")
     decision = payload.decision.strip()
     if decision not in {"approved", "rejected"}:
         raise HTTPException(status_code=400, detail={"message": "decision must be approved or rejected"})
-    reviewer_id = payload.reviewer_id or actor.actor_id
+    reviewer_id = actor.actor_id
     try:
         result = review_generated_question(
             generated_question_id=generated_question_id,
@@ -2194,6 +2250,16 @@ def teacher_paper_word(answers: bool = False, paper: dict = Depends(owned_teache
     })
 
 
+@app.get("/teacher/papers/{paper_id}/barcodes.pdf")
+def teacher_paper_barcodes(class_id: str, student_id: str | None = None,
+                           actor=Depends(paper_owner), paper=Depends(owned_teacher_paper)) -> Response:
+    return exam_barcodes.download(STORE, actor, paper, _teacher_classes(actor), class_id, student_id)
+
+
+app.include_router(paper_sheets.create_router(lambda: STORE, paper_owner, owned_teacher_paper, ok))
+app.include_router(paper_imports.create_router(lambda: STORE, paper_owner, owned_teacher_paper, ok))
+
+
 @app.get("/api/model/status")
 def model_status() -> dict:
     llm_base_url = os.getenv("CAMPUS_LLM_BASE_URL", "")
@@ -2209,8 +2275,11 @@ def model_status() -> dict:
 
 
 @app.get("/api/demo/readiness")
-def demo_readiness() -> dict:
-    return ok(_demo_readiness())
+def demo_readiness(request: Request) -> dict:
+    # Public home only needs the common resource catalog and demo counters.
+    # Counts for a protected school are scoped like the corresponding exam list.
+    actor = actor_context(request) if request.headers.get("authorization", "").startswith("Bearer cs1.") else None
+    return ok(_demo_readiness(actor))
 
 
 @app.get("/api/p2/demo")
@@ -2326,11 +2395,18 @@ def export_p2_markdown(analysis: P2ExamAnalysis) -> str:
     return analysis_to_markdown(analysis)
 
 
-def _demo_readiness() -> dict:
+def _demo_readiness(actor=None) -> dict:
     p3 = _p3_readiness()
     p1_paper_count = _count_p1_paper_outputs()
-    customer_exams = [exam for exam in EXAMS.values() if not _is_system_test_exam(exam)]
-    system_test_exams = [exam for exam in EXAMS.values() if _is_system_test_exam(exam)]
+    if actor and actor.role == "teacher":
+        assigned = {g["id"] for g in _teacher_classes(actor)}
+        exams = [e for e in list(EXAMS.values()) if _actor_can_access_exam(e, actor, assigned)]
+    elif actor:
+        exams = []
+    else:
+        exams = [e for e in list(EXAMS.values()) if not e.get("payload", {}).get("bound_classes")]
+    customer_exams = [exam for exam in exams if not _is_system_test_exam(exam)]
+    system_test_exams = [exam for exam in exams if _is_system_test_exam(exam)]
     p2_exam_count = len(customer_exams)
     p2_lesson_plan_count = sum(len(exam.get("lesson_plans", {})) for exam in customer_exams)
     p2_practice_pack_count = sum(len(exam.get("practice_packs", [])) for exam in customer_exams)
@@ -2744,9 +2820,9 @@ def _p3_readiness() -> dict:
             result["sample_search_count"] = len(search_payload.get("data", {}).get("items", []))
         result["status"] = "ready"
         result["detail"] = f"HTTP 已连接，抽样返回 {result['sample_search_count']} 道推荐题"
-    except Exception as exc:
+    except Exception:
         result["status"] = "degraded"
-        result["detail"] = f"P3 HTTP 暂不可用，已保留本地回退：{exc}"
+        result["detail"] = "P3 HTTP 暂不可用，已保留本地回退。"
     return result
 
 
@@ -3217,13 +3293,16 @@ def _exam_or_404(exam_id: str, actor: ActorContext | None = None) -> dict:
     return exam
 
 
-def _actor_can_access_exam(exam: dict, actor: ActorContext) -> bool:
-    if not actor.auth_required:
-        return True
-    exam_tenant_id = str(exam.get("payload", {}).get("tenant_id", "")).strip()
-    if not exam_tenant_id:
-        return True
-    return exam_tenant_id == actor.tenant_id
+def _actor_can_access_exam(exam: dict, actor: ActorContext, assigned=None) -> bool:
+    payload = exam.get("payload", {})
+    tenant = payload.get("tenant_id") or os.getenv("CAMPUS_DEFAULT_TENANT_ID", "demo_school")
+    if tenant != actor.tenant_id or (actor.role != "service" and payload.get("teacher_id") != actor.actor_id):
+        return False
+    if actor.identity_source == "campus_account":
+        if assigned is None:
+            assigned = {g["id"] for g in _teacher_classes(actor)}
+        return bool(payload.get("bound_classes")) and set(payload["bound_classes"]).issubset(assigned)
+    return True
 
 
 def _file_or_404(file_id: str, exam_id: str) -> dict:

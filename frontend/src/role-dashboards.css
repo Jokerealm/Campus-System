@@ -12,12 +12,12 @@
 .rd-header {
   justify-content: space-between;
   gap: 16px;
-  padding: clamp(20px, 3.5vw, 46px) 0;
+  padding: 0 0 24px;
 }
 .rd-header h1 {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(2.1rem, 4.6vw, 3.8rem);
+  font-size: clamp(1.7rem, 4vw, 3.1rem);
   font-weight: 600;
   letter-spacing: -.025em;
   line-height: 1.15;
@@ -63,8 +63,18 @@
 .rd-empty svg { width: 32px; height: 32px; margin-bottom: 12px; color: var(--brand); }
 .rd-empty h2 { margin-bottom: 7px; }
 .rd-empty p, .rd-muted { margin: 0; font-size: .9rem; line-height: 1.7; color: var(--ink-3); }
+.role-dashboard .rd-records { margin-top: 18px; }
+.rd-details-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.rd-details-head h2 { margin: 0; }
+.rd-details-head small { font-size: .88rem; color: var(--ink-3); font-weight: 400; }
+.rd-details-head input { width: min(100%, 300px); }
 .rd-table-wrap { overflow-x: auto; }
-.rd-panel table { width: 100%; border-collapse: collapse; text-align: left; font-size: .94rem; white-space: nowrap; }
+.rd-panel td:nth-child(3) { max-width: 340px; white-space: normal; overflow-wrap: anywhere; }
+.rd-metric > div svg { color: var(--brand); }
+.rd-metrics .rd-metric:last-child { background: linear-gradient(120deg, transparent, var(--brand-soft)); }
+.rd-metrics .rd-metric:last-child > strong { color: var(--brand-deep); }
+[data-theme="dark"] .rd-metrics .rd-metric:last-child > strong { color: var(--brand); }
+.rd-panel table { width: 100%; min-width: 0; table-layout: auto; border-collapse: collapse; text-align: left; font-size: .94rem; white-space: nowrap; }
 .rd-panel th { color: var(--ink-3); font-size: .85rem; font-weight: 500; background: var(--soft); }
 .rd-panel th, .rd-panel td { padding: 13px 16px; border-bottom: 1px solid var(--line); }
 .rd-panel tr:last-child td { border: 0; }
@@ -86,10 +96,25 @@
 .rd-point progress::-moz-progress-bar { background: var(--brand); }
 @media (max-width: 720px) {
   .rd-columns { grid-template-columns: 1fr; }
+  .rd-header { gap: 6px; padding-bottom: 14px; }
+  .rd-header button { padding-inline: 10px; }
+  .rd-details-head input { width: 100%; }
+  .rd-panel .rd-table-wrap table, .rd-table-wrap tbody { display: block; }
+  .rd-table-wrap thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .rd-table-wrap tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rd-table-wrap tr:hover { background: transparent; }
+  .rd-table-wrap tr + tr { border-top: 1px solid var(--line-2); margin-top: 14px; padding-top: 14px; }
+  .rd-table-wrap tr td { white-space: normal; overflow-wrap: anywhere; padding: 0; border: 0; }
+  .rd-table-wrap tr td:first-child { grid-column: 1 / -1; }
+  .rd-table-wrap td[data-label]::before { content: attr(data-label); display: block; color: var(--ink-3); font-size: .78rem; }
   .role-dashboard .rd-school-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rd-school-metrics .rd-metric:nth-child(2) { border-right: 0; }
   .rd-school-metrics .rd-metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
   .rd-metrics .rd-metric { padding: 14px 10px; }
   .rd-metric > div > span { font-size: .8rem; }
   .rd-metric svg { display: none; }
+}
+@media (max-width: 380px) {
+  .rd-header h1 { font-size: 1.45rem; }
+  .rd-metrics .rd-metric { padding-inline: 6px; }
 }
