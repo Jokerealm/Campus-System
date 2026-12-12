@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, Camera, Check, ChevronLeft, ChevronRight, Download, FilePenLine, FileText, History, ImageUp, Plus, RefreshCw, Save, ScanLine, Send, X, ZoomIn, ZoomOut } from "lucide-react";
-import AnswerSheetEditor from "./AnswerSheetEditor";
+import AnswerSheetEditor, { downloadPaperFile, readSheet } from "./AnswerSheetEditor";
 import BarcodeLabels from "./BarcodeLabels";
 import type { Question } from "./PaperComposer";
 import "./scan-grading.css";
@@ -114,8 +114,13 @@ function NewScan({ request, fetchFile, classes, classId, setClassId, onCreated, 
   async function download() {
     setBusy(true); setError("");
     try {
-      const file = await fetchFile(paper ? "/teacher/papers/" + encodeURIComponent(paper.id)
-        + (original ? "/originals/card" : "/sheet.pdf") : endpoint + "/template.pdf");
+      if (paper && !original) {
+        const sheet = await readSheet(request, paper.id);
+        if (sheet.fit_warning) await openEditor();
+        else await downloadPaperFile(fetchFile, paper, "sheet", sheet.version);
+        return;
+      }
+      const file = await fetchFile(paper ? "/teacher/papers/" + encodeURIComponent(paper.id) + "/originals/card" : endpoint + "/template.pdf");
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
       link.href = url;
@@ -237,8 +242,8 @@ function NewScan({ request, fetchFile, classes, classId, setClassId, onCreated, 
       <div className="sg-stack">
         <p className="sg-muted">{original && paper?.calibrated ? "按学生和页码顺序上传，拍全整张答题卡。已定位的填涂区会与原稿比对，结果仍需教师核对。"
           : original ? "按学生和页码顺序上传，系统按每份页数分组。仅尝试识别带题号的明确选项，填涂和手写内容需人工复核。"
-          : mode === "sheet" ? "按学生逐份上传，每份从第 1 页开始，拍全二维码与四角。"
-          : mode === "card" ? "按通用模板从第 1 题依次填涂，拍全四角。"
+          : mode === "sheet" ? "按学生逐份上传，正面在前。A3 左右两栏拍在一起，拍全二维码和定位标记。"
+          : mode === "card" ? "通用卡为 A4 单面，最多 40 题。按题号填涂，拍全四角。"
           : "本地识别单独一行的作答，如“1. 答：B”。其余作答可对照原图批阅。"}</p>
         <div className="sg-upload" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
           <input type="file" ref={picker} hidden multiple aria-label="选择扫描文件" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
@@ -334,6 +339,7 @@ function Review({ request, fetchFile, scan, room, onClose, onSaved, onPending }:
   const imageUrl = (index: number) => path + "/pages/" + encodeURIComponent(page.id) + "?leaf=" + index;
   const imagePath = imageUrl(leaf);
   const leaves = scan.leaf_questions.length || 1;
+  const faceName = (i: number) => scan.mode === "sheet" && leaves === 2 ? (i ? "背面" : "正面") : "第 " + (i + 1) + " 页";
   const numbers = scan.leaf_questions[leaf];
   const firstUnread = Array.from({length:leaves}, (_,i) => i).find(i => !viewed.has(imageUrl(i)));
   const students = room?.students ?? [];
@@ -447,7 +453,7 @@ function Review({ request, fetchFile, scan, room, onClose, onSaved, onPending }:
         </div>
         {leaves > 1 && <div className="sg-leaves" aria-label="答题卡页码">
           {scan.leaf_questions.map((_, i) => <button key={i} type="button" aria-pressed={i === leaf}
-            onClick={() => setLeaf(i)}>第 {i + 1} 页 {viewed.has(imageUrl(i)) && <Check size={13}/>}</button>)}
+            onClick={() => setLeaf(i)}>{faceName(i)} {viewed.has(imageUrl(i)) && <Check size={13}/>}</button>)}
         </div>}
         <PageImage key={imagePath} path={imagePath} fetchFile={fetchFile}
           onReady={url => setViewed(prev => new Set(prev).add(url))}/>
@@ -510,7 +516,7 @@ function Review({ request, fetchFile, scan, room, onClose, onSaved, onPending }:
         {!canPublish && !pending(page) && <button type="button" disabled={busy} onClick={() => goTo(pages.findIndex(pending))}>
           下一份待复核<ChevronRight size={16}/></button>}
         {!canPublish && pending(page) && (firstUnread !== undefined && firstUnread !== leaf ?
-          <button type="button" className="primary" onClick={() => setLeaf(firstUnread)}>查看第 {firstUnread + 1} 页<ChevronRight size={16}/></button>
+          <button type="button" className="primary" onClick={() => setLeaf(firstUnread)}>查看{faceName(firstUnread)}<ChevronRight size={16}/></button>
           : ungraded !== -1 ? <button type="button" onClick={() => {
             if (numbers && !numbers.includes(ungraded + 1)) {
               const index = scan.leaf_questions.findIndex(set => set.includes(ungraded + 1));

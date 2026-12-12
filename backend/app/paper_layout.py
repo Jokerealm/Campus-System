@@ -1,4 +1,4 @@
-"""Pagination, printable A4 sheets and local reader for a frozen teacher paper.
+"""One-sheet A4/A3 pagination, printing and local reader for a teacher paper.
 
 Page plans contain geometry and public labels only. They can be stored as JSON
 with a print version and reused without recalculating the position of any mark.
@@ -15,7 +15,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A3, A4, landscape
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
@@ -35,6 +35,8 @@ MUTED = (104, 122, 138)
 BORDER = (129, 145, 157)
 SOFT = (238, 243, 247)
 WHITE = (255, 255, 255)
+MAX_SIDES = 2
+CHOICE_ROWS = 5
 
 
 def normalized_choice(q):
@@ -92,7 +94,9 @@ def defaults(paper, *, legacy=False):
     for q in paper["items"]:
         english = paper.get("subject") in ("英语", "english") or q.get("course_id", "").endswith("-english")
         kind, rows = _suggest(q, english)
-        figure = 2 if paper_figures.available(q) else 0
+        # On a choice-only question the diagram stays on the student paper.
+        # A teacher can still add it to the sheet in the editor.
+        figure = 2 if kind != "choice" and paper_figures.available(q) else 0
         if figure and kind == "blank":
             # There is also room for calculations just beside the drawing.
             rows = max(3, rows-2)
@@ -107,8 +111,9 @@ def defaults(paper, *, legacy=False):
                       "font_size": 11, "figure_size": figure})
     instructions = "请在题号对应的区域内作答，保持四角标记和二维码清晰。"
     if any(item["kind"] == "choice" for item in items):
-        instructions = "选择题请用深色笔涂满圆圈，其他题在指定区域作答。请保留四角标记和二维码。"
-    return {"title": paper["title"][:120], "instructions": instructions, "columns": 2, "barcode": False,
+        instructions = "选择题用 2B 铅笔将选项涂满涂黑，其他题在指定区域作答。请勿遮挡定位标记和二维码。"
+    return {"title": paper["title"][:120], "instructions": instructions, "columns": 4, "barcode": False,
+            "paper_size": "auto",
             "title_style": paragraph_style(title=True), "instruction_style": paragraph_style(),
             "spacing": 9, "title_size": 18, "instruction_size": 11, "items": items}
 
@@ -226,6 +231,8 @@ def _exam_header(header):
 
 def barcode_box(page):
     """Rectangle in the rectified scan. Legacy editions and later pages have none."""
+    if page.get("panels"):
+        return barcode_box(page["panels"][0])
     box = page.get("header", {}).get("barcode_box")
     return tuple(box) if box else None
 
@@ -341,19 +348,77 @@ def _part_blocks(info, item, step, start, y, *, can_move=True):
         y = start
 
 
-def plan(paper, layout):
+def _plain_choice(item):
+    # Prompts and diagrams require their own space, outside the answer grid.
+    return item["kind"] == "choice" and not item["prompt"] and not item.get("figure_size")
+
+
+def _choice_matrix(questions, entries, start, columns):
+    cells = []
+    for i in range(start, min(len(entries), start+CHOICE_ROWS*columns)):
+        item = entries[i]
+        if not _plain_choice(item) or (i > start and item["break_before"]):
+            break
+        if not is_choice(questions[i]):
+            raise ValueError(f"第 {i+1} 题不支持 A-D 填涂。")
+        cells.append({"number": i+1, "size": _px(item.get("font_size", 11))})
+    # Read down each group, then left to right. Balance a partial group
+    # across the available columns instead of leaving half the band empty.
+    columns = min(columns, len(cells))
+    rows = math.ceil(len(cells)/columns)
+    col, row = 0, 0
+    full_columns = len(cells) % columns or columns
+    for cell in cells:
+        cell.update(row=row, col=col)
+        row += 1
+        if row == rows - (col >= full_columns):
+            row, col = 0, col+1
+    step = max(54, max(c["size"] for c in cells)+14)
+    return {"kind": "matrix", "width": (RIGHT-LEFT)//columns, "columns": columns, "rows": rows,
+            "cells": cells, "step": step, "height": rows*step+16}
+
+
+def _add_matrix(page, block, y):
+    block["y"] = y
+    page["blocks"].append(block)
+    for cell in block["cells"]:
+        no = cell["number"]
+        page["numbers"].append(no)
+        mid = y+8+block["step"]*cell["row"]+block["step"]//2
+        x = LEFT+block["width"]*cell["col"]+block["width"]//2
+        page["bubbles"][no] = [[x-52+k*62, mid] for k in range(4)]
+
+
+def _short_fill(questions, entries, start):
+    cells = []
+    for i in range(start, min(start+10, len(entries))):
+        item = entries[i]
+        if (item["kind"] not in ("lines", "fill") or item["rows"] != 1
+                or item.get("figure_size") or item["prompt"] or (cells and item["break_before"])
+                or "填空" not in questions[i].get("question_type", "")):
+            break
+        cells.append({"number": i+1, "size": _px(item.get("font_size", 11)),
+                      "col": len(cells) % 2, "row": len(cells)//2})
+    if len(cells) < 2:
+        return None
+    rows, step = math.ceil(len(cells)/2), 86
+    return {"kind": "short_fill", "width": (RIGHT-LEFT)//2, "columns": 2,
+            "cells": cells, "rows": rows, "step": step, "height": rows*step+16}
+
+
+def _panels(paper, layout, line_height):
     questions, entries = paper["items"], layout["items"]
     columns = layout["columns"]
     if not 1 <= len(entries) <= 100 or len(entries) != len(questions):
         raise ValueError("请逐题配置答题区域，每份试卷最多 100 题。")
-    if columns not in (1, 2, 3) or layout["spacing"] not in (7, 9, 11):
+    if columns not in (1, 2, 3, 4) or layout["spacing"] not in (7, 9, 11):
         raise ValueError("请选择有效的栏数和行距。")
     header = _header(layout)
-    line_height = round(layout["spacing"] * 200 / 25.4)
+    continuation = {**header, "compact": True, "instructions": [], "start": 220}
     pages = []
 
     def new_page():
-        page_header = _exam_header(header) if not pages and layout.get("barcode", False) else header
+        page_header = continuation if pages else (_exam_header(header) if layout.get("barcode") else header)
         page = {"numbers": [], "blocks": [], "bubbles": {}, "header": page_header}
         pages.append(page)
         return page, page_header["start"]
@@ -364,14 +429,30 @@ def plan(paper, layout):
         item = entries[i]
         if item["break_before"] and page["numbers"]:
             page, y = new_page()
+        if block := _short_fill(questions, entries, i):
+            if y+block["height"] > END:
+                page, y = new_page()
+            page["blocks"].append({**block, "y": y})
+            page["numbers"].extend(c["number"] for c in block["cells"])
+            y += block["height"]+GAP
+            i += len(block["cells"])
+            continue
+        if _plain_choice(item):
+            block = _choice_matrix(questions, entries, i, columns)
+            if y + block["height"] > END:
+                page, y = new_page()
+            _add_matrix(page, block, y)
+            y += block["height"] + GAP
+            i += len(block["cells"])
+            continue
         if item["kind"] == "choice":
             cells = []
             # Let a diagram span more room than the standard choice columns.
             # A wider drawing must never spill into an adjacent bubble region.
-            count = columns
-            for j in range(i, min(i+columns, len(entries))):
+            count = min(columns, 3)
+            for j in range(i, min(i+count, len(entries))):
                 entry = entries[j]
-                if entry["kind"] != "choice" or (j > i and entry["break_before"]):
+                if entry["kind"] != "choice" or _plain_choice(entry) or (j > i and entry["break_before"]):
                     break
                 fit = (RIGHT-LEFT) // (FIGURE_WIDTHS[entry.get("figure_size", 0)]+42)
                 if j-i >= min(count, fit):
@@ -381,14 +462,14 @@ def plan(paper, layout):
             width = (RIGHT-LEFT) // count
             while i < len(entries) and len(cells) < count:
                 cfg = entries[i]
-                if cfg["kind"] != "choice" or (cells and cfg["break_before"]):
+                if cfg["kind"] != "choice" or _plain_choice(cfg) or (cells and cfg["break_before"]):
                     break
                 if not is_choice(questions[i]):
                     raise ValueError(f"第 {i+1} 题不支持 A-D 填涂。")
                 cells.append(_block_info(i+1, questions[i], cfg, width-6))
                 i += 1
             height = max(c["head"]+_figure_band(c) for c in cells) + 84
-            if header["start"]+height > END or (not page["numbers"] and y+height > END):
+            if continuation["start"]+height > END or (not page["numbers"] and y+height > END):
                 raise ValueError(f"第 {cells[0]['number']} 题所在栏过高，请减少列数、缩小题图或精简提示。")
             if y + height > END:
                 page, y = new_page()
@@ -404,7 +485,7 @@ def plan(paper, layout):
 
         if item["kind"] == "parts":
             info = _block_info(i+1, questions[i], item, RIGHT-LEFT)
-            for block in _part_blocks(info, item, line_height, header["start"], y, can_move=bool(page["numbers"])):
+            for block in _part_blocks(info, item, line_height, continuation["start"], y, can_move=bool(page["numbers"])):
                 if block["y"] < y:
                     page, y = new_page()
                 page["numbers"].append(i+1)
@@ -420,7 +501,7 @@ def plan(paper, layout):
             # The drawing and question number are inseparable. Only the first
             # section carries the drawing. All sections retain their own rows.
             overhead = info["head"] + _figure_band(info) + 22
-            capacity = (END-header["start"]-overhead) // line_height
+            capacity = (END-continuation["start"]-overhead) // line_height
             available = (END-y-overhead) // line_height
             if capacity < 1:
                 raise ValueError(f"第 {i+1} 题放不下，请缩小题图、字号或精简提示。")
@@ -445,22 +526,110 @@ def plan(paper, layout):
     return pages
 
 
+def _face(panels):
+    """Pack adjacent A4 panels without changing the scale of any marks."""
+    from app.scan_grading import WIDTH
+
+    bubbles, numbers = {}, []
+    for i, panel in enumerate(panels):
+        numbers.extend(panel["numbers"])
+        for n, points in panel["bubbles"].items():
+            bubbles[n] = [[x+i*WIDTH, y] for x, y in points]
+    return {"panels": panels, "numbers": list(dict.fromkeys(numbers)), "bubbles": bubbles}
+
+
+def _shorten_defaults(paper, layout, original, fraction):
+    """Trim estimated space only. Preserve teacher edits and writing quotas."""
+    def shrink(item, default, question):
+        if (item["kind"] not in ("lines", "blank", "grid") or item["kind"] != default["kind"]
+                or item["rows"] != default["rows"] or question.get("import_space")
+                or re.search("作文|写作|续写|书面表达", question.get("question_type", ""))):
+            return item
+        minimum = 5 if item["kind"] == "grid" else 2
+        rows = max(minimum, math.ceil(item["rows"] * fraction))
+        return {**item, "rows": min(item["rows"], rows)}
+
+    items = []
+    for question, item, default in zip(paper["items"], layout["items"], original["items"]):
+        if item["kind"] == "parts" and item["parts"] == default["parts"]:
+            parts = [shrink(p, p, question) for p in item["parts"]]
+            items.append({**item, "parts": parts})
+        else:
+            items.append(shrink(item, default, question))
+    return {**layout, "items": items}
+
+
+def plan(paper, layout):
+    """Preserve physical writing size before trying denser spacing.
+
+    Return *all* faces for an overflowing draft, including questions that need
+    editing. The save, print and bundle endpoints enforce the two-side limit.
+    """
+    requested = layout.get("paper_size", "auto")
+    if requested not in ("auto", "A3", "A4"):
+        raise ValueError("请选择自动、A4 或 A3 纸型。")
+    limit = MAX_SIDES if requested == "A4" else 2*MAX_SIDES
+    height = round(layout["spacing"]*200/25.4)
+    panels = _panels(paper, layout, height)
+    adjusted = len(panels) > limit
+    if adjusted:
+        for step in (71, 63, 55, 51):
+            if step < height:
+                panels = _panels(paper, layout, step)
+                if len(panels) <= limit:
+                    break
+    if len(panels) > limit:
+        original = defaults(paper)
+        for fraction in (.85, .7, .55, .4):
+            trial = _shorten_defaults(paper, layout, original, fraction)
+            panels = _panels(paper, trial, 51)
+            if len(panels) <= limit:
+                break
+    if requested == "A3" or (requested == "auto" and len(panels) > MAX_SIDES):
+        pages = [_face(panels[i:i+2]) for i in range(0, len(panels), 2)]
+    else:
+        pages = panels
+    if adjusted:
+        pages[0]["adjusted"] = True
+    return pages
+
+
+def fit_warning(pages):
+    if len(pages) <= MAX_SIDES:
+        return ""
+    hint = "缩减留白或拆分试卷" if pages[0].get("panels") else "改用 A3 横版或缩减留白"
+    return f"当前需要 {len(pages)} 面，一张纸最多印正反两面。请{hint}。"
+
+
+def _panel_areas(page, get_areas):
+    return [{**area, "x": (i+area["x"])/2, "width": area["width"]/2}
+            for i, panel in enumerate(page["panels"]) for area in get_areas(panel)]
+
+
 def regions(page):
     """Map hit areas to exact print coordinates, independent of preview zoom."""
     from app.scan_grading import WIDTH, HEIGHT
+    if page.get("panels"):
+        return _panel_areas(page, regions)
 
     def area(number, x, y, width, height, step=0):
         return {"number": number, "x": x/WIDTH, "y": y/HEIGHT, "width": width/WIDTH,
                 "height": height/HEIGHT, "row_height": step/HEIGHT}
 
     header = page["header"]
-    result = [area(0, 231, 106, WIDTH-462, header["identity"]-146)]
+    result = [] if header.get("compact") else [area(0, 231, 106, WIDTH-462, header["identity"]-146)]
     if header["instructions"]:
         y = _instruction_origin(page) + 52
         result.append(area(-1, LEFT, y, RIGHT-LEFT, header["start"]-y-24))
     for block in page["blocks"]:
         y, h = block["y"], block["height"]
-        if block["kind"] == "choice":
+        if block["kind"] in ("matrix", "short_fill"):
+            for cell in block["cells"]:
+                x = LEFT+cell["col"]*block["width"]
+                top = y+8+cell["row"]*block["step"]
+                step = 0 if block["kind"] == "matrix" else block["step"]
+                result.append(area(cell["number"], x, top, block["width"], block["step"], step))
+        elif block["kind"] == "choice":
             width = block["width"]
             for i, cell in enumerate(block["cells"]):
                 result.append(area(cell["number"], LEFT+i*width, y, width-6, h))
@@ -477,6 +646,8 @@ def regions(page):
 def text_regions(page):
     """Editable text only. Printed numbers, scores and bubble coordinates are immutable."""
     from app.scan_grading import WIDTH, HEIGHT
+    if page.get("panels"):
+        return _panel_areas(page, text_regions)
     header = page["header"]
     areas = []
 
@@ -484,10 +655,13 @@ def text_regions(page):
         areas.append({"number": number, "x": x/WIDTH, "y": y/HEIGHT, "width": width/WIDTH,
                       "height": height/HEIGHT, **({"part": part} if part else {})})
 
-    add(0, 246, 111, WIDTH-492, header["identity"]-149)
-    origin = _instruction_origin(page)
-    add(-1, LEFT+17, origin+45, RIGHT-LEFT-34, max(40, header["start"]-origin-61))
+    if not header.get("compact"):
+        add(0, 246, 111, WIDTH-492, header["identity"]-149)
+        origin = _instruction_origin(page)
+        add(-1, LEFT+17, origin+45, RIGHT-LEFT-34, max(40, header["start"]-origin-61))
     for b in page["blocks"]:
+        if b["kind"] in ("matrix", "short_fill"):
+            continue
         width = b.get("width", RIGHT-LEFT)
         for index, info in enumerate(b.get("cells", [b])):
             x = LEFT+width*index
@@ -517,7 +691,19 @@ def render(paper, layout, version, pages, index):
     from app import scan_grading as scans
 
     page = pages[index]
-    header = page["header"]
+    if not page.get("panels"):
+        return _render_panel(paper, version, page, index, len(pages))
+    image = Image.new("RGB", (scans.WIDTH*2, scans.HEIGHT), WHITE)
+    for i in range(2):
+        panel = page["panels"][i] if i < len(page["panels"]) else None
+        partial = _render_panel(paper, version, panel, index, len(pages), i+1)
+        image.paste(partial, (scans.WIDTH*i, 0))
+    return image
+
+
+def _render_panel(paper, version, page, index, side_count, column=0):
+    from app import scan_grading as scans
+
     image = Image.new("RGB", (scans.WIDTH, scans.HEIGHT), WHITE)
     draw = ImageDraw.Draw(image)
 
@@ -561,22 +747,36 @@ def render(paper, layout, version, pages, index):
     for marker, (x, y) in scans.MARKERS.items():
         data = cv2.aruco.generateImageMarker(scans.ARUCO, marker, scans.MARK_SIZE)
         image.paste(Image.fromarray(data), (x, y))
+    if page is None:
+        text(scans.WIDTH//2, 137, "此栏请勿作答", 29, MUTED)
+        return image
+    header = page["header"]
     # The print version and page number bind the scan to the saved layout.
     qr = _code(version, index)
     image.paste(qr, (QR_X+(QR_SIDE-qr.width)//2, QR_Y+(QR_SIDE-qr.height)//2))
     center = scans.WIDTH // 2
     total = sum(float(q["points"]) for q in paper["items"])
-    line(247, 90, 430, 90)
-    line(scans.WIDTH-430, 90, scans.WIDTH-247, 90)
-    text(center, 90, f"CAMPUS    /    答题卡       {len(paper['items'])} 题     {total:g} 分", 26, SLATE, bold=True)
     is_legacy = "instruction_size" not in header
-    for row, value in enumerate(header["title"]):
+    compact = header.get("compact")
+    if compact:
+        short_title = "".join(header["title"])
+        if _length(short_title, 29, True) > 510:
+            short_title = short_title[:15]+"…"
+        text(228, 132, short_title, 29, bold=True, align="l")
+        for x, label in [(755, "姓名"), (1085, "学号")]:
+            text(x, 132, label, 28, SLATE, align="l")
+            line(x+71, 151, x+302, 151, SLATE)
+    else:
+        line(247, 90, 430, 90)
+        line(scans.WIDTH-430, 90, scans.WIDTH-247, 90)
+        text(center, 90, f"CAMPUS    /    答题卡       {len(paper['items'])} 题     {total:g} 分", 26, SLATE, bold=True)
+    for row, value in enumerate([] if compact else header["title"]):
         title_y = (150+row*(header["size"]+8) if is_legacy
                    else 117+header["size"]/2+row*(header["size"]+10))
         paragraph(247, scans.WIDTH-247, title_y, value, header["size"],
                   header.get("title_style", paragraph_style(title=True)))
     box = barcode_box(page)
-    for k, field in enumerate(("姓名", "班级", "学号")):
+    for k, field in enumerate([] if compact else ("姓名", "班级", "学号")):
         x, y = LEFT+23+k*490, header["identity"]
         if box:
             x, y = LEFT+23, box[1]+38+k*80
@@ -592,7 +792,7 @@ def render(paper, layout, version, pages, index):
         for k, value in enumerate(header["instructions"]):
             paragraph(LEFT+25, RIGHT-25, y+64+font*.75+k*(font+12), value, font,
                       header.get("instruction_style", paragraph_style()), SLATE)
-    else:
+    elif not compact:
         line(LEFT, y+46, RIGHT, y+46, SLATE)
 
     def heading(info, x, right, top, bottom, *, choice=False):
@@ -672,6 +872,30 @@ def render(paper, layout, version, pages, index):
     for block in page["blocks"]:
         top, kind = block["y"], block["kind"]
         bottom = top+block["height"]
+        if kind == "short_fill":
+            draw.rectangle((LEFT, top, RIGHT, bottom), outline=BORDER, width=2)
+            for cell in block["cells"]:
+                x = LEFT+cell["col"]*block["width"]
+                mid = top+8+block["step"]*cell["row"]+block["step"]//2
+                text(x+94, mid, f"{cell['number']}.", cell["size"], bold=True, align="r")
+                line(x+110, mid+21, x+block["width"]-38, mid+21, SLATE)
+            continue
+        if kind == "matrix":
+            # Only the brackets are dark. The light letter inside the target
+            # stays below the reader's ink threshold on an unmarked card.
+            draw.rectangle((LEFT, top, RIGHT, bottom), outline=SLATE, width=2)
+            for cell in block["cells"]:
+                no = cell["number"]
+                targets = page["bubbles"].get(no) or page["bubbles"][str(no)]
+                x, y = targets[0]
+                text(x-43, y, str(no), min(cell["size"], 34), bold=True, align="r")
+                for letter, (bx, by) in zip("ABCD", targets):
+                    text(bx, by, letter, min(cell["size"], 30), (178, 183, 188), bold=True)
+                    for sign in (-1, 1):
+                        edge = bx+sign*23
+                        draw.line([(edge-sign*8, by-17), (edge, by-17),
+                                   (edge, by+17), (edge-sign*8, by+17)], fill=INK, width=3)
+            continue
         if kind == "choice":
             width = block["width"]
             for col, cell in enumerate(block["cells"]):
@@ -739,18 +963,27 @@ def render(paper, layout, version, pages, index):
 
     line(238, 2147, 1142, 2147)
     text(238, 2207, f"版本   {version}", 23, MUTED, align="l")
-    text(1142, 2207, f"第 {index+1} 页  /  共 {len(pages)} 页", 26, SLATE, bold=True, align="r")
+    label = ("正面" if index == 0 else "反面") if side_count <= 2 else f"第 {index+1} 面  /  共 {side_count} 面"
+    if column:
+        label += "   ·   " + ("左栏" if column == 1 else "右栏")
+    text(1142, 2207, label, 26, SLATE, bold=True, align="r")
     return image
 
 
 def pdf(paper, layout, version, pages):
+    if warning := fit_warning(pages):
+        raise ValueError(warning)
     output = BytesIO()
-    document = canvas.Canvas(output, pagesize=A4, pageCompression=1)
+    wide = bool(pages[0].get("panels"))
+    size = landscape(A3) if wide else A4
+    document = canvas.Canvas(output, pagesize=size, pageCompression=1)
+    document.setViewerPreference("Duplex", "DuplexFlipShortEdge" if wide else "DuplexFlipLongEdge")
+    document.setViewerPreference("PrintScaling", "None")
     document.setTitle(layout["title"])
     document.setAuthor("Campus")
     for index in range(len(pages)):
         image = render(paper, layout, version, pages, index)
-        document.drawImage(ImageReader(image), 0, 0, width=A4[0], height=A4[1])
+        document.drawImage(ImageReader(image), 0, 0, width=size[0], height=size[1])
         document.showPage()
     document.save()
     return output.getvalue()
@@ -768,8 +1001,11 @@ def _qr_corners():
 
 
 def identify(image):
+    from app import duplex_scan
     from app.scan_grading import _rectify
 
+    if wide := duplex_scan.identify(image):
+        return wide
     source = image.convert("RGB")
     rectified = _rectify(source)
     if rectified is None:
@@ -780,6 +1016,10 @@ def identify(image):
         rectified = _rectify(Image.fromarray(smooth))
     if rectified is None:
         raise ValueError("无法校正页面，请拍全四角定位标记，保持纸张平整。")
+    return _decode_qr(rectified)
+
+
+def _decode_qr(rectified):
     region = rectified.crop((QR_X-QR_PADDING, QR_Y-QR_PADDING,
                              QR_X+QR_SIDE+QR_PADDING, QR_Y+QR_SIDE+QR_PADDING))
     gray = np.asarray(region.convert("L"))
@@ -804,6 +1044,8 @@ def read_marks(rectified, page):
     gray = np.asarray(rectified.convert("L"))
     dy, dx = np.ogrid[-28:29, -28:29]
     inner = dx*dx+dy*dy <= 12**2
+    matrix = {c["number"] for p in page.get("panels", [page]) for b in p["blocks"]
+              if b["kind"] == "matrix" for c in b["cells"]}
     result = {}
     for raw, circles in page["bubbles"].items():
         filled, uncertain = [], []
@@ -815,7 +1057,8 @@ def read_marks(rectified, page):
                 uncertain.append(letter)
             elif np.mean(pixels < paper*.63) >= .61:
                 filled.append(letter)
-            elif np.mean(pixels < paper*.82) >= .09:
+            elif (np.mean(pixels < paper*(.65 if int(raw) in matrix else .82)) >= .09
+                  or np.mean(pixels < paper*.82) >= .69):
                 uncertain.append(letter)
         if uncertain:
             result[int(raw)] = ("", "填涂不清，请核对 " + "、".join(uncertain))
@@ -827,9 +1070,11 @@ def read_marks(rectified, page):
 
 
 def read(image, version, pages):
+    from app import duplex_scan
     detected, index, aligned = identify(image)
     if detected != version:
         raise ValueError("答题卡版本不符，请使用同一打印版本。")
     if not 0 <= index < len(pages):
         raise ValueError("答题卡页码不属于这份试卷。")
+    duplex_scan.validate(aligned, pages[index])
     return index, aligned, read_marks(aligned, pages[index])

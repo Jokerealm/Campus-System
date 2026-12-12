@@ -22,12 +22,13 @@ ESSAY = {"question_type": "写作题", "stem": "以成长为题写一篇不少�
 def geometry(paper, settings):
     pages = json.loads(json.dumps(layout.plan(paper, settings)))
     appearances, rows = [], Counter()
-    for page in pages:
+    panels = [p for face in pages for p in face.get("panels", [face])]
+    for page in panels:
         assert page["numbers"] and page["blocks"]
         assert page["numbers"] == sorted(set(page["numbers"]))
         regions = layout.regions(page)
         assert [r["number"] for r in regions if r["number"] > 0 and "part" not in r] == page["numbers"]
-        assert regions[0]["number"] == 0
+        assert (regions[0]["number"] == 0) == (page is panels[0])
         for area in regions:
             assert 0 <= area["x"] < area["x"]+area["width"] <= 1
             assert 0 <= area["y"] < area["y"]+area["height"] < layout.QR_Y/scans.HEIGHT
@@ -43,7 +44,11 @@ def geometry(paper, settings):
             assert top <= block["y"]
             top = block["y"] + block["height"]
             assert top <= layout.END < layout.QR_Y
-            if block["kind"] == "choice":
+            if block["kind"] == "short_fill":
+                for cell in block["cells"]:
+                    appearances.append(cell["number"])
+                    rows[cell["number"]] += 1
+            elif block["kind"] in ("choice", "matrix"):
                 for cell in block["cells"]:
                     number = cell["number"]
                     circles = page["bubbles"][str(number)]
@@ -71,8 +76,12 @@ def geometry(paper, settings):
         assert [int(b) for b in page["bubbles"]] == [
             n for n in page["numbers"] if settings["items"][n-1]["kind"] == "choice"]
     assert appearances == sorted(appearances)
-    assert rows == {i: (sum(p["rows"] for p in item["parts"]) if item["kind"] == "parts" else item["rows"])
-                    for i, item in enumerate(settings["items"], 1)}
+    for i, item in enumerate(settings["items"], 1):
+        expected = sum(p["rows"] for p in item["parts"]) if item["kind"] == "parts" else item["rows"]
+        if pages[0].get("adjusted") and item["kind"] != "essay":
+            assert 1 <= rows[i] <= expected
+        else:
+            assert rows[i] == expected
     return pages
 
 
@@ -119,7 +128,30 @@ def check_parts(bank):
     assert all(not any(c in run for c in "₂⁺") for run, _, _ in layout._runs("CO₂、Fe²⁺", 31, False))
 
 
+def check_grouping():
+    for length in range(1, 21):
+        paper = {"title": "选择题", "items": [MC]*length}
+        config = layout.defaults(paper)
+        page, = geometry(paper, config)
+        block, = page["blocks"]
+        assert block["kind"] == "matrix" and block["rows"] == (length+3)//4
+        positions = [(c["col"], c["row"]) for c in block["cells"]]
+        assert positions == sorted(set(positions))
+        assert block["height"] <= 286 and max(r for c, r in positions) < 5
+        unmarked = layout.render(paper, config, VERSION, [page], 0)
+        assert set(layout.read_marks(unmarked, page).values()) == {("", "未填涂")}
+    bank = {q["id"]: q for q in teacher_papers.load_catalog()["questions"]}
+    image_choice = bank["junior-math-demo-11"]
+    plain = {"title": "带图选择题", "items": [image_choice, MC, MC]}
+    config = layout.defaults(plain)
+    assert geometry(plain, config)[0]["blocks"][0]["kind"] == "matrix"
+    config["items"][0]["figure_size"] = 2
+    separate, group = geometry(plain, config)[0]["blocks"]
+    assert separate["cells"][0]["figure"] and len(group["cells"]) == 2
+
+
 def check():
+    check_grouping()
     assert layout.normalized_choice({**MC, "answer": "Ｄ、ａ"}) == "AD"
     for answer in ("A,A", "E", "ACX", ""):
         assert not layout.is_choice({**MC, "answer": answer})
@@ -137,8 +169,7 @@ def check():
         "choice", "choice", "choice", "blank", "lines", "grid", "essay", "lines"]
     assert settings["items"][6]["rows"] * layout.ESSAY_COLS >= 800
     assert settings["items"][7]["rows"] >= 15
-    # A whole course with the highest allowed mark per item must still be
-    # editable and printable, including long physics courses.
+    # Long papers remain fully editable even when too big to print.
     catalog = teacher_papers.load_catalog()["questions"]
     for course in {q["course_id"] for q in catalog}:
         full = {"title": "学科综合卷", "items": [dict(q, points=100) for q in catalog if q["course_id"] == course]}
@@ -154,7 +185,8 @@ def check():
         space.update(font_size=16)
     prefs["items"][3].update(kind="lines", rows=4, prompt="请写出计算过程。")
     prefs["items"][4].update(figure_size=3, rows=40, break_before=True)
-    plan = geometry(printable, prefs)
+    faces = geometry(printable, prefs)
+    plan = [p for face in faces for p in face.get("panels", [face])]
     assert plan[0]["numbers"] == [1, 2, 3, 4]
     assert plan[0]["header"]["size"] == round(24 * 200 / 72)
     triangle_box = plan[0]["blocks"][-1]
@@ -173,15 +205,17 @@ def check():
     _, _, marks = layout.read(Image.open(BytesIO(phone_photo(page))), VERSION, plan)
     assert [marks[i][0] for i in range(1, 4)] == ["", "B", ""]
     prefs["items"][3].update(figure_size=0, rows=5)
-    revised = geometry(printable, prefs)[0]["blocks"][-1]
+    face = geometry(printable, prefs)[0]
+    revised = face.get("panels", [face])[0]["blocks"][-1]
     assert not revised["figure"] and revised["height"] < triangle_box["height"]
     settings.update(columns=3)
     settings["items"][0]["break_before"] = True
     settings["items"][1]["prompt"] = "可选择多项"
     settings["items"][6].update(break_before=True, prompt="请写出标题。")
     pages = geometry(paper, settings)
-    assert sum(7 in page["numbers"] for page in pages) >= 2
-    assert all(page["numbers"][0] == 7 for page in pages if 7 in page["numbers"])
+    panels = [p for face in pages for p in face.get("panels", [face])]
+    assert sum(7 in page["numbers"] for page in panels) >= 2
+    assert all(page["numbers"][0] == 7 for page in panels if 7 in page["numbers"])
     assert "A、C" not in json.dumps(pages, ensure_ascii=False)
     # Round-trip printed PDF through PDFium instead of testing only the PIL source.
     data = layout.pdf(paper, settings, VERSION, pages)
@@ -193,6 +227,8 @@ def check():
         assert index == i and all(not answer and warning for answer, warning in marks.values())
     assert decoded == list(range(len(pages)))
 
+    # Reuse the existing portrait phone fixture with a single A4 panel.
+    pages = panels[:1]
     sheet = layout.render(paper, settings, VERSION, pages, 0)
     draw = ImageDraw.Draw(sheet)
     for number, letters, shade in [(1, "D", 23), (2, "AC", 32), (3, "B", 185)]:

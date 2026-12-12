@@ -16,7 +16,7 @@ from lxml import etree
 from PIL import Image, ImageOps
 import pypdfium2 as pdfium
 
-from app import paper_layout, paper_parts, photo_recognition
+from app import paper_layout, paper_parts, paper_sheet_word, photo_recognition
 from campus_p2.p1_input import word_cutter as cutter
 
 MAX_BYTES = 20 * 1024 * 1024
@@ -302,7 +302,13 @@ def _word_text(body, warnings):
     serial = 0
     for node in body:
         if node.tag == _W+"tbl":
-            lines.extend(_table_rows(node))
+            # A two-up Word sheet nests a complete logical page in each outer
+            # cell. Preserve paragraph/table order without changing other forms.
+            caption = node.find("w:tblPr/w:tblCaption", _NS)
+            if body.tag == _W+"body" and caption is not None and caption.get(_W+"val") == paper_sheet_word.SPREAD_CAPTION:
+                lines.extend(_word_text(cell, warnings) for cell in node.findall("w:tr/w:tc", _NS))
+            else:
+                lines.extend(_table_rows(node))
         elif node.tag == _W+"p":
             text = cutter._render_element(node).text.strip()
             if not text:
@@ -444,6 +450,10 @@ def _split_options(text):
 
 def _card_layout(card, q, subject):
     kind, rows = paper_layout._suggest(q, subject == "英语")
+    # Imported keys can include several equivalent proofs and worked examples.
+    # Bound only the estimate, before reading the teacher's actual space below.
+    if subject in ("数学", "物理", "化学") and kind == "blank":
+        rows = min(rows, max(5, math.ceil(q["points"]*.8)))
     if re.search("选择|单选|多选", q["question_type"]) or q["options"] or _BUBBLES.search(card):
         return "choice", 1, []
     if "填空" in q["question_type"]:
@@ -465,7 +475,18 @@ def _card_layout(card, q, subject):
         return kind, rows, []
     if card and (_WRITING.search(card) or "〔" in card):
         return kind, rows, []
-    return paper_parts.writing_areas({"subject": subject}, q, kind, rows)
+    area, count, parts = paper_parts.writing_areas({"subject": subject}, q, kind, rows)
+    if parts and subject in ("数学", "物理", "化学"):
+        # The stem supplies the numbering here, not a teacher-set row count.
+        # A two-point pair of blanks should not create two proof-sized boxes.
+        budget = max(2, math.ceil(q["points"]/len(parts)))
+        for part in parts:
+            if part["kind"] == "blank":
+                if "填空" in q["question_type"]:
+                    part.update(kind="fill", rows=1)
+                elif q["points"] > 1:
+                    part["rows"] = min(part["rows"], budget)
+    return area, count, parts
 
 
 def _area(text, kind, rows):

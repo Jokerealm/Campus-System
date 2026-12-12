@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, ChevronDown, Download, FilePenLine, FileText, History, ListPlus, Plus, RotateCcw, ScanLine, Search, Trash2, Undo2, Upload } from "lucide-react";
-import AnswerSheetEditor, { downloadPaperFile, type FetchFile } from "./AnswerSheetEditor";
+import AnswerSheetEditor, { downloadPaperFile, readSheet, type FetchFile } from "./AnswerSheetEditor";
 import { MathContent } from "./MathContent";
 import { CurriculumFigure, type Figure } from "./CurriculumFigure";
 import { ListeningPlayer, type Listening } from "./ListeningPlayer";
@@ -243,10 +243,14 @@ export function PaperComposer({ request, downloadWord, fetchFile, onGrade }: Com
     switch (action) {
       case "student":
       case "teacher": return downloadWord(paper.id, paper.title, action === "teacher");
-      case "answers":
+      case "answers": return downloadPaperFile(fetchFile, paper, action);
       case "sheetWord":
       case "package":
-      case "sheet": return downloadPaperFile(fetchFile, paper, action);
+      case "sheet": {
+        const sheet = await readSheet(request, paper.id);
+        if (sheet.fit_warning) return setEditing(paper);
+        return downloadPaperFile(fetchFile, paper, action, sheet.version);
+      }
       case "edit": return setEditing(paper);
       case "grade": return onGrade(paper.id);
     }

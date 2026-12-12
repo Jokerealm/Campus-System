@@ -24,7 +24,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, Upl
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from pydantic import BaseModel, Field, StrictBool, TypeAdapter, ValidationError, field_validator
 
-from app import exam_barcodes, original_omr, paper_layout, teacher_papers
+from app import duplex_scan, exam_barcodes, original_omr, paper_layout, teacher_papers
 from app.paper_sheets import MAX_SHEET_PAGES
 from app.photo_recognition import read_photo_text
 
@@ -102,17 +102,17 @@ def _template_pdf():
     return stream.getvalue()
 
 
-def _rectify(image):
-    gray = np.asarray(image.convert("L"))
-    if min(gray.shape) < 450:
-        return None
+def _marker_boxes(gray):
+    """Keep repeated IDs: the same four markers appear on both halves of A3."""
     params = cv2.aruco.DetectorParameters()
     params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
     detector = cv2.aruco.ArucoDetector(ARUCO, params)
     corners, ids, _ = detector.detectMarkers(gray)
-    found = {} if ids is None else {int(mid): box[0] for mid, box in zip(ids.ravel(), corners)}
-    if not MARKERS.keys() <= found.keys() or len(found) != len(corners):
-        return None
+    return [] if ids is None else [(int(mid), box[0]) for mid, box in zip(ids.ravel(), corners)]
+
+
+def _panel_transform(found):
+    """Fit and validate all 16 corners of one A4-sized printed region."""
     expected = []
     for x, y in MARKERS.values():
         right, bottom = x + MARK_SIZE - 1, y + MARK_SIZE - 1
@@ -124,6 +124,20 @@ def _rectify(image):
         return None
     projected = cv2.perspectiveTransform(source[None], transform)[0]
     if np.max(np.linalg.norm(projected-target, axis=1)) > 9:
+        return None
+    return transform
+
+
+def _rectify(image):
+    gray = np.asarray(image.convert("L"))
+    if min(gray.shape) < 450:
+        return None
+    boxes = _marker_boxes(gray)
+    found = dict(boxes)
+    if not MARKERS.keys() <= found.keys() or len(found) != len(boxes):
+        return None
+    transform = _panel_transform(found)
+    if transform is None:
         return None
     result = cv2.warpPerspective(np.asarray(image), transform, (WIDTH, HEIGHT), borderValue=(255,255,255))
     return Image.fromarray(result)
@@ -569,13 +583,15 @@ def _read_originals(files, questions, page_count, reader=None, capture=None):
 
 
 def _read_sheets(files, actor, store, selected_id, capture=None):
-    """One logical submission per complete set of physical pages, in print order."""
+    """Group consecutive sets by student. A3 sheets may arrive back side first."""
     sheet = None
     submissions, extra = [], []
-    images, responses = [], {}
+    images, responses = {}, {}
     for name, image in _upload_images(files, MAX_SHEET_PAGES):
         try:
             version, index, corrected = paper_layout.identify(image)
+        except duplex_scan.ScanError as exc:
+            raise HTTPException(422, f"{name} {exc}") from exc
         except (ValueError, cv2.error) as exc:
             raise HTTPException(422, f"{name} 未读到卷号，请拍全二维码和四角标记。") from exc
         if not sheet:
@@ -587,19 +603,28 @@ def _read_sheets(files, actor, store, selected_id, capture=None):
             layout_pages = sheet["pages"]
         if version != sheet["version"]:
             raise HTTPException(422, "同一批内的试卷和答题卡版次必须一致，请分批上传。")
-        if index != len(images):
+        if not 0 <= index < len(layout_pages):
+            raise HTTPException(422, f"{name} 页码不属于这份答题卡。")
+        page = layout_pages[index]
+        try:
+            duplex_scan.validate(corrected, page)
+        except ValueError as exc:
+            raise HTTPException(422, f"{name} {exc}") from exc
+        if index in images:
+            raise HTTPException(422, f"{name} 第 {index+1} 页重复，请按学生逐份上传完整答题卡。")
+        if not page.get("panels") and index != len(images):
             raise HTTPException(422, f"{name} 页码不符，应为第 {len(images)+1} 页。请按学生逐份、按页码顺序上传。")
         if capture is not None:
-            capture.observe(corrected, first=index == 0, box=paper_layout.barcode_box(layout_pages[index]))
-        if not images:
+            capture.observe(corrected, first=index == 0, start=not images, box=paper_layout.barcode_box(page))
+        if index == 0:
             first_name = name
         try:
-            responses.update(paper_layout.read_marks(corrected, layout_pages[index]))
+            responses.update(paper_layout.read_marks(corrected, page))
         except (ValueError, cv2.error) as exc:
             raise HTTPException(422, f"无法读取 {name} 的填涂区域，请重新拍摄。") from exc
         stream = BytesIO()
         corrected.save(stream, format="JPEG", quality=90)
-        images.append(stream.getvalue())
+        images[index] = stream.getvalue()
         if len(images) < len(layout_pages):
             continue
         if len(submissions) >= MAX_PAGES:
@@ -617,11 +642,14 @@ def _read_sheets(files, actor, store, selected_id, capture=None):
                 answers.append({"answer": "", "score": None, "issue": "教师评分"})
         submission = _submission(len(submissions), first_name, answers, "", images[0])
         submissions.append(submission)
-        extra.extend((submission[0], leaf, jpeg) for leaf, jpeg in enumerate(images[1:], 1))
+        extra.extend((submission[0], leaf, images[leaf]) for leaf in range(1, len(images)))
         images.clear()
         responses.clear()
-    if not submissions or images:
-        raise HTTPException(422, f"最后一份答题卡不完整，请补齐第 {len(images)+1} 页及后续页面。")
+    if not sheet:
+        raise HTTPException(422, "请上传完整的答题卡。")
+    if images:
+        missing = [str(i+1) for i in range(len(layout_pages)) if i not in images]
+        raise HTTPException(422, f"最后一份答题卡不完整，请补齐第 {'、'.join(missing)} 页。")
     return paper, key, sheet["version"], [p["numbers"] for p in layout_pages], submissions, extra
 
 

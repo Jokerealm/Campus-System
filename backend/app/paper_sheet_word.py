@@ -1,4 +1,4 @@
-"""Editable, non-scannable A4 answer sheets from a saved sheet plan."""
+"""Editable, non-scannable A4 and two-up A3 sheets from a saved sheet plan."""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -7,8 +7,9 @@ from itertools import groupby
 import unicodedata
 
 from docx import Document
+from docx.enum.section import WD_ORIENT
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_ROW_HEIGHT_RULE, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
@@ -19,10 +20,12 @@ from app.notebook_docx import clean
 
 _PT = 72 / 200  # The saved plan uses 200 dpi pixels.
 _WIDTH = (paper_layout.RIGHT - paper_layout.LEFT) * _PT
+_MARGIN = (Mm(210).pt - _WIDTH) / 2
 _FONTS = {"song": "宋体", "hei": "黑体", "kai": "楷体", "yahei": "微软雅黑"}
 _ALIGN = {"left": WD_ALIGN_PARAGRAPH.LEFT, "center": WD_ALIGN_PARAGRAPH.CENTER,
           "right": WD_ALIGN_PARAGRAPH.RIGHT}
 _INK, _SLATE, _EDGE, _PALE = "142230", "425466", "95A5B5", "ECF2F7"
+SPREAD_CAPTION = "A3 双栏答题卡"
 
 
 def _element(tag, **attrs):
@@ -57,10 +60,15 @@ def _text(p, value, size, style=None, color=_INK):
 
 
 def _space(doc, points=2):
-    # Separate neighboring Word tables so changing one does not resize the next.
-    p = doc.add_paragraph()
+    # Word requires a trailing paragraph after a nested table. Reuse it as
+    # the separator instead of adding a second full-height blank line.
+    if hasattr(doc, "_tc") and doc._tc[-2].tag == qn("w:tbl") and not len(doc._tc[-1]):
+        p = doc.paragraphs[-1]
+    else:
+        p = doc.add_paragraph()
     p.paragraph_format.line_spacing = Pt(points)
     p.add_run().font.size = Pt(1)
+    return p
 
 
 def _edge(side, color=_EDGE):
@@ -97,11 +105,13 @@ def _row(row, height, *, fixed=False, shade=None):
     return row.cells
 
 
-def _setup(doc, title):
+def _setup(doc, title, landscape):
     doc.core_properties.title = clean(title) + " · 答题卡"
     section = doc.sections[0]
-    section.page_width, section.page_height = Mm(210), Mm(297)
-    section.left_margin = section.right_margin = Pt((Mm(210).pt - _WIDTH) / 2)
+    if landscape:
+        section.orientation = WD_ORIENT.LANDSCAPE
+    section.page_width, section.page_height = Mm(420 if landscape else 210), Mm(297)
+    section.left_margin = section.right_margin = Pt(_MARGIN)
     section.top_margin, section.bottom_margin = Mm(10), Mm(15)
     section.footer_distance = Mm(8)
     normal = doc.styles["Normal"]
@@ -148,10 +158,31 @@ def _identity(doc, box):
     _text(merged.paragraphs[0], "条形码粘贴区", 11, {"align": "center"}, "9FADB9")
 
 
-def _header(doc, paper, layout, new_page, box):
-    total = sum(q["points"] for q in paper["items"])
-    top = doc.add_paragraph()
+def _header(doc, paper, layout, new_page, page):
+    top = doc.paragraphs[0] if hasattr(doc, "_tc") else doc.add_paragraph()
     top.paragraph_format.page_break_before = new_page
+    if page.get("header", {}).get("compact"):
+        # Reserve the same two writing spaces even for a long exam name.
+        # Tab leaders remain editable without being mistaken for another
+        # answer blank when this file is imported back into the system.
+        stops = top.paragraph_format.tab_stops
+        for start, end in ((227, 143), (119, 5)):
+            stops.add_tab_stop(Pt(_WIDTH-start))
+            stops.add_tab_stop(Pt(_WIDTH-end), leader=WD_TAB_LEADER.LINES)
+        top.paragraph_format.line_spacing = Pt(18)
+        top.paragraph_format.space_after = Pt(5)
+        style = {**paper_layout.paragraph_style(title=True), **(layout.get("title_style") or {}), "align": "left"}
+        title = " ".join(layout["title"].split())
+        size = min(12, layout.get("title_size", 18))
+        if _span(title, size, style) > _WIDTH-235:
+            title = paper_layout._styled_wrap(title, paper_layout._px(size), int((_WIDTH-262)/_PT), style)[0] + "…"
+        _text(top, title, size, style)
+        for field in ("姓名", "学号"):
+            top.add_run("\t")
+            _text(top, field, 10, color=_SLATE)
+            top.add_run("\t")
+        return
+    total = sum(q["points"] for q in paper["items"])
     _text(top, f"答题卡　　共 {len(paper['items'])} 题　　满分 {total:g} 分", 9, {"align": "center"}, _SLATE)
     title = doc.add_paragraph()
     title_style = {"bold": True, "align": "center", **(layout.get("title_style") or {})}
@@ -159,11 +190,13 @@ def _header(doc, paper, layout, new_page, box):
     title.paragraph_format.line_spacing = Pt(size*1.4)
     title.paragraph_format.space_after = Pt(3)
     _text(title, layout["title"], size, title_style)
-    _identity(doc, box)
+    _identity(doc, paper_layout.barcode_box(page))
     _space(doc, 4)
-    # Remove scanner-only phrases from the two built-in instruction variants.
+    # Keep scanner-only phrases out of editable sheets, including old editions.
     note = layout.get("instructions", "").replace("，保持四角标记和二维码清晰。", "。")
-    note = note.replace("请保留四角标记和二维码。", "").strip()
+    note = note.replace("请保留四角标记和二维码。", "").replace("请勿遮挡定位标记和二维码。", "").strip()
+    if any(b["kind"] == "matrix" for b in page["blocks"]):
+        note = note.replace("选择题请用深色笔涂满圆圈", "选择题请用深色笔涂满对应选项")
     if len(note.splitlines()) > 6:
         note = " ".join(note.split())
     if note:
@@ -216,6 +249,32 @@ def _band(doc, infos, layout, paper, width, choice=False):
         cells = _row(table.add_row(), 25)
         for cell, size in zip(cells, sizes):
             _text(cell.paragraphs[0], "A 〇　B 〇　C 〇　D 〇", min(size, width/14), {"align": "center"})
+    _space(doc)
+
+
+def _matrix(doc, block):
+    """The frozen row/column indices also cover partial and continued groups."""
+    columns = block["columns"]
+    width, step = _WIDTH / columns, block["step"] * _PT
+    table = _table(doc, [width]*columns)
+    for row in range(block["rows"]):
+        _row(table.add_row() if row else table.rows[0], step, fixed=True)
+    for item in block["cells"]:
+        cell = table.cell(item["row"], item["col"])
+        p = cell.paragraphs[0]
+        size = min(item["size"]*_PT, step*.72, width/9.6)
+        p.paragraph_format.line_spacing = Pt(min(step-.5, size*1.34))
+        if block["kind"] == "short_fill":
+            # Literal underscores survive copying, direct editing and reimport.
+            unit = paper_layout._length("_", paper_layout._px(size), False)*_PT
+            blank = "_" * int(width*.76 / unit)
+            _text(p, f"{item['number']}. {blank}", size, {"align": "center"})
+            continue
+        # Align the four marks across one-, two- and three-digit numbers.
+        options = " [A] [B] [C] [D]"
+        full = paper_layout._length("100" + options, paper_layout._px(size), False) * _PT
+        p.paragraph_format.right_indent = Pt(max(0, (width-full)/2))
+        _text(p, str(item["number"]) + options, size, {"align": "right"})
     _space(doc)
 
 
@@ -314,23 +373,42 @@ def _parts(doc, block, config):
             _writing(doc, first)
 
 
+def _panel(doc, paper, layout, page, new_page=False):
+    _header(doc, paper, layout, new_page, page)
+    for block in page["blocks"]:
+        if block["kind"] in ("matrix", "short_fill"):
+            _matrix(doc, block)
+        elif block["kind"] == "choice":
+            _band(doc, block["cells"], layout, paper, block["width"]*_PT, choice=True)
+        else:
+            _band(doc, [block], layout, paper, _WIDTH)
+            if block["kind"] == "parts":
+                _parts(doc, block, layout["items"][block["number"]-1])
+            else:
+                _writing(doc, block)
+        _space(doc, 3)
+
+
 def export(paper, edition) -> bytes:
-    """Export saved page and part breaks without QR codes or locator marks."""
+    """Keep one Word page per printed side, including an unpaired A3 panel."""
+    if warning := paper_layout.fit_warning(edition["pages"]):
+        raise ValueError(warning)
     layout = edition["layout"]
     doc = Document()
-    _setup(doc, layout["title"])
+    _setup(doc, layout["title"], bool(edition["pages"][0].get("panels")))
     for i, page in enumerate(edition["pages"]):
-        _header(doc, paper, layout, i > 0, paper_layout.barcode_box(page))
-        for block in page["blocks"]:
-            if block["kind"] == "choice":
-                _band(doc, block["cells"], layout, paper, block["width"]*_PT, choice=True)
-            else:
-                _band(doc, [block], layout, paper, _WIDTH)
-                if block["kind"] == "parts":
-                    _parts(doc, block, layout["items"][block["number"]-1])
-                else:
-                    _writing(doc, block)
-            _space(doc, 3)
+        if not page.get("panels"):
+            _panel(doc, paper, layout, page, i > 0)
+            continue
+        # The middle cell reproduces both adjacent A4 margins. Native nested
+        # tables keep editing on one half independent of the other half.
+        _space(doc, 1).paragraph_format.page_break_before = i > 0
+        spread = _table(doc, [_WIDTH, 2*_MARGIN, _WIDTH])
+        spread._tbl.tblPr.append(_element("tblCaption", val=SPREAD_CAPTION))
+        for col, panel in enumerate(page["panels"]):
+            cell = spread.cell(0, 2*col)
+            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
+            _panel(cell, paper, layout, panel)
     with BytesIO() as stream:
         doc.save(stream)
         return stream.getvalue()

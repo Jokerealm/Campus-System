@@ -117,6 +117,16 @@ def examples():
         assert any(q["kind"] == "parts" for q in rows)
         if count == 28:
             assert "157" in rows[15]["answer"] and "12.5" in rows[22]["answer"]
+        # Reflow the imported questions with no hand-tuned spaces. The teacher
+        # supplied only numbered slots, so the sizes come from the estimates.
+        paper = {"title": f.stem, "subject": "数学", "items": [
+            {**q, "import_space": {k: q[k] for k in ("kind", "rows", "parts")}} for q in rows
+        ]}
+        config = paper_layout.defaults(paper)
+        config["barcode"] = True
+        sides = paper_layout.plan(paper, config)
+        assert len(sides) == 2 and all(s.get("panels") for s in sides)
+        assert sorted({n for s in sides for n in s["numbers"]}) == list(range(1, count+1))
         print(f"{f.stem}  {count} 题  {total} 分")
 
 

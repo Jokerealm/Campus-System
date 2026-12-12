@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 from app import paper_figures, paper_layout, teacher_papers
 from app.notebook_docx import DOCX_MEDIA_TYPE, clean
 
-# Keep the complete answer booklet within the scanner's per-upload page budget.
+# Batch scan budget, independent of the two printed sides per student.
 MAX_SHEET_PAGES = 80
 
 
@@ -57,7 +57,8 @@ class Layout(BaseModel):
     instruction_style: ParagraphStyle = Field(default_factory=ParagraphStyle)
     title_size: int = Field(default=18, ge=14, le=24, strict=True)
     instruction_size: int = Field(default=11, ge=9, le=16, strict=True)
-    columns: Literal[1, 2, 3]
+    paper_size: Literal["auto", "A4", "A3"] = "auto"
+    columns: Literal[1, 2, 3, 4]
     spacing: Literal[7, 9, 11]
     items: list[Space] = Field(min_length=1, max_length=100)
 
@@ -103,8 +104,6 @@ def _edition(paper, layout):
         pages = paper_layout.plan(paper, layout)
     except ValueError as exc:
         _fail(422, str(exc))
-    if not 1 <= len(pages) <= MAX_SHEET_PAGES:
-        _fail(422, f"答题卡超过 {MAX_SHEET_PAGES} 页，请缩减书写行数或拆分试卷。")
     # A changed layout must never repurpose an earlier printed QR code.
     snapshot = {"paper_id": paper["id"], "layout": layout, "pages": pages}
     version = sha256(json.dumps(snapshot, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
@@ -114,7 +113,7 @@ def _edition(paper, layout):
 def current_sheet(store, actor, paper, version=""):
     current = store.paper_sheet(actor.tenant_id, actor.actor_id, paper_id=paper["id"], version=version)
     if current:
-        if not version and "title_style" not in current["layout"]:
+        if not version and "paper_size" not in current["layout"]:
             # Upgrade untouched defaults. Keep custom styles, rows, notes and
             # figures as well as the exact geometry for any older printed QR.
             old = current["layout"]
@@ -126,7 +125,12 @@ def current_sheet(store, actor, paper, version=""):
                 if "parts" not in saved and all(saved[k] == original[k] for k in ("kind", "rows")):
                     item.update(kind=base["kind"], rows=base["rows"])
                 entries.append(item)
-            updated = _edition(paper, Layout.model_validate({**upgraded, **old, "items": entries}).model_dump())
+            merged = {**upgraded, **old, "items": entries}
+            if old.get("columns") == 2:
+                merged["columns"] = upgraded["columns"]
+            if old.get("instructions") == "选择题请用深色笔涂满圆圈，其他题在指定区域作答。请保留四角标记和二维码。":
+                merged["instructions"] = upgraded["instructions"]
+            updated = _edition(paper, Layout.model_validate(merged).model_dump())
             stored = store.save_paper_sheet(updated, expected=current["version"])
             return stored or store.paper_sheet(actor.tenant_id, actor.actor_id, paper_id=paper["id"])
         # Older printed copies have no label area. Expose the switch without
@@ -141,6 +145,9 @@ def current_sheet(store, actor, paper, version=""):
 
 def _public(sheet, paper, *, preview=False):
     result = {"version": sheet["version"], "pages": [{"numbers": p["numbers"]} for p in sheet["pages"]],
+              "paper_size": "A3" if sheet["pages"][0].get("panels") else "A4",
+              "adjusted": sheet["pages"][0].get("adjusted", False),
+              "fit_warning": paper_layout.fit_warning(sheet["pages"]),
               "regions": [paper_layout.regions(p) for p in sheet["pages"]],
               "text_regions": [paper_layout.text_regions(p) for p in sheet["pages"]],
               "figures": [paper_figures.available(q) for q in paper["items"]]}
@@ -158,7 +165,13 @@ def _file(paper, suffix, content, mime):
     })
 
 
+def _require_fit(edition):
+    if warning := paper_layout.fit_warning(edition["pages"]):
+        _fail(422, warning)
+
+
 def _pdf(paper, edition):
+    _require_fit(edition)
     return paper_layout.pdf(paper, edition["layout"], edition["version"], edition["pages"])
 
 
@@ -176,6 +189,7 @@ def create_router(get_store, paper_owner, owned_teacher_paper, ok):
     @api.put("/sheet")
     def save_layout(body: Edit, paper=Depends(owned_teacher_paper)):
         sheet = _edition(paper, body.layout.model_dump())
+        _require_fit(sheet)
         saved = get_store().save_paper_sheet(sheet, body.expected_version)
         if not saved:
             _fail(409, "答题卡已在其他窗口修改。请重新打开最新版本后再编辑。")
@@ -191,7 +205,7 @@ def create_router(get_store, paper_owner, owned_teacher_paper, ok):
         if index < 0 or index >= len(edition["pages"]):
             _fail(404, "没有找到这页答题卡。")
         image = paper_layout.render(paper, edition["layout"], edition["version"], edition["pages"], index)
-        image.thumbnail((1050, 1500), Image.Resampling.LANCZOS)
+        image.thumbnail((2100 if image.width > image.height else 1050, 1500), Image.Resampling.LANCZOS)
         output = BytesIO()
         image.convert("RGB").save(output, format="JPEG", quality=90)
         return Response(output.getvalue(), media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
@@ -205,11 +219,13 @@ def create_router(get_store, paper_owner, owned_teacher_paper, ok):
     def editable_sheet(version: str = "", actor=Depends(paper_owner), paper=Depends(owned_teacher_paper)):
         from app import paper_sheet_word
         edition = current_sheet(get_store(), actor, paper, version)
+        _require_fit(edition)
         return _file(paper, "答题卡（可编辑版）.docx", paper_sheet_word.export(paper, edition), DOCX_MEDIA_TYPE)
 
     @api.get("/package.zip")
     def bundle(actor=Depends(paper_owner), paper=Depends(owned_teacher_paper)):
         edition = current_sheet(get_store(), actor, paper)
+        _require_fit(edition)
         output = BytesIO()
         with ZipFile(output, "w", compression=ZIP_DEFLATED) as files:
             files.writestr("01 学生试卷.docx", teacher_papers.export_word(paper, answers=False))

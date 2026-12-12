@@ -20,7 +20,8 @@ VERSION = "eb91a300aaf14a70"
 def check_geometry(paper, config):
     pages = layout.plan(paper, config)
     saved = json.loads(json.dumps(pages))
-    for i, page in enumerate(saved):
+    panels = [panel for face in saved for panel in face.get("panels", [face])]
+    for i, page in enumerate(panels):
         box = layout.barcode_box(page)
         assert bool(box) == (i == 0 and config.get("barcode", False))
         if box:
@@ -57,7 +58,8 @@ def check_continuations(q):
                     entry["parts"] = [{"kind": "blank", "label": "演算", "suffix": "", "rows": min(20, count-i)}
                                       for i in range(0, count, 20)]
                 pages = check_geometry(paper, config)
-                assert sum(b["rows"] for p in pages for b in p["blocks"]) == count
+                assert sum(b["rows"] for face in pages for p in face.get("panels", [face])
+                           for b in p["blocks"]) == count
                 assert all(p["numbers"] == [1] for p in pages)
 
 
@@ -77,7 +79,8 @@ def check_print(paper, config, pages):
     doc = Document(BytesIO(editable))
     content = "".join(t.text or "" for t in doc.element.iter(qn("w:t")))
     assert content.count("条形码粘贴区") == int(config.get("barcode", False))
-    for field in ("姓名", "班级", "学号"):
+    assert content.count("班级") == 1
+    for field in ("姓名", "学号"):
         assert content.count(field) == len(pages)
     if config.get("barcode"):
         target = doc.tables[0]

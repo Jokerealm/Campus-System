@@ -38,7 +38,7 @@ class Capture:
         self.first_pages = []
         self.all_codes = []
 
-    def observe(self, image, *, first, box=None):
+    def observe(self, image, *, first, box=None, start=None):
         if box:
             self.required = True
         try:
@@ -49,11 +49,17 @@ class Capture:
         except (ValueError, RuntimeError, OSError):
             # A decoder failure cannot be treated as positive evidence.
             codes = set()
+        # Duplex scanners may output the back before the front. Only the
+        # printed first side identifies a student, but check every side for
+        # conflicting codes, including ones received before the front.
+        if start is None:
+            start = first
+        if start:
+            self.first_pages.append(set())
+            self.all_codes.append(set())
         if first:
-            self.first_pages.append(codes)
-            self.all_codes.append(set(codes))
-        else:
-            self.all_codes[-1].update(codes)
+            self.first_pages[-1].update(codes)
+        self.all_codes[-1].update(codes)
 
     def bindings(self, db, actor, room, paper_id, pages):
         """Resolve only within the current roster, paper and owner's school."""

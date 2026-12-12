@@ -38,7 +38,7 @@ Campus 为校方、教师、学生和家长提供统一工作台。校方管理�
 
 ## 本次更新
 
-- 教师组卷后可整套下载学生试卷、参考答案与给分细则、可编辑版式的 A4 答题卡。上传填涂后的配套答题卡，系统按卷号和版次匹配试卷并读取评分规则。
+- 教师组卷后可整套下载学生试卷、参考答案与给分细则、配套答题卡。系统将答题卡排在一张 A4 或 A3 纸上，上传扫描件后按卷号和版次匹配试卷并读取评分规则。
 
 - 校方可在「账号绑定」中建班、分配教师、安排学生入班和关联家长。全校概况、任教班级、孩子报告和个人报告按身份展示。
 - 教师可用手机拍照或上传扫描文件，复核后发布成绩。学生及关联家长可以展开考试成绩查看逐题得分。
@@ -103,6 +103,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop_local_demo.ps
 ### 直接在答题卡上排版
 
 在「题库组卷」「组卷历史」或「扫描判卷」选定试卷，点「编辑答题卡」。每个作答区都标出完整题号，跨页的题目会标明「第 N 题（续）」。
+
+[查看数学 A3 双面样张](output/pdf/数学答题卡-A3双面.pdf) · [查看物理 A4 双面样张](output/pdf/物理答题卡-A4双面.pdf)
+
+- **纸型与打印**　自动模式先尝试 A4 竖版，需要更多空间时改用 A3 横版。每人一张纸，最多正反两面。按实际大小打印，A4 竖版选长边翻页，A3 横版选短边翻页。打印前请核对打印机的纸型及双面选项。
+- **填涂与留白**　普通选择题默认按四栏紧排，每组从上往下读，最多五题。选择题插图保留在试卷上，可在答题卡中单独开启。连续的单行填空题每行两题。题量较大时系统可收紧行距和估算的留白，若仍超出两面，编辑器保留所有题目并提示调整，不能直接导出。
+- **扫描**　A3 请拍全左右两栏，按学生逐份上传，同一人的正反面可交换顺序。A4 请先传正面。校外原卡的版式和扫描方式保持不变。
 
 单击纸面标题、说明或提示文字即可改写。选中空白区后可直接键入、粘贴文字，或按 F2。顶部工具栏按段落设置字体、字号、加粗、斜体、下划线和对齐。Ctrl+B、I、U 切换文字格式，Ctrl+Z、Y 撤销和重做，Ctrl+S 保存，Ctrl+P 打开打印预览。
 
@@ -246,7 +252,7 @@ pnpm dev --host 127.0.0.1 --port 5176
 
 已有目录部署可先打开对应角色空间，再选择「登录 → 已有目录账号」。目录中的 `classes`、`class_ids` 和 `student_ids` 见 [配置示例](examples/identity_directory.demo.json)。目录身份仍依赖原有的受信身份请求头。部署时将 P3 保留为内部服务，隔离演示入口，保护数据库和备份，正式使用前配置 HTTPS 和身份校验。
 
-验证整卷导出、给分细则、题图、分页和回扫流程可运行 `python scripts/paper_figures_smoke.py`、`python scripts/teacher_papers_smoke.py`、`python scripts/paper_layout_smoke.py` 和 `python scripts/paper_sheet_workflow_smoke.py`。
+验证整卷导出、给分细则、题图、分页和回扫流程可运行 `python scripts/paper_figures_smoke.py`、`python scripts/teacher_papers_smoke.py`、`python scripts/paper_layout_smoke.py`、`python scripts/paper_sheet_workflow_smoke.py` 和 `python scripts/duplex_scan_smoke.py`。
 
 四端联动测试运行 `python scripts/campus_accounts_smoke.py`，识别与发布测试运行 `python scripts/scan_grading_smoke.py --ocr`，预习测试运行 `python scripts/student_preview_smoke.py`。
 

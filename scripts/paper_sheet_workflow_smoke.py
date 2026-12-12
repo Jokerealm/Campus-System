@@ -85,6 +85,8 @@ def workflow(main, client, db_path):
     sheet = path + "/sheet"
     initial = ok(client.get(sheet))
     assert initial["layout"] == initial["defaults"]
+    assert initial["paper_size"] == "A4" and not initial["fit_warning"]
+    assert initial["layout"]["columns"] == 4
     assert len(initial["figures"]) == len(chosen)
     assert [r["number"] for r in initial["regions"][0]] == [0, -1, 1, 2, 3]
     assert initial["layout"]["title_size"] == 18
@@ -105,6 +107,18 @@ def workflow(main, client, db_path):
     thumb = client.post(sheet + "/preview/1", json={"layout": old_layout})
     assert thumb.status_code == 200 and Image.open(BytesIO(thumb.content)).format == "JPEG"
     assert client.post(sheet + "/preview/2", json={"layout": old_layout}).status_code == 404
+    # A forced A4 sheet cannot silently lose answers or produce a third side.
+    oversized = deepcopy(old_layout)
+    oversized["paper_size"] = "A4"
+    oversized["items"][1]["rows"] = 80
+    draft = ok(client.post(sheet + "/preview", json={"layout": oversized}))
+    assert len(draft["pages"]) > 2 and draft["fit_warning"] and draft["pages"][-1]["numbers"][-1] == 3
+    refused = client.put(sheet, json={"expected_version": initial["version"], "layout": oversized})
+    assert refused.status_code == 422 and "一张纸" in refused.text
+    assert ok(client.get(sheet)) == initial
+    oversized["paper_size"] = "auto"
+    fitted = ok(client.post(sheet + "/preview", json={"layout": oversized}))
+    assert len(fitted["pages"]) == 2 and fitted["paper_size"] == "A3" and not fitted["fit_warning"]
     for change in ({"title_size": 25}, {"instruction_size": 8}):
         assert client.post(sheet + "/preview", json={"layout": {**old_layout, **change}}).status_code == 422
     for index, change in [(0, {"kind": "lines"}), (1, {"kind": "choice"}), (0, {"rows": 4}), (1, {"points": 99}),
